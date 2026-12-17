@@ -1112,7 +1112,59 @@ def load_price_snapshot(payload, first_day):
         return pd.DataFrame(), None
 
 
-def render_dashboard():
+# Navigation uses stable paths so individual views can be bookmarked.
+TOC = (
+    ("1. Elektrihinnad", "spot", "1.1 Täna ja homme", "⚡ Elektrihinnad", "nord pool börs"),
+    ("1. Elektrihinnad", "kaart", "1.2 Euroopa hinnakaart", "⚡ Elektrihinnad", "el"),
+    ("1. Elektrihinnad", "ajalugu", "1.3 Hinnaajalugu", "⚡ Elektrihinnad", "ajaloolised"),
+    ("1. Elektrihinnad", "kuud", "1.4 12 kuu keskmised", "⚡ Elektrihinnad", "kuuhinnad"),
+    ("1. Elektrihinnad", "forward", "1.5 Elektrifutuurid", "⚡ Elektrihinnad", "forward epad"),
+    ("2. Elektrisüsteem", "baltikum", "2.1 Tootmine ja tarbimine", "🏭 Baltikumi süsteem", "tuul päike taastuvenergia bilanss"),
+    ("2. Elektrisüsteem", "tootmine", "2.2 Tootmisliigid", "🌐 ENTSO-E", "entso-e tuul päike"),
+    ("2. Elektrisüsteem", "vood", "2.3 Piiriülesed vood", "🌐 ENTSO-E", "estlink soome läti entso-e"),
+    ("3. Rikked ja piirangud", "umm", "3.1 Mõjutatud võimsused", "Mõjutatud võimsused", "umm katkestused hooldus"),
+    ("4. Gaas", "hoidlad", "4.1 Gaasivarud", "🔥 Gaas ja toorained", "agsi läti hoidlad"),
+    ("4. Gaas", "ngp", "4.2 Gaasihinnad", "📈 Fundamentaalid", "ngp eex spot"),
+    ("4. Gaas", "ttf", "4.3 TTF futuurid", "📈 Fundamentaalid", "forward"),
+    ("4. Gaas", "gaasiajalugu", "4.4 Gaasihinna ajalugu", "📈 Fundamentaalid", "ngp"),
+    ("4. Gaas", "gaasikuud", "4.5 Gaasi kuuhinnad", "📈 Fundamentaalid", "statistika"),
+    ("5. Nafta ja CO₂", "brent", "5.1 Brent ja CO₂ hind", "📈 Fundamentaalid", "eua co2 nafta futuurid"),
+    ("6. Andmeallikad", "kvaliteet", "6.1 Andmekvaliteet", "✅ Andmekvaliteet", "metoodika reeglid"),
+)
+
+
+def dashboard_navigation():
+    def page_for(slug, title):
+        def show():
+            render_dashboard(slug)
+        show.__name__ = "view_" + slug
+        return st.Page(show, title=title, url_path=slug, default=slug == "home")
+
+    pages = {"home": page_for("home", "Kiirülevaade")}
+    for _, slug, title, _, _ in TOC:
+        pages[slug] = page_for(slug, title)
+    current = st.navigation(list(pages.values()), position="hidden")
+    with st.sidebar:
+        st.markdown("### Sisukord")
+        st.page_link(pages["home"], icon="🏠")
+        query = st.text_input("Otsi sisukorrast", placeholder="Nt EstLink, TTF, UMM", label_visibility="collapsed").casefold().split()
+        expand = st.toggle("Ava kõik peatükid")
+        found = False
+        for group in dict.fromkeys(row[0] for row in TOC):
+            matches = [slug for section, slug, title, _, keywords in TOC
+                       if section == group and all(word in f"{group} {title} {keywords}".casefold() for word in query)]
+            if matches:
+                found = True
+                with st.expander(group, expanded=expand or bool(query) or current.url_path in matches):
+                    for slug in matches:
+                        st.page_link(pages[slug])
+        if not found:
+            st.caption("Vasteid ei leitud. Proovi lühemat otsisõna.")
+    current.run()
+
+
+def render_dashboard(route):
+    selected_tab = next((row[3] for row in TOC if row[1] == route), "📌 Põhivaade")
     futures_snapshot, futures_snapshot_status = load_futures_snapshot()
     eu_da_snapshot, eu_da_status = load_eu_day_ahead_snapshot()
 
@@ -1132,7 +1184,10 @@ def render_dashboard():
     tomorrow = today + timedelta(days=1)
     st.caption(f"Vaate aeg: **{now_local:%d.%m.%Y %H:%M:%S}** Europe/Tallinn · automaatne värskendus iga 15 minuti järel; korduspäringud mitte tihedamalt kui 15 minuti järel")
 
-    selected_tab = st.session_state.get("dashboard_view", "📌 Põhivaade")
+    focus = st.container()
+    if route != "home":
+        st.divider()
+        st.markdown("## Turu kiirülevaade")
     entsoe_key = secret("ENTSOE_API_KEY")
     agsi_key = secret("GIE_AGSI_API_KEY")
     pending = []
@@ -1974,874 +2029,862 @@ def render_dashboard():
                     level="ok" if baltic_flow_ok and baltic_flow_ok == len(entsoe_baltic_flow_statuses) and not entsoe_baltic_flows.empty else "warning",
                 )
 
-    st.radio("Vaade", [
-        "📌 Põhivaade", "⚡ Elektrihinnad", "Mõjutatud võimsused", "📈 Fundamentaalid",
-        "🏭 Baltikumi süsteem", "🌐 ENTSO-E", "🔥 Gaas ja toorained", "✅ Andmekvaliteet",
-    ], key="dashboard_view", horizontal=True, label_visibility="collapsed")
+    with focus:
+        if route == "home":
+            st.markdown("## 📌 Üldine armatuurlaud")
+            st.caption("Kiirvaade olulisematele elektri-, süsteemi- ja gaasinäitajatele.")
+            left, right = st.columns(2)
+            with left:
+                st.markdown("### 🇪🇪 / 🇱🇻 / 🇱🇹 / 🇫🇮 spot-hinnad")
+                if prices.empty:
+                    st.warning("Eleringi hinnad pole hetkel saadaval.")
+                else:
+                    p = prices[prices["time_local"].dt.date >= today]
+                    p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
+                    fig = px.line(p, x="time_local", y="price", color="flag", labels={"price":"€/MWh","time_local":"Aeg","flag":"Piirkond"})
+                    fig.add_vline(x=now_local, line_dash="dash")
+                    st.plotly_chart(fig, use_container_width=True)
+                    source_link("elering_prices")
+                source_badge("Elering Dashboard / Nord Pool", price_status.ok)
+            with right:
+                st.markdown("### 🇪🇪🇱🇻🇱🇹 Baltikumi süsteemi hetkeseis")
+                rows = []
+                for region in BALTICS:
+                    snap = baltic_snapshots.get(region, {"production_mw": None, "consumption_mw": None, "renewable_mw": None, "renewable_share": None, "generation_time": None, "load_time": None, "previous_24h": {}, "source": "andmed puuduvad"})
+                    rows.append({"Riik": flag_label(region), "Tootmine MW": snap["production_mw"], "Tarbimine MW": snap["consumption_mw"], "Taastuv MW": snap["renewable_mw"], "Taastuv %": snap["renewable_share"]})
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True, column_config={"Tootmine MW": st.column_config.NumberColumn(format="%.0f"), "Tarbimine MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv %": st.column_config.NumberColumn(format="%.1f%%")})
+                source_links(("elering_system", "EE primary"), ("entsoe_tp", "LV/LT and EE renewables/fallback"), ("baltic_snapshot", "fallback only"))
+                st.caption("🇪🇪 kogunäidud: Elering actual; Eleringi puudumisel valideeritud ENTSO-E/snapshot fallback. 🇱🇻/🇱🇹: ENTSO-E actual.")
 
-    if selected_tab == "📌 Põhivaade":
-        st.markdown("## 📌 Üldine armatuurlaud")
-        st.caption("Kiirvaade olulisematele elektri-, süsteemi- ja gaasinäitajatele.")
-        left, right = st.columns(2)
-        with left:
-            st.markdown("### 🇪🇪 / 🇱🇻 / 🇱🇹 / 🇫🇮 spot-hinnad")
+        elif route == "spot":
+            st.markdown("### Regionaalsed päeva-ette hinnad")
+            st.caption("🇪🇪/🇱🇻/🇱🇹/🇫🇮 Nord Pool päev-ette hinnad Eleringi avalikust NPS API-st.")
+
             if prices.empty:
-                st.warning("Eleringi hinnad pole hetkel saadaval.")
+                st.error(price_status.error or "Andmed pole saadaval")
             else:
-                p = prices[prices["time_local"].dt.date >= today]
+                selected = st.multiselect("Piirkonnad", REGIONS, default=REGIONS, key="price_live_regions", format_func=flag_label)
+                p = prices[prices["region"].isin(selected)]
                 p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
-                fig = px.line(p, x="time_local", y="price", color="flag", labels={"price":"€/MWh","time_local":"Aeg","flag":"Piirkond"})
-                fig.add_vline(x=now_local, line_dash="dash")
+                fig = px.line(p, x="time_local", y="price", color="flag", labels={"flag": "Piirkond"})
+                fig.update_layout(yaxis_title="€/MWh", xaxis_title="Aeg (Europe/Tallinn)")
                 st.plotly_chart(fig, use_container_width=True)
                 source_link("elering_prices")
-            source_badge("Elering Dashboard / Nord Pool", price_status.ok)
-        with right:
-            st.markdown("### 🇪🇪🇱🇻🇱🇹 Baltikumi süsteemi hetkeseis")
-            rows = []
-            for region in BALTICS:
-                snap = baltic_snapshots.get(region, {"production_mw": None, "consumption_mw": None, "renewable_mw": None, "renewable_share": None, "generation_time": None, "load_time": None, "previous_24h": {}, "source": "andmed puuduvad"})
-                rows.append({"Riik": flag_label(region), "Tootmine MW": snap["production_mw"], "Tarbimine MW": snap["consumption_mw"], "Taastuv MW": snap["renewable_mw"], "Taastuv %": snap["renewable_share"]})
-            st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True, column_config={"Tootmine MW": st.column_config.NumberColumn(format="%.0f"), "Tarbimine MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv %": st.column_config.NumberColumn(format="%.1f%%")})
-            source_links(("elering_system", "EE primary"), ("entsoe_tp", "LV/LT and EE renewables/fallback"), ("baltic_snapshot", "fallback only"))
-            st.caption("🇪🇪 kogunäidud: Elering actual; Eleringi puudumisel valideeritud ENTSO-E/snapshot fallback. 🇱🇻/🇱🇹: ENTSO-E actual.")
 
-    if selected_tab == "⚡ Elektrihinnad":
-        st.markdown("## ⚡ Elektriturg")
-        st.caption("Päeva-ette hinnad, ajalugu, kuustatistika ja elektri forward-vaade.")
-        st.markdown("### Regionaalsed päeva-ette hinnad")
-        st.caption("🇪🇪/🇱🇻/🇱🇹/🇫🇮 Nord Pool päev-ette hinnad Eleringi avalikust NPS API-st.")
-
-        if prices.empty:
-            st.error(price_status.error or "Andmed pole saadaval")
-        else:
-            selected = st.multiselect("Piirkonnad", REGIONS, default=REGIONS, key="price_live_regions", format_func=flag_label)
-            p = prices[prices["region"].isin(selected)]
-            p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
-            fig = px.line(p, x="time_local", y="price", color="flag", labels={"flag": "Piirkond"})
-            fig.update_layout(yaxis_title="€/MWh", xaxis_title="Aeg (Europe/Tallinn)")
-            st.plotly_chart(fig, use_container_width=True)
-            source_link("elering_prices")
-
-        st.divider()
-        st.markdown("### 🗺️ EL päev-ette hinnakaardid")
-        st.caption(
-            "ENTSO-E Transparency Platform A44 päev-ette hinnad. Mitme hinnapiirkonnaga riigi puhul "
-            "värvitakse riik hinnapiirkondade lihtsa aritmeetilise keskmise järgi; see on BalticPulse'i agregatsioon, mitte ametlik riigihind."
-        )
-        _today_str = today.isoformat()
-        _tomorrow_str = tomorrow.isoformat()
-        _map_today = _eu_map_df(eu_da_snapshot, _today_str)
-        _map_tomorrow = _eu_map_df(eu_da_snapshot, _tomorrow_str)
-        _m1, _m2 = st.columns(2)
-        with _m1:
-            _render_eu_price_map(_map_today, f"Täna · {today:%d.%m.%Y}")
-        with _m2:
-            if now_local.hour >= 14:
-                _render_eu_price_map(_map_tomorrow, f"Homme · {tomorrow:%d.%m.%Y}")
-            else:
-                st.info("Homse kaart kuvatakse pärast 14:00 Eesti aja järgi, kui ENTSO-E päev-ette hinnad on avaldatud.")
-        if not eu_da_status.get("ok"):
-            st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
-        elif eu_da_snapshot.get("updated_at"):
-            _map_updated = pd.to_datetime(eu_da_snapshot.get("updated_at"), utc=True, errors="coerce")
-            if pd.notna(_map_updated):
-                st.caption(f"Kaardi snapshot uuendatud {_map_updated.tz_convert(TALLINN):%d.%m.%Y %H:%M}.")
-
-        st.divider()
-        st.markdown("#### Ajaloolised päev-ette hinnad")
-
-        price_period = st.segmented_control(
-            "Periood",
-            ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
-            default="1 kuu",
-            key="electricity_history_period",
-        )
-        hist_regions = st.multiselect(
-            "Ajaloo piirkonnad", REGIONS, default=REGIONS, key="price_history_regions", format_func=flag_label
-        )
-
-        with st.spinner(f"Laadin perioodi „{price_period}“ (juba laaditud andmed avanevad vahemälust)..."):
-            hist_df, hist_errors = load_electricity_price_history(_history_days(price_period), today.isoformat())
-        loaded_period = price_period
-
-        if not hist_df.empty:
-            h = hist_df[hist_df["region"].isin(hist_regions)].copy()
-
-            if loaded_period in ("1 aasta", "5 aastat"):
-                rows = []
-                for region, g in h.groupby("region"):
-                    g = g.sort_values("time_utc").copy()
-                    g["duration_h"] = _price_interval_hours(g)
-                    g["day"] = g["time_local"].dt.date
-                    for day, d in g.groupby("day"):
-                        denom = d["duration_h"].sum()
-                        avg = (d["price"] * d["duration_h"]).sum() / denom if denom > 0 else d["price"].mean()
-                        rows.append({"date": pd.Timestamp(day), "flag": flag_label(region), "price": avg})
-                chart_df = pd.DataFrame(rows)
-                fig = px.line(
-                    chart_df, x="date", y="price", color="flag",
-                    labels={"date":"Kuupäev","price":"Päeva keskmine €/MWh","flag":"Piirkond"},
-                )
-            else:
-                fig = px.line(
-                    h.assign(flag=h["region"].map(COUNTRY_FLAGS)), x="time_local", y="price", color="flag",
-                    labels={"time_local":"Aeg","price":"€/MWh","flag":"Piirkond"},
-                )
-
-            st.plotly_chart(fig, use_container_width=True)
-            source_link("elering_prices", note="historical Nord Pool day-ahead prices")
-
-            errs = hist_errors
-            if errs:
-                with st.expander("Ajaloo päringu hoiatused"):
-                    for err in errs[:20]:
-                        st.write(f"• {err}")
-
-        st.markdown("#### Viimase 12 kuu kuuhinnad")
-        st.caption(
-            "Keskmine on ajakaalutud MTU keskmine. Minimaalne ja maksimaalne hind on "
-            "konkreetse turuperioodi hind koos kuupäeva ja kellaajaga."
-        )
-
-        if st.button("Laadi viimase 12 kuu kuustatistika", key="load_electricity_monthly"):
-            with st.spinner("Laadin viimase 12 kuu andmeid..."):
-                year_df, year_errors = load_electricity_price_history(370, today.isoformat())
-                st.session_state["electricity_monthly_table"] = electricity_monthly_summary(year_df, 12)
-                st.session_state["electricity_monthly_errors"] = year_errors
-
-        monthly_el = st.session_state.get("electricity_monthly_table", pd.DataFrame())
-        if not monthly_el.empty:
-            _monthly_view = monthly_el.copy()
-            _monthly_view["Piirkond"] = _monthly_view["Piirkond"].map(COUNTRY_FLAGS).fillna(_monthly_view["Piirkond"])
-            st.dataframe(
-                _shade_month_groups(_monthly_view),
-                hide_index=True,
-                use_container_width=True,
-            )
-            source_link("elering_prices", note="12-month monthly statistics")
-            st.caption("Iga kuu neli rida (🇪🇪/🇱🇻/🇱🇹/🇫🇮) on sama taustavarjundiga; järgmine kuu kasutab vahelduvat varjundit.")
-
-        st.caption("Allikas: Eleringi avalik NPS API / Nord Pool päev-ette turg.")
-
-
-        st.divider()
-        st.markdown("#### ⚡ Elektri forward-vaade")
-        st.caption(
-            "Euronext Nord Pool Power Futures. Nordic SYS on süsteemihinna futuur; "
-            "🇫🇮 implied = SYS + Helsinki EPAD; 🇱🇹 implied = SYS + Vilnius EPAD. "
-            "Kuvatakse viimase eduka GitHub snapshot'i settlement-hinnad."
-        )
-
-        pkey = _future_key_rows(futures_snapshot, "power")
-        pcurve = _future_curve_rows(futures_snapshot, "power")
-        _render_futures_market_state(_futures_market_state("power", futures_snapshot))
-        pmeta = futures_snapshot.get("power", {}) if futures_snapshot else {}
-        p_updated = pd.to_datetime(futures_snapshot.get("updated_at"), utc=True, errors="coerce") if futures_snapshot else pd.NaT
-
-        if pkey.empty:
-            _f_updated, _f_errors = _futures_diag(futures_snapshot, "power")
-            st.warning(
-                f"Elektrifutuuride viimast hinnaseeriat pole saadaval. Snapshot: {_f_updated}. "
-                "Kontrolli GitHub Actions → Update BalticPulse futures."
-            )
-            if _f_errors:
-                with st.expander("Elektrifutuuride diagnostika", expanded=True):
-                    for err in _f_errors:
-                        st.write(f"• {err}")
-        else:
-            if pd.notna(p_updated):
-                st.caption(f"Futuuride snapshot uuendatud: {p_updated.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')}")
-            st.dataframe(
-                pkey,
-                hide_index=True,
-                use_container_width=True,
-                column_config={
-                    "settlement": st.column_config.NumberColumn("Settlement €/MWh", format="%.2f"),
-                    "open_interest": st.column_config.NumberColumn("Open interest", format="%.0f"),
-                },
-            )
-            source_links(("euronext_power", "settlement prices"), ("futures_snapshot", "GitHub Actions snapshot"))
-
-            if not pcurve.empty:
-                curve_sel = st.multiselect(
-                    "Forward curve",
-                    sorted(pcurve["series"].dropna().unique().tolist()),
-                    default=[x for x in ["Nordic SYS", "FI implied", "LT implied"] if x in set(pcurve["series"])],
-                    key="power_future_curve_series",
-                    format_func=lambda value: value.replace("FI implied", "🇫🇮 implied").replace("LT implied", "🇱🇹 implied"),
-                )
-                pc = pcurve[pcurve["series"].isin(curve_sel)].copy()
-                if not pc.empty:
-                    pc["delivery_start"] = pd.to_datetime(pc["delivery_start"], errors="coerce")
-                    pc["series_label"] = pc["series"].str.replace("FI implied", "🇫🇮 implied", regex=False).str.replace("LT implied", "🇱🇹 implied", regex=False)
-                    fig = px.line(
-                        pc.sort_values("delivery_start"), x="delivery_start", y="settlement",
-                        color="series_label", markers=True,
-                        hover_data=[c for c in ["delivery", "open_interest", "source_product"] if c in pc.columns],
-                        labels={"delivery_start":"Tarneperioodi algus", "settlement":"€/MWh", "series_label":"Forward"},
-                        title="Elektri forward curve",
-                    )
-                    st.plotly_chart(fig, use_container_width=True)
-                    source_links(("euronext_power", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
-            st.caption("Allikas: Euronext Amsterdam — Nordic System Price Futures, Helsinki EPAD ja Vilnius EPAD.")
-
-
-    if selected_tab == "🏭 Baltikumi süsteem":
-        st.markdown("## 🏭 Baltikumi elektrisüsteem")
-        st.caption(
-            "Tegelik tootmine, tarbimine ja taastuvtootmine. "
-            "Lühivaade kasutab jooksvaid ametlikke allikaid; pikem ajalugu laaditakse nõudmisel."
-        )
-
-        system_period = st.segmented_control(
-            "Graafiku periood",
-            ["48 tundi", "1 nädal", "1 kuu", "1 aasta", "5 aastat"],
-            default="48 tundi",
-            key="baltic_system_period",
-        )
-        system_days = _system_history_days(system_period)
-
-        if system_period != "48 tundi":
+        elif route == "kaart":
+            st.markdown("### 🗺️ EL päev-ette hinnakaardid")
             st.caption(
-                "Pikema perioodi andmeid ei laadita rakenduse käivitamisel. "
-                "Vajuta allpool valitud riigi vaates nuppu „Laadi periood“."
+                "ENTSO-E Transparency Platform A44 päev-ette hinnad. Mitme hinnapiirkonnaga riigi puhul "
+                "värvitakse riik hinnapiirkondade lihtsa aritmeetilise keskmise järgi; see on BalticPulse'i agregatsioon, mitte ametlik riigihind."
+            )
+            _today_str = today.isoformat()
+            _tomorrow_str = tomorrow.isoformat()
+            _map_today = _eu_map_df(eu_da_snapshot, _today_str)
+            _map_tomorrow = _eu_map_df(eu_da_snapshot, _tomorrow_str)
+            _m1, _m2 = st.columns(2)
+            with _m1:
+                _render_eu_price_map(_map_today, f"Täna · {today:%d.%m.%Y}")
+            with _m2:
+                if now_local.hour >= 14:
+                    _render_eu_price_map(_map_tomorrow, f"Homme · {tomorrow:%d.%m.%Y}")
+                else:
+                    st.info("Homse kaart kuvatakse pärast 14:00 Eesti aja järgi, kui ENTSO-E päev-ette hinnad on avaldatud.")
+            if not eu_da_status.get("ok"):
+                st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
+            elif eu_da_snapshot.get("updated_at"):
+                _map_updated = pd.to_datetime(eu_da_snapshot.get("updated_at"), utc=True, errors="coerce")
+                if pd.notna(_map_updated):
+                    st.caption(f"Kaardi snapshot uuendatud {_map_updated.tz_convert(TALLINN):%d.%m.%Y %H:%M}.")
+
+        elif route == "ajalugu":
+            st.markdown("#### Ajaloolised päev-ette hinnad")
+
+            price_period = st.segmented_control(
+                "Periood",
+                ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
+                default="1 kuu",
+                key="electricity_history_period",
+            )
+            hist_regions = st.multiselect(
+                "Ajaloo piirkonnad", REGIONS, default=REGIONS, key="price_history_regions", format_func=flag_label
             )
 
-        st.markdown("### 🇪🇪🇱🇻🇱🇹 Tegelik süsteemipilt")
-        st.caption(
-            "🇪🇪: Elering actual on primaarne, ENTSO-E actual on fallback/taastuvtootmise allikas. "
-            "🇱🇻/🇱🇹: ENTSO-E A75 actual generation ja A65 actual total load. "
-            "Puuduvaid perioode ei interpoleerita."
-        )
+            with st.spinner(f"Laadin perioodi „{price_period}“ (juba laaditud andmed avanevad vahemälust)..."):
+                hist_df, hist_errors = load_electricity_price_history(_history_days(price_period), today.isoformat())
+            loaded_period = price_period
 
-        ee_tab, lv_tab, lt_tab = st.tabs(["🇪🇪 Eesti", "🇱🇻 Läti", "🇱🇹 Leedu"])
+            if not hist_df.empty:
+                h = hist_df[hist_df["region"].isin(hist_regions)].copy()
 
-        for region, panel in [("EE", ee_tab), ("LV", lv_tab), ("LT", lt_tab)]:
-            with panel:
-                flag, name = country_meta[region]
-                snap = baltic_snapshots.get(
-                    region,
-                    {
-                        "production_mw": None,
-                        "consumption_mw": None,
-                        "renewable_mw": None,
-                        "renewable_share": None,
-                        "generation_time": None,
-                        "load_time": None,
-                        "previous_24h": {},
-                        "source": "andmed puuduvad",
+                if loaded_period in ("1 aasta", "5 aastat"):
+                    rows = []
+                    for region, g in h.groupby("region"):
+                        g = g.sort_values("time_utc").copy()
+                        g["duration_h"] = _price_interval_hours(g)
+                        g["day"] = g["time_local"].dt.date
+                        for day, d in g.groupby("day"):
+                            denom = d["duration_h"].sum()
+                            avg = (d["price"] * d["duration_h"]).sum() / denom if denom > 0 else d["price"].mean()
+                            rows.append({"date": pd.Timestamp(day), "flag": flag_label(region), "price": avg})
+                    chart_df = pd.DataFrame(rows)
+                    fig = px.line(
+                        chart_df, x="date", y="price", color="flag",
+                        labels={"date":"Kuupäev","price":"Päeva keskmine €/MWh","flag":"Piirkond"},
+                    )
+                else:
+                    fig = px.line(
+                        h.assign(flag=h["region"].map(COUNTRY_FLAGS)), x="time_local", y="price", color="flag",
+                        labels={"time_local":"Aeg","price":"€/MWh","flag":"Piirkond"},
+                    )
+
+                st.plotly_chart(fig, use_container_width=True)
+                source_link("elering_prices", note="historical Nord Pool day-ahead prices")
+
+                errs = hist_errors
+                if errs:
+                    with st.expander("Ajaloo päringu hoiatused"):
+                        for err in errs[:20]:
+                            st.write(f"• {err}")
+
+        elif route == "kuud":
+            st.markdown("#### Viimase 12 kuu kuuhinnad")
+            st.caption(
+                "Keskmine on ajakaalutud MTU keskmine. Minimaalne ja maksimaalne hind on "
+                "konkreetse turuperioodi hind koos kuupäeva ja kellaajaga."
+            )
+
+            if st.button("Laadi viimase 12 kuu kuustatistika", key="load_electricity_monthly"):
+                with st.spinner("Laadin viimase 12 kuu andmeid..."):
+                    year_df, year_errors = load_electricity_price_history(370, today.isoformat())
+                    st.session_state["electricity_monthly_table"] = electricity_monthly_summary(year_df, 12)
+                    st.session_state["electricity_monthly_errors"] = year_errors
+
+            monthly_el = st.session_state.get("electricity_monthly_table", pd.DataFrame())
+            if not monthly_el.empty:
+                _monthly_view = monthly_el.copy()
+                _monthly_view["Piirkond"] = _monthly_view["Piirkond"].map(COUNTRY_FLAGS).fillna(_monthly_view["Piirkond"])
+                st.dataframe(
+                    _shade_month_groups(_monthly_view),
+                    hide_index=True,
+                    use_container_width=True,
+                )
+                source_link("elering_prices", note="12-month monthly statistics")
+                st.caption("Iga kuu neli rida (🇪🇪/🇱🇻/🇱🇹/🇫🇮) on sama taustavarjundiga; järgmine kuu kasutab vahelduvat varjundit.")
+
+            st.caption("Allikas: Eleringi avalik NPS API / Nord Pool päev-ette turg.")
+
+
+        elif route == "forward":
+            st.markdown("#### ⚡ Elektri forward-vaade")
+            st.caption(
+                "Euronext Nord Pool Power Futures. Nordic SYS on süsteemihinna futuur; "
+                "🇫🇮 implied = SYS + Helsinki EPAD; 🇱🇹 implied = SYS + Vilnius EPAD. "
+                "Kuvatakse viimase eduka GitHub snapshot'i settlement-hinnad."
+            )
+
+            pkey = _future_key_rows(futures_snapshot, "power")
+            pcurve = _future_curve_rows(futures_snapshot, "power")
+            _render_futures_market_state(_futures_market_state("power", futures_snapshot))
+            pmeta = futures_snapshot.get("power", {}) if futures_snapshot else {}
+            p_updated = pd.to_datetime(futures_snapshot.get("updated_at"), utc=True, errors="coerce") if futures_snapshot else pd.NaT
+
+            if pkey.empty:
+                _f_updated, _f_errors = _futures_diag(futures_snapshot, "power")
+                st.warning(
+                    f"Elektrifutuuride viimast hinnaseeriat pole saadaval. Snapshot: {_f_updated}. "
+                    "Kontrolli GitHub Actions → Update BalticPulse futures."
+                )
+                if _f_errors:
+                    with st.expander("Elektrifutuuride diagnostika", expanded=True):
+                        for err in _f_errors:
+                            st.write(f"• {err}")
+            else:
+                if pd.notna(p_updated):
+                    st.caption(f"Futuuride snapshot uuendatud: {p_updated.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')}")
+                st.dataframe(
+                    pkey,
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={
+                        "settlement": st.column_config.NumberColumn("Settlement €/MWh", format="%.2f"),
+                        "open_interest": st.column_config.NumberColumn("Open interest", format="%.0f"),
                     },
                 )
-                prev = snap.get("previous_24h", {}) or {}
+                source_links(("euronext_power", "settlement prices"), ("futures_snapshot", "GitHub Actions snapshot"))
 
-                k = st.columns(4)
-                k[0].metric(
-                    "Tootmine",
-                    f"{snap['production_mw']:.0f} MW" if snap.get("production_mw") is not None else "—",
-                    delta=delta_text(snap.get("production_mw"), prev.get("production_mw")),
-                )
-                k[1].metric(
-                    "Tarbimine",
-                    f"{snap['consumption_mw']:.0f} MW" if snap.get("consumption_mw") is not None else "—",
-                    delta=delta_text(snap.get("consumption_mw"), prev.get("consumption_mw")),
-                )
-                k[2].metric(
-                    "Taastuvtootmine",
-                    f"{snap['renewable_mw']:.0f} MW" if snap.get("renewable_mw") is not None else "—",
-                    delta=delta_text(snap.get("renewable_mw"), prev.get("renewable_mw")),
-                )
-                k[3].metric(
-                    "Taastuvate osakaal",
-                    f"{snap['renewable_share']:.1f}%" if snap.get("renewable_share") is not None else "—",
-                    delta=delta_text(snap.get("renewable_share"), prev.get("renewable_share")),
-                )
-
-                # ---------- current 48h view ----------
-                if system_period == "48 tundi":
-                    if region == "EE":
-                        ee_sys = system_df.copy().sort_values("time_utc") if not system_df.empty else pd.DataFrame()
-                        ee_gdf, ee_gst = entsoe_generation_results.get("EE", (pd.DataFrame(), None))
-                        ee_ldf, ee_lst = entsoe_load_results.get("EE", (pd.DataFrame(), None))
-
-                        chart = _build_system_history_chart("EE", ee_sys, ee_gdf, ee_ldf)
-
-                        # If the live Elering/ENTSO-E time series are unavailable, use only a
-                        # validated persisted official snapshot history.
-                        if chart.empty:
-                            hist = snapshot_history_df(baltic_system_snapshot, "EE")
-                            if not hist.empty:
-                                parts = []
-                                for col, label in [
-                                    ("production_mw", "Tootmine"),
-                                    ("consumption_mw", "Tarbimine"),
-                                    ("renewable_mw", "Taastuvtootmine"),
-                                ]:
-                                    if col in hist.columns:
-                                        q = hist[["time_utc", "time_local", col]].copy().dropna(subset=[col])
-                                        if not q.empty:
-                                            q["MW"] = pd.to_numeric(q[col], errors="coerce")
-                                            q["series"] = label
-                                            parts.append(q[["time_utc", "time_local", "MW", "series"]])
-                                if parts:
-                                    chart = pd.concat(parts, ignore_index=True)
-                                    st.info("Graafik kasutab viimast edukat ametlikku GitHub snapshot-ajalugu.")
-
-                        if chart.empty:
-                            st.warning(
-                                "Eesti graafiku jaoks puudub praegu nii värske Eleringi/ENTSO-E aegrida "
-                                "kui ka ametlik snapshot-ajalugu. KPI-d võivad olla saadaval eraldi viimasest vaatlusest."
-                            )
-                        else:
-                            cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=48)
-                            chart = chart[chart["time_utc"] >= cutoff]
-                            fig = px.line(
-                                chart,
-                                x="time_local",
-                                y="MW",
-                                color="series",
-                                labels={"time_local": "Aeg", "series": "Näitaja"},
-                                title="Eesti tegelik tootmine, tarbimine ja taastuvtootmine",
-                            )
-                            st.plotly_chart(fig, use_container_width=True)
-                            source_links(("elering_system", "EE production/load primary"), ("entsoe_tp", "renewables and fallback"), ("baltic_snapshot", "fallback only"))
-                            _shown_series = sorted(chart["series"].dropna().unique().tolist())
-                            st.caption("Graafikul: " + ", ".join(_shown_series))
-
-                        source_badge(
-                            "Elering / ENTSO-E 🇪🇪",
-                            level="ok" if not chart.empty else "error",
-                            detail=snap.get("source", "allikas puudub"),
+                if not pcurve.empty:
+                    curve_sel = st.multiselect(
+                        "Forward curve",
+                        sorted(pcurve["series"].dropna().unique().tolist()),
+                        default=[x for x in ["Nordic SYS", "FI implied", "LT implied"] if x in set(pcurve["series"])],
+                        key="power_future_curve_series",
+                        format_func=lambda value: value.replace("FI implied", "🇫🇮 implied").replace("LT implied", "🇱🇹 implied"),
+                    )
+                    pc = pcurve[pcurve["series"].isin(curve_sel)].copy()
+                    if not pc.empty:
+                        pc["delivery_start"] = pd.to_datetime(pc["delivery_start"], errors="coerce")
+                        pc["series_label"] = pc["series"].str.replace("FI implied", "🇫🇮 implied", regex=False).str.replace("LT implied", "🇱🇹 implied", regex=False)
+                        fig = px.line(
+                            pc.sort_values("delivery_start"), x="delivery_start", y="settlement",
+                            color="series_label", markers=True,
+                            hover_data=[c for c in ["delivery", "open_interest", "source_product"] if c in pc.columns],
+                            labels={"delivery_start":"Tarneperioodi algus", "settlement":"€/MWh", "series_label":"Forward"},
+                            title="Elektri forward curve",
                         )
+                        st.plotly_chart(fig, use_container_width=True)
+                        source_links(("euronext_power", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
+                st.caption("Allikas: Euronext Amsterdam — Nordic System Price Futures, Helsinki EPAD ja Vilnius EPAD.")
 
-                    else:
-                        gdf, gst = entsoe_generation_results.get(region, (pd.DataFrame(), None))
-                        ldf, lst = entsoe_load_results.get(region, (pd.DataFrame(), None))
-                        chart = _build_system_history_chart(region, pd.DataFrame(), gdf, ldf)
 
-                        if chart.empty:
-                            hist = snapshot_history_df(baltic_system_snapshot, region)
-                            if not hist.empty:
-                                parts = []
-                                for col, label in [
-                                    ("production_mw", "Tootmine"),
-                                    ("consumption_mw", "Tarbimine"),
-                                    ("renewable_mw", "Taastuvtootmine"),
-                                ]:
-                                    if col in hist.columns:
-                                        q = hist[["time_utc", "time_local", col]].copy().dropna(subset=[col])
-                                        if not q.empty:
-                                            q["MW"] = pd.to_numeric(q[col], errors="coerce")
-                                            q["series"] = label
-                                            parts.append(q[["time_utc", "time_local", "MW", "series"]])
-                                if parts:
-                                    chart = pd.concat(parts, ignore_index=True)
-                                    st.info("Kasutatakse viimast edukat ENTSO-E GitHub snapshot-ajalugu.")
+        elif route == "baltikum":
+            st.markdown("## 🏭 Baltikumi elektrisüsteem")
+            st.caption(
+                "Tegelik tootmine, tarbimine ja taastuvtootmine. "
+                "Lühivaade kasutab jooksvaid ametlikke allikaid; pikem ajalugu laaditakse nõudmisel."
+            )
 
-                        if chart.empty:
-                            st.warning(f"{name}: tegelik ajalooline aegrida pole hetkel saadaval.")
-                        else:
-                            cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=48)
-                            chart = chart[chart["time_utc"] >= cutoff]
-                            fig = px.line(
-                                chart,
-                                x="time_local",
-                                y="MW",
-                                color="series",
-                                labels={"time_local": "Aeg", "series": "Näitaja"},
-                                title=f"{name} tegelik tootmine, tarbimine ja taastuvtootmine",
-                            )
-                            st.plotly_chart(fig, use_container_width=True)
-                            source_links(("entsoe_tp", "A75 generation + A65 load"), ("baltic_snapshot", "fallback only"))
+            system_period = st.segmented_control(
+                "Graafiku periood",
+                ["48 tundi", "1 nädal", "1 kuu", "1 aasta", "5 aastat"],
+                default="48 tundi",
+                key="baltic_system_period",
+            )
+            system_days = _system_history_days(system_period)
 
-                        source_badge(
-                            f"ENTSO-E {flag_label(region)}",
-                            level="ok" if not chart.empty else "error",
-                            detail=(gst.error if gst is not None and not gst.ok else "A75 generation + A65 load"),
-                        )
+            if system_period != "48 tundi":
+                st.caption(
+                    "Pikema perioodi andmeid ei laadita rakenduse käivitamisel. "
+                    "Vajuta allpool valitud riigi vaates nuppu „Laadi periood“."
+                )
 
-                # ---------- user-selected historical view ----------
-                else:
-                    load_key = f"system_hist_load_{region}_{system_period}"
-                    state_key = f"system_hist_{region}_{system_period}"
+            st.markdown("### 🇪🇪🇱🇻🇱🇹 Tegelik süsteemipilt")
+            st.caption(
+                "🇪🇪: Elering actual on primaarne, ENTSO-E actual on fallback/taastuvtootmise allikas. "
+                "🇱🇻/🇱🇹: ENTSO-E A75 actual generation ja A65 actual total load. "
+                "Puuduvaid perioode ei interpoleerita."
+            )
 
-                    if st.button(f"Laadi {system_period} — {name}", key=load_key):
-                        with st.spinner(f"Laadin {name} süsteemiandmeid: {system_period}..."):
-                            token = secret("ENTSOE_API_KEY")
+            ee_tab, lv_tab, lt_tab = st.tabs(["🇪🇪 Eesti", "🇱🇻 Läti", "🇱🇹 Leedu"])
 
-                            if region == "EE":
-                                ee_hist, ee_errors = load_elering_system_history(system_days)
-                                g_hist, l_hist, entsoe_errors = load_entsoe_system_history(token, "EE", system_days)
-                                chart = _build_system_history_chart("EE", ee_hist, g_hist, l_hist)
-                                errors = list(ee_errors) + list(entsoe_errors)
-                                source_text = (
-                                    "Elering actual + ENTSO-E A75/A65"
-                                    if not ee_hist.empty
-                                    else "ENTSO-E A75/A65 (Elering history unavailable)"
+            for region, panel in [("EE", ee_tab), ("LV", lv_tab), ("LT", lt_tab)]:
+                with panel:
+                    flag, name = country_meta[region]
+                    snap = baltic_snapshots.get(
+                        region,
+                        {
+                            "production_mw": None,
+                            "consumption_mw": None,
+                            "renewable_mw": None,
+                            "renewable_share": None,
+                            "generation_time": None,
+                            "load_time": None,
+                            "previous_24h": {},
+                            "source": "andmed puuduvad",
+                        },
+                    )
+                    prev = snap.get("previous_24h", {}) or {}
+
+                    k = st.columns(4)
+                    k[0].metric(
+                        "Tootmine",
+                        f"{snap['production_mw']:.0f} MW" if snap.get("production_mw") is not None else "—",
+                        delta=delta_text(snap.get("production_mw"), prev.get("production_mw")),
+                    )
+                    k[1].metric(
+                        "Tarbimine",
+                        f"{snap['consumption_mw']:.0f} MW" if snap.get("consumption_mw") is not None else "—",
+                        delta=delta_text(snap.get("consumption_mw"), prev.get("consumption_mw")),
+                    )
+                    k[2].metric(
+                        "Taastuvtootmine",
+                        f"{snap['renewable_mw']:.0f} MW" if snap.get("renewable_mw") is not None else "—",
+                        delta=delta_text(snap.get("renewable_mw"), prev.get("renewable_mw")),
+                    )
+                    k[3].metric(
+                        "Taastuvate osakaal",
+                        f"{snap['renewable_share']:.1f}%" if snap.get("renewable_share") is not None else "—",
+                        delta=delta_text(snap.get("renewable_share"), prev.get("renewable_share")),
+                    )
+
+                    # ---------- current 48h view ----------
+                    if system_period == "48 tundi":
+                        if region == "EE":
+                            ee_sys = system_df.copy().sort_values("time_utc") if not system_df.empty else pd.DataFrame()
+                            ee_gdf, ee_gst = entsoe_generation_results.get("EE", (pd.DataFrame(), None))
+                            ee_ldf, ee_lst = entsoe_load_results.get("EE", (pd.DataFrame(), None))
+
+                            chart = _build_system_history_chart("EE", ee_sys, ee_gdf, ee_ldf)
+
+                            # If the live Elering/ENTSO-E time series are unavailable, use only a
+                            # validated persisted official snapshot history.
+                            if chart.empty:
+                                hist = snapshot_history_df(baltic_system_snapshot, "EE")
+                                if not hist.empty:
+                                    parts = []
+                                    for col, label in [
+                                        ("production_mw", "Tootmine"),
+                                        ("consumption_mw", "Tarbimine"),
+                                        ("renewable_mw", "Taastuvtootmine"),
+                                    ]:
+                                        if col in hist.columns:
+                                            q = hist[["time_utc", "time_local", col]].copy().dropna(subset=[col])
+                                            if not q.empty:
+                                                q["MW"] = pd.to_numeric(q[col], errors="coerce")
+                                                q["series"] = label
+                                                parts.append(q[["time_utc", "time_local", "MW", "series"]])
+                                    if parts:
+                                        chart = pd.concat(parts, ignore_index=True)
+                                        st.info("Graafik kasutab viimast edukat ametlikku GitHub snapshot-ajalugu.")
+
+                            if chart.empty:
+                                st.warning(
+                                    "Eesti graafiku jaoks puudub praegu nii värske Eleringi/ENTSO-E aegrida "
+                                    "kui ka ametlik snapshot-ajalugu. KPI-d võivad olla saadaval eraldi viimasest vaatlusest."
                                 )
                             else:
-                                g_hist, l_hist, errors = load_entsoe_system_history(token, region, system_days)
-                                chart = _build_system_history_chart(region, pd.DataFrame(), g_hist, l_hist)
-                                source_text = "ENTSO-E A75/A65"
+                                cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=48)
+                                chart = chart[chart["time_utc"] >= cutoff]
+                                fig = px.line(
+                                    chart,
+                                    x="time_local",
+                                    y="MW",
+                                    color="series",
+                                    labels={"time_local": "Aeg", "series": "Näitaja"},
+                                    title="Eesti tegelik tootmine, tarbimine ja taastuvtootmine",
+                                )
+                                st.plotly_chart(fig, use_container_width=True)
+                                source_links(("elering_system", "EE production/load primary"), ("entsoe_tp", "renewables and fallback"), ("baltic_snapshot", "fallback only"))
+                                _shown_series = sorted(chart["series"].dropna().unique().tolist())
+                                st.caption("Graafikul: " + ", ".join(_shown_series))
 
-                            st.session_state[state_key] = {
-                                "chart": chart,
-                                "errors": errors,
-                                "source": source_text,
-                            }
-
-                    loaded = st.session_state.get(state_key)
-                    if loaded:
-                        chart = loaded.get("chart", pd.DataFrame())
-                        errors = loaded.get("errors", [])
-                        source_text = loaded.get("source", "ametlik allikas")
-
-                        if chart is None or chart.empty:
-                            st.warning(
-                                f"{name}: valitud perioodi jaoks ei saadud valideeritud tegelikke andmeid. "
-                                "Puuduvat osa ei täideta."
+                            source_badge(
+                                "Elering / ENTSO-E 🇪🇪",
+                                level="ok" if not chart.empty else "error",
+                                detail=snap.get("source", "allikas puudub"),
                             )
+
                         else:
-                            chart_show = _aggregate_system_history(chart, system_period)
-                            fig = px.line(
-                                chart_show,
-                                x="time_local",
-                                y="MW",
-                                color="series",
-                                labels={"time_local": "Aeg", "series": "Näitaja"},
-                                title=f"{name} — {system_period}",
-                            )
-                            st.plotly_chart(fig, use_container_width=True)
-                            source_links(("elering_system", "EE when available"), ("entsoe_tp", "EE/LV/LT actual history"))
+                            gdf, gst = entsoe_generation_results.get(region, (pd.DataFrame(), None))
+                            ldf, lst = entsoe_load_results.get(region, (pd.DataFrame(), None))
+                            chart = _build_system_history_chart(region, pd.DataFrame(), gdf, ldf)
 
-                            min_t = pd.to_datetime(chart["time_utc"], utc=True, errors="coerce").min()
-                            max_t = pd.to_datetime(chart["time_utc"], utc=True, errors="coerce").max()
-                            coverage = (
-                                f"{min_t.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')} – "
-                                f"{max_t.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')}"
-                                if pd.notna(min_t) and pd.notna(max_t)
-                                else "katvus teadmata"
-                            )
-                            st.caption(f"Allikas: {source_text}. Tegelik andmekatvus: {coverage}.")
+                            if chart.empty:
+                                hist = snapshot_history_df(baltic_system_snapshot, region)
+                                if not hist.empty:
+                                    parts = []
+                                    for col, label in [
+                                        ("production_mw", "Tootmine"),
+                                        ("consumption_mw", "Tarbimine"),
+                                        ("renewable_mw", "Taastuvtootmine"),
+                                    ]:
+                                        if col in hist.columns:
+                                            q = hist[["time_utc", "time_local", col]].copy().dropna(subset=[col])
+                                            if not q.empty:
+                                                q["MW"] = pd.to_numeric(q[col], errors="coerce")
+                                                q["series"] = label
+                                                parts.append(q[["time_utc", "time_local", "MW", "series"]])
+                                    if parts:
+                                        chart = pd.concat(parts, ignore_index=True)
+                                        st.info("Kasutatakse viimast edukat ENTSO-E GitHub snapshot-ajalugu.")
 
-                        if errors:
-                            with st.expander("Allikapäringu diagnostika"):
-                                for err in errors[:30]:
-                                    st.write(f"• {err}")
+                            if chart.empty:
+                                st.warning(f"{name}: tegelik ajalooline aegrida pole hetkel saadaval.")
+                            else:
+                                cutoff = pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=48)
+                                chart = chart[chart["time_utc"] >= cutoff]
+                                fig = px.line(
+                                    chart,
+                                    x="time_local",
+                                    y="MW",
+                                    color="series",
+                                    labels={"time_local": "Aeg", "series": "Näitaja"},
+                                    title=f"{name} tegelik tootmine, tarbimine ja taastuvtootmine",
+                                )
+                                st.plotly_chart(fig, use_container_width=True)
+                                source_links(("entsoe_tp", "A75 generation + A65 load"), ("baltic_snapshot", "fallback only"))
+
+                            source_badge(
+                                f"ENTSO-E {flag_label(region)}",
+                                level="ok" if not chart.empty else "error",
+                                detail=(gst.error if gst is not None and not gst.ok else "A75 generation + A65 load"),
+                            )
+
+                    # ---------- user-selected historical view ----------
                     else:
-                        st.info(
-                            f"Valitud on {system_period}. Ajaloolised andmed laaditakse ainult nupuvajutusel, "
-                            "et pikk päring ei aeglustaks BalticPulse'i käivitumist."
-                        )
+                        load_key = f"system_hist_load_{region}_{system_period}"
+                        state_key = f"system_hist_{region}_{system_period}"
 
-                # Network context remains current-only and independent from selected history period.
-                if not entsoe_baltic_flows.empty:
-                    rel = entsoe_baltic_flows[
-                        (entsoe_baltic_flows["from_region"] == region)
-                        | (entsoe_baltic_flows["to_region"] == region)
-                    ].copy()
-                    if not rel.empty:
-                        latest_rows = []
-                        for (border, direction), gx in rel.groupby(["border", "direction"]):
-                            row = gx.sort_values("time_utc").tail(1).iloc[0]
-                            latest_rows.append(
-                                {
-                                    "Piir": flag_label(border),
-                                    "Suund": flag_label(direction),
-                                    "Voog MW": row["flow_mw"],
-                                    "Vaatlus": row["time_local"],
+                        if st.button(f"Laadi {system_period} — {name}", key=load_key):
+                            with st.spinner(f"Laadin {name} süsteemiandmeid: {system_period}..."):
+                                token = secret("ENTSOE_API_KEY")
+
+                                if region == "EE":
+                                    ee_hist, ee_errors = load_elering_system_history(system_days)
+                                    g_hist, l_hist, entsoe_errors = load_entsoe_system_history(token, "EE", system_days)
+                                    chart = _build_system_history_chart("EE", ee_hist, g_hist, l_hist)
+                                    errors = list(ee_errors) + list(entsoe_errors)
+                                    source_text = (
+                                        "Elering actual + ENTSO-E A75/A65"
+                                        if not ee_hist.empty
+                                        else "ENTSO-E A75/A65 (Elering history unavailable)"
+                                    )
+                                else:
+                                    g_hist, l_hist, errors = load_entsoe_system_history(token, region, system_days)
+                                    chart = _build_system_history_chart(region, pd.DataFrame(), g_hist, l_hist)
+                                    source_text = "ENTSO-E A75/A65"
+
+                                st.session_state[state_key] = {
+                                    "chart": chart,
+                                    "errors": errors,
+                                    "source": source_text,
                                 }
+
+                        loaded = st.session_state.get(state_key)
+                        if loaded:
+                            chart = loaded.get("chart", pd.DataFrame())
+                            errors = loaded.get("errors", [])
+                            source_text = loaded.get("source", "ametlik allikas")
+
+                            if chart is None or chart.empty:
+                                st.warning(
+                                    f"{name}: valitud perioodi jaoks ei saadud valideeritud tegelikke andmeid. "
+                                    "Puuduvat osa ei täideta."
+                                )
+                            else:
+                                chart_show = _aggregate_system_history(chart, system_period)
+                                fig = px.line(
+                                    chart_show,
+                                    x="time_local",
+                                    y="MW",
+                                    color="series",
+                                    labels={"time_local": "Aeg", "series": "Näitaja"},
+                                    title=f"{name} — {system_period}",
+                                )
+                                st.plotly_chart(fig, use_container_width=True)
+                                source_links(("elering_system", "EE when available"), ("entsoe_tp", "EE/LV/LT actual history"))
+
+                                min_t = pd.to_datetime(chart["time_utc"], utc=True, errors="coerce").min()
+                                max_t = pd.to_datetime(chart["time_utc"], utc=True, errors="coerce").max()
+                                coverage = (
+                                    f"{min_t.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')} – "
+                                    f"{max_t.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')}"
+                                    if pd.notna(min_t) and pd.notna(max_t)
+                                    else "katvus teadmata"
+                                )
+                                st.caption(f"Allikas: {source_text}. Tegelik andmekatvus: {coverage}.")
+
+                            if errors:
+                                with st.expander("Allikapäringu diagnostika"):
+                                    for err in errors[:30]:
+                                        st.write(f"• {err}")
+                        else:
+                            st.info(
+                                f"Valitud on {system_period}. Ajaloolised andmed laaditakse ainult nupuvajutusel, "
+                                "et pikk päring ei aeglustaks BalticPulse'i käivitumist."
                             )
-                        st.markdown("#### Piiriülesed füüsilised vood")
-                        st.dataframe(
-                            pd.DataFrame(latest_rows),
-                            hide_index=True,
-                            use_container_width=True,
-                            column_config={
-                                "Voog MW": st.column_config.NumberColumn(format="%.0f")
-                            },
-                        )
-                        source_link("entsoe_tp", note="A11 actual physical flow")
-                        st.caption(
-                            "ENTSO-E A11 actual physical flow. Võrguvood on hetkevaade ega muutu "
-                            "ülaltoodud ajaloo perioodivalikuga."
-                        )
+
+                    # Network context remains current-only and independent from selected history period.
+                    if not entsoe_baltic_flows.empty:
+                        rel = entsoe_baltic_flows[
+                            (entsoe_baltic_flows["from_region"] == region)
+                            | (entsoe_baltic_flows["to_region"] == region)
+                        ].copy()
+                        if not rel.empty:
+                            latest_rows = []
+                            for (border, direction), gx in rel.groupby(["border", "direction"]):
+                                row = gx.sort_values("time_utc").tail(1).iloc[0]
+                                latest_rows.append(
+                                    {
+                                        "Piir": flag_label(border),
+                                        "Suund": flag_label(direction),
+                                        "Voog MW": row["flow_mw"],
+                                        "Vaatlus": row["time_local"],
+                                    }
+                                )
+                            st.markdown("#### Piiriülesed füüsilised vood")
+                            st.dataframe(
+                                pd.DataFrame(latest_rows),
+                                hide_index=True,
+                                use_container_width=True,
+                                column_config={
+                                    "Voog MW": st.column_config.NumberColumn(format="%.0f")
+                                },
+                            )
+                            source_link("entsoe_tp", note="A11 actual physical flow")
+                            st.caption(
+                                "ENTSO-E A11 actual physical flow. Võrguvood on hetkevaade ega muutu "
+                                "ülaltoodud ajaloo perioodivalikuga."
+                            )
 
 
-    if selected_tab == "🌐 ENTSO-E":
-        st.markdown("### ENTSO-E Transparency Platform — Baltikumi tegelik tootmine ja Eesti piiriülesed füüsilised vood")
-        st.caption("Baltikumi tootmisjaotus: A75 / A16 realised; koormus: A65. Eesti füüsilised vood: A11. Need on ENTSO-E Transparency Platformi allikaandmed, mitte dashboardis tuletatud väärtused.")
+        elif route == "tootmine":
+            st.markdown("### ENTSO-E Transparency Platform — Baltikumi tegelik tootmine ja Eesti piiriülesed füüsilised vood")
+            st.caption("Baltikumi tootmisjaotus: A75 / A16 realised; koormus: A65. Eesti füüsilised vood: A11. Need on ENTSO-E Transparency Platformi allikaandmed, mitte dashboardis tuletatud väärtused.")
 
-        gen_tabs = st.tabs(["🇪🇪 Eesti", "🇱🇻 Läti", "🇱🇹 Leedu"])
-        for region, panel in zip(BALTICS, gen_tabs):
-            with panel:
-                name = {"EE": "Eesti", "LV": "Läti", "LT": "Leedu"}[region]
-                gdf, gst = entsoe_generation_results[region]
-                st.markdown(f"#### {name} tegelik elektritootmine tootmisliigi kaupa")
-                if gdf.empty:
-                    st.warning(gst.error or gst.note or f"{name} ENTSO-E tootmisandmed pole saadaval.")
-                else:
-                    g = gdf.dropna(subset=["generation_mw"]).copy()
-                    fig = px.area(g, x="time_local", y="generation_mw", color="technology",
-                                  labels={"time_local": "Aeg", "generation_mw": "MW", "technology": "Tootmisliik"})
-                    fig.update_layout(legend_title_text="Tootmisliik")
-                    st.plotly_chart(fig, use_container_width=True)
-                    source_link("entsoe_tp", note=f"{region} A75 actual generation by type")
-                    latest_t = g["time_utc"].max()
-                    latest_g = (g[g["time_utc"] == latest_t]
-                                .groupby("technology", as_index=False)["generation_mw"]
-                                .sum().sort_values("generation_mw", ascending=False))
-                    st.dataframe(latest_g, hide_index=True, use_container_width=True,
-                                 column_config={"generation_mw": st.column_config.NumberColumn("MW", format="%.1f")})
-                    st.caption(f"Uusim ENTSO-E tootmisvaatlus: {fmt_age(latest_t)} tagasi.")
+            gen_tabs = st.tabs(["🇪🇪 Eesti", "🇱🇻 Läti", "🇱🇹 Leedu"])
+            for region, panel in zip(BALTICS, gen_tabs):
+                with panel:
+                    name = {"EE": "Eesti", "LV": "Läti", "LT": "Leedu"}[region]
+                    gdf, gst = entsoe_generation_results[region]
+                    st.markdown(f"#### {name} tegelik elektritootmine tootmisliigi kaupa")
+                    if gdf.empty:
+                        st.warning(gst.error or gst.note or f"{name} ENTSO-E tootmisandmed pole saadaval.")
+                    else:
+                        g = gdf.dropna(subset=["generation_mw"]).copy()
+                        fig = px.area(g, x="time_local", y="generation_mw", color="technology",
+                                      labels={"time_local": "Aeg", "generation_mw": "MW", "technology": "Tootmisliik"})
+                        fig.update_layout(legend_title_text="Tootmisliik")
+                        st.plotly_chart(fig, use_container_width=True)
+                        source_link("entsoe_tp", note=f"{region} A75 actual generation by type")
+                        latest_t = g["time_utc"].max()
+                        latest_g = (g[g["time_utc"] == latest_t]
+                                    .groupby("technology", as_index=False)["generation_mw"]
+                                    .sum().sort_values("generation_mw", ascending=False))
+                        st.dataframe(latest_g, hide_index=True, use_container_width=True,
+                                     column_config={"generation_mw": st.column_config.NumberColumn("MW", format="%.1f")})
+                        st.caption(f"Uusim ENTSO-E tootmisvaatlus: {fmt_age(latest_t)} tagasi.")
 
-        st.markdown("#### Eesti–Soome ja Eesti–Läti füüsilised vood")
-        if entsoe_flows.empty:
-            st.warning("ENTSO-E piiriülesed füüsilised vood pole hetkel saadaval.")
-        else:
-            f = entsoe_flows.copy()
-            # Directional series are shown explicitly; signed_mw is only used for Estonia-centric net view.
-            f["direction_label"] = f["direction"].map(flag_label)
-            f["border_label"] = f["border"].map(flag_label)
-            fig = px.line(f, x="time_local", y="flow_mw", color="direction_label", facet_row="border_label",
-                          labels={"time_local": "Aeg", "flow_mw": "MW", "direction_label": "Suund", "border_label": "Piir"})
-            st.plotly_chart(fig, use_container_width=True)
-            source_link("entsoe_tp", note="A11 directional physical flows")
-            net = f.groupby(["time_utc", "time_local", "border"], as_index=False)["signed_mw"].sum()
-            net["border_label"] = net["border"].map(flag_label)
-            fig2 = px.line(net, x="time_local", y="signed_mw", color="border_label",
-                           labels={"time_local": "Aeg", "signed_mw": "Eesti netoeksport (+) / netoimport (−), MW", "border_label": "Piir"})
-            fig2.add_hline(y=0, line_dash="dash")
-            st.plotly_chart(fig2, use_container_width=True)
-            source_link("entsoe_tp", note="A11 flows aggregated to Estonia net view")
-            st.caption("Netovoo märk on defineeritud Eesti vaates: + = eksport Eestist, − = import Eestisse. Alusread jäävad eraldi suunaga nähtavaks.")
-
-    if selected_tab == "🔥 Gaas ja toorained":
-        st.markdown("## 🔥 Gaas ja toorained")
-        st.caption("EL ja Inčukalnsi täituvus ning gaasivarude operatiivne seis.")
-        st.markdown("### EL ja Läti gaasihoidlad — GIE AGSI+")
-        st.caption("AGSI+ avaldab eelmise gaasipäeva lõpu seisu iga päev. BalticPulse kontrollib uut kirjet iga 5 minuti järel; intraday hoidlanäit puudub.")
-        if storage_df.empty:
-            st.warning(storage_status.error or "AGSI+ andmeid ei kuvata, sest GIE API võti puudub või päring ebaõnnestus.")
-            st.code('GIE_AGSI_API_KEY = "sinu-võti"', language="toml")
-        else:
-            sort_col = "gas_day" if "gas_day" in storage_df.columns else storage_df.columns[0]
-            latest = storage_df.sort_values(sort_col).groupby("scope").tail(1)
-            cols = st.columns(max(1, len(latest)))
-            for col, (_, row) in zip(cols, latest.iterrows()):
-                with col:
-                    fill = row.get("full")
-                    stored = row.get("gasInStorage")
-                    st.metric(f"{row.get('scope')} täituvus", f"{fill:.1f}%" if pd.notna(fill) else "—")
-                    details = []
-                    if pd.notna(stored):
-                        details.append(f"Laos {stored:.1f} TWh")
-                    if pd.notna(row.get("workingGasVolume")):
-                        details.append(f"töömaht {row.get('workingGasVolume'):.1f} TWh")
-                    if pd.notna(row.get("gas_day")):
-                        details.append(f"gaasipäev {pd.Timestamp(row.get('gas_day')).date()}")
-                    st.caption(" · ".join(details))
-
-            if "gas_day" in storage_df.columns and "full" in storage_df.columns:
-                chart = storage_df.dropna(subset=["gas_day", "full"]).copy().sort_values("gas_day")
-                # Keep only a useful recent window even if AGSI returns more rows.
-                latest_day = chart["gas_day"].max()
-                chart = chart[chart["gas_day"] >= latest_day - pd.Timedelta(days=30)]
-                if not chart.empty:
-                    fig = px.line(chart, x="gas_day", y="full", color="scope", markers=True,
-                                  labels={"gas_day": "Gaasipäev", "full": "Täituvus %", "scope": "Piirkond"})
-                    st.plotly_chart(fig, use_container_width=True)
-                    source_link("gie_agsi", note="storage history")
-
-            source_badge("GIE AGSI+", storage_status.ok,
-                         f"Kontrollitud {pd.to_datetime(storage_status.fetched_at, utc=True).tz_convert(TALLINN):%d.%m.%Y %H:%M} · "
-                         f"{storage_status.error or storage_status.note or 'andmed saadaval'}")
-
-    if selected_tab == "📈 Fundamentaalid":
-        st.markdown("## 📈 Turu fundamentaalid")
-        st.caption("Gaas, futuurid, Brent ja EUA — spot- ja forward-vaade ühes plokis.")
-        st.markdown("### Turu põhifundamentaalid")
-
-        st.markdown("---")
-        st.markdown("### 🔥 Gaasiturg")
-        st.caption("Spot-indeksid, ajalooline hinnapilt ja TTF forward curve.")
-        st.markdown("#### Gaasihinnad — EEX Neutral Gas Price")
-        c1, c2, c3, c4 = st.columns(4)
-        c1.metric("🇳🇱 TTF NGP", f"{ngp_current['TTF']:.1f} €/MWh" if ngp_current.get("TTF") is not None else "—")
-        c2.metric("🇪🇪🇱🇻 LVA-EST NGP", f"{ngp_current['LVA-EST']:.1f} €/MWh" if ngp_current.get("LVA-EST") is not None else "—")
-        c3.metric("🇫🇮 FIN NGP", f"{ngp_current['FIN']:.1f} €/MWh" if ngp_current.get("FIN") is not None else "—")
-        c4.metric("🇱🇹 LTU NGP", f"{ngp_current['LTU']:.1f} €/MWh" if ngp_current.get("LTU") is not None else "—")
-
-
-        st.markdown("#### 🔥 TTF forward-vaade")
-        st.caption(
-            "ICE Endex Dutch TTF Natural Gas Futures (vähemalt 15 min viitega). "
-            "M+1 / Q+1 / Y+1 on futuurid, mitte prognoos tulevasest spot-hinnast."
-        )
-        gkey = _future_key_rows(futures_snapshot, "gas")
-        gcurve = _future_curve_rows(futures_snapshot, "gas")
-        _render_futures_market_state(_futures_market_state("gas", futures_snapshot))
-        gmeta = futures_snapshot.get("gas", {}) if futures_snapshot else {}
-        if gkey.empty:
-            _g_updated, _g_errors = _futures_diag(futures_snapshot, "gas")
-            st.warning(
-                f"TTF futuuride viimast hinnaseeriat pole saadaval. Snapshot: {_g_updated}. "
-                "Allikas: ICE Endex delayed market data."
-            )
-            if _g_errors:
-                with st.expander("TTF futuuride diagnostika", expanded=True):
-                    for err in _g_errors:
-                        st.write(f"• {err}")
-        else:
-            st.dataframe(
-                gkey,
-                hide_index=True,
-                use_container_width=True,
-                column_config={
-                    "last": st.column_config.NumberColumn("Viimane €/MWh", format="%.3f"),
-                    "volume": st.column_config.NumberColumn("Volume", format="%.0f"),
-                },
-            )
-            source_links(("ice_ttf", "delayed futures data"), ("futures_snapshot", "GitHub Actions snapshot"))
-            if not gcurve.empty:
-                gc = gcurve.copy()
-                gc["delivery_start"] = pd.to_datetime(gc["delivery_start"], errors="coerce")
-                gc = gc.dropna(subset=["delivery_start", "last"]).sort_values("delivery_start")
-                if not gc.empty:
-                    fig = px.line(
-                        gc, x="delivery_start", y="last", markers=True,
-                        hover_data=[c for c in ["contract", "volume", "time"] if c in gc.columns],
-                        labels={"delivery_start":"Tarneperioodi algus", "last":"€/MWh"},
-                        title="Dutch TTF forward curve — ICE Endex",
-                    )
-                    st.plotly_chart(fig, use_container_width=True)
-                    source_links(("ice_ttf", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
-            st.caption("Allikas: ICE Endex Dutch TTF Natural Gas Futures; turuandmed on ICE järgi vähemalt 15 min viitega.")
-
-        gas_period = st.segmented_control(
-            "Gaasiajaloo periood",
-            ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
-            default="1 kuu",
-            key="gas_history_period",
-        )
-        gas_areas = st.multiselect(
-            "Gaasipiirkonnad",
-            ["TTF", "LVA-EST", "FIN", "LTU"],
-            default=["TTF", "LVA-EST", "FIN", "LTU"],
-            key="gas_history_areas",
-        )
-
-        with st.spinner("Laadin EEX NGP ajaloo (juba laaditud andmed avanevad vahemälust)..."):
-            gas_hist = load_gas_ngp_history(today.isoformat())
-
-        if gas_hist:
-            cutoff = pd.Timestamp.now().normalize() - pd.Timedelta(days=_history_days(gas_period))
-            frames, coverage = [], []
-
-            for area in gas_areas:
-                df, status = gas_hist.get(area, (pd.DataFrame(), None))
-                if df.empty:
-                    continue
-                x = df.copy()
-                x["date"] = pd.to_datetime(x["date"], errors="coerce")
-                coverage.append({
-                    "Piirkond": area,
-                    "Andmed alates": x["date"].min(),
-                    "Andmed kuni": x["date"].max(),
-                })
-                x = x[x["date"] >= cutoff]
-                x["Piirkond"] = area
-                frames.append(x)
-
-            if frames:
-                gh = pd.concat(frames, ignore_index=True)
-                gh["date"] = pd.to_datetime(gh["date"], errors="coerce")
-                gh["price_eur_mwh"] = pd.to_numeric(gh["price_eur_mwh"], errors="coerce")
-                gh = gh.dropna(subset=["date", "price_eur_mwh", "Piirkond"])
-
-                fig = go.Figure()
-                for area in gas_areas:
-                    g = gh[gh["Piirkond"] == area].copy().sort_values("date")
-                    if g.empty:
-                        continue
-
-                    g = (
-                        g.groupby("date", as_index=False)["price_eur_mwh"]
-                        .last()
-                        .sort_values("date")
-                    )
-
-                    # Insert missing calendar days as NaN so Plotly never draws
-                    # a false diagonal segment across gaps.
-                    full_days = pd.date_range(
-                        g["date"].min().normalize(),
-                        g["date"].max().normalize(),
-                        freq="D",
-                    )
-                    g = (
-                        g.set_index("date")
-                        .reindex(full_days)
-                        .rename_axis("date")
-                        .reset_index()
-                    )
-
-                    fig.add_trace(
-                        go.Scatter(
-                            x=g["date"],
-                            y=g["price_eur_mwh"],
-                            mode="lines+markers",
-                            name=area,
-                            connectgaps=False,
-                            hovertemplate=(
-                                f"{area}<br>%{{x|%d.%m.%Y}}"
-                                "<br>%{y:.2f} €/MWh<extra></extra>"
-                            ),
-                        )
-                    )
-
-                fig.update_layout(
-                    xaxis_title="Gaasipäev",
-                    yaxis_title="€/MWh",
-                    legend_title="Piirkond",
-                    hovermode="x unified",
-                )
-                st.plotly_chart(fig, use_container_width=True)
-                source_link("eex_ngp", note="official NGP history")
-
-            if gas_period in ("1 aasta", "5 aastat"):
-                st.warning(
-                    "EEX ametlik tasuta avalik NGP ajaloo fail katab 60 päeva. "
-                    "BalticPulse ei täida 1 aasta ega 5 aasta puuduvat osa kontrollimata hinnaseeriaga."
-                )
-
-            if coverage:
-                st.dataframe(pd.DataFrame(coverage), hide_index=True, use_container_width=True)
-                source_link("eex_ngp", note="actual public-history coverage")
-
-        st.markdown("#### Gaasi kuuhinnad")
-        st.caption(
-            "NGP on päevane lõplik spot-indeks. Seetõttu näidatakse kuumiinimumi ja -maksimumi juures "
-            "kuupäeva, mitte kellaaega. Avalik EEX ajalugu katab 60 päeva."
-        )
-
-        if st.button("Koosta gaasi kuustatistika", key="load_gas_monthly"):
-            with st.spinner("Koostan EEX NGP kuustatistika..."):
-                if not gas_hist:
-                    gas_hist = load_gas_ngp_history(today.isoformat())
-                    st.session_state["gas_ngp_history"] = gas_hist
-                st.session_state["gas_monthly_table"] = gas_monthly_summary(gas_hist, 12)
-
-        monthly_gas = st.session_state.get("gas_monthly_table", pd.DataFrame())
-        if not monthly_gas.empty:
-            st.dataframe(
-                monthly_gas,
-                hide_index=True,
-                use_container_width=True,
-                column_config={
-                    "Keskmine €/MWh": st.column_config.NumberColumn(format="%.2f"),
-                    "Min €/MWh": st.column_config.NumberColumn(format="%.2f"),
-                    "Max €/MWh": st.column_config.NumberColumn(format="%.2f"),
-                },
-            )
-            source_link("eex_ngp", note="monthly NGP statistics")
-
-        st.divider()
-        st.markdown("---")
-        st.markdown("### 🛢️ Toorained ja CO₂")
-        st.markdown("#### Muud fundamentaalhinnad")
-        l, r = st.columns(2)
-
-        with l:
-            st.metric("🌍 Brent spot (EIA viimane päevahind)", f"{brent_latest:.1f} $/bbl" if brent_latest is not None else "—")
-            st.caption(f"Viimane vaatlus: {pd.Timestamp(_brent_obs).strftime('%d.%m.%Y') if pd.notna(_brent_obs) else 'puudub'}. "
-                       + ("Vanem avaldatud hind — ära käsitle seda tänase hinnana." if brent_latest is not None and not _brent_recent else ""))
-            if brent_latest is not None and not brent_df.empty:
-                fig = px.line(
-                    brent_df.tail(180), x="date", y="price_usd_bbl",
-                    labels={"date":"Kuupäev","price_usd_bbl":"$/bbl"},
-                    title="Europe Brent Spot Price FOB — EIA",
-                )
-                st.plotly_chart(fig, use_container_width=True)
-                source_link("eia_brent")
+        elif route == "vood":
+            st.markdown("#### Eesti–Soome ja Eesti–Läti füüsilised vood")
+            if entsoe_flows.empty:
+                st.warning("ENTSO-E piiriülesed füüsilised vood pole hetkel saadaval.")
             else:
-                st.warning(brent_status.error or "EIA Brent spot-hinna andmed puuduvad. ICE futuur on allpool eraldi.")
+                f = entsoe_flows.copy()
+                # Directional series are shown explicitly; signed_mw is only used for Estonia-centric net view.
+                f["direction_label"] = f["direction"].map(flag_label)
+                f["border_label"] = f["border"].map(flag_label)
+                fig = px.line(f, x="time_local", y="flow_mw", color="direction_label", facet_row="border_label",
+                              labels={"time_local": "Aeg", "flow_mw": "MW", "direction_label": "Suund", "border_label": "Piir"})
+                st.plotly_chart(fig, use_container_width=True)
+                source_link("entsoe_tp", note="A11 directional physical flows")
+                net = f.groupby(["time_utc", "time_local", "border"], as_index=False)["signed_mw"].sum()
+                net["border_label"] = net["border"].map(flag_label)
+                fig2 = px.line(net, x="time_local", y="signed_mw", color="border_label",
+                               labels={"time_local": "Aeg", "signed_mw": "Eesti netoeksport (+) / netoimport (−), MW", "border_label": "Piir"})
+                fig2.add_hline(y=0, line_dash="dash")
+                st.plotly_chart(fig2, use_container_width=True)
+                source_link("entsoe_tp", note="A11 flows aggregated to Estonia net view")
+                st.caption("Netovoo märk on defineeritud Eesti vaates: + = eksport Eestist, − = import Eestisse. Alusread jäävad eraldi suunaga nähtavaks.")
 
-            st.markdown("#### 🛢️ ICE Brent futuurid")
-            _bkey = _future_key_rows(futures_snapshot, "brent")
-            _bcurve = _future_curve_rows(futures_snapshot, "brent")
-            _render_futures_market_state(_futures_market_state("brent", futures_snapshot))
-            _bmeta = futures_snapshot.get("brent", {}) if futures_snapshot else {}
-            if _bkey.empty:
-                _b_updated, _b_errors = _futures_diag(futures_snapshot, "brent")
+        elif route == "hoidlad":
+            st.markdown("## 🔥 Gaas ja toorained")
+            st.caption("EL ja Inčukalnsi täituvus ning gaasivarude operatiivne seis.")
+            st.markdown("### EL ja Läti gaasihoidlad — GIE AGSI+")
+            st.caption("AGSI+ avaldab eelmise gaasipäeva lõpu seisu iga päev. BalticPulse kontrollib uut kirjet iga 5 minuti järel; intraday hoidlanäit puudub.")
+            if storage_df.empty:
+                st.warning(storage_status.error or "AGSI+ andmeid ei kuvata, sest GIE API võti puudub või päring ebaõnnestus.")
+                st.code('GIE_AGSI_API_KEY = "sinu-võti"', language="toml")
+            else:
+                sort_col = "gas_day" if "gas_day" in storage_df.columns else storage_df.columns[0]
+                latest = storage_df.sort_values(sort_col).groupby("scope").tail(1)
+                cols = st.columns(max(1, len(latest)))
+                for col, (_, row) in zip(cols, latest.iterrows()):
+                    with col:
+                        fill = row.get("full")
+                        stored = row.get("gasInStorage")
+                        st.metric(f"{row.get('scope')} täituvus", f"{fill:.1f}%" if pd.notna(fill) else "—")
+                        details = []
+                        if pd.notna(stored):
+                            details.append(f"Laos {stored:.1f} TWh")
+                        if pd.notna(row.get("workingGasVolume")):
+                            details.append(f"töömaht {row.get('workingGasVolume'):.1f} TWh")
+                        if pd.notna(row.get("gas_day")):
+                            details.append(f"gaasipäev {pd.Timestamp(row.get('gas_day')).date()}")
+                        st.caption(" · ".join(details))
+
+                if "gas_day" in storage_df.columns and "full" in storage_df.columns:
+                    chart = storage_df.dropna(subset=["gas_day", "full"]).copy().sort_values("gas_day")
+                    # Keep only a useful recent window even if AGSI returns more rows.
+                    latest_day = chart["gas_day"].max()
+                    chart = chart[chart["gas_day"] >= latest_day - pd.Timedelta(days=30)]
+                    if not chart.empty:
+                        fig = px.line(chart, x="gas_day", y="full", color="scope", markers=True,
+                                      labels={"gas_day": "Gaasipäev", "full": "Täituvus %", "scope": "Piirkond"})
+                        st.plotly_chart(fig, use_container_width=True)
+                        source_link("gie_agsi", note="storage history")
+
+                source_badge("GIE AGSI+", storage_status.ok,
+                             f"Kontrollitud {pd.to_datetime(storage_status.fetched_at, utc=True).tz_convert(TALLINN):%d.%m.%Y %H:%M} · "
+                             f"{storage_status.error or storage_status.note or 'andmed saadaval'}")
+
+        elif route == "ngp":
+            st.markdown("### 🔥 Gaasiturg")
+            st.caption("EEX NGP on spot-turu päevane indeks, mitte TTF front-month futuur.")
+            st.markdown("#### Gaasihinnad — EEX Neutral Gas Price")
+            c1, c2, c3, c4 = st.columns(4)
+            c1.metric("🇳🇱 TTF NGP", f"{ngp_current['TTF']:.1f} €/MWh" if ngp_current.get("TTF") is not None else "—")
+            c2.metric("🇪🇪🇱🇻 LVA-EST NGP", f"{ngp_current['LVA-EST']:.1f} €/MWh" if ngp_current.get("LVA-EST") is not None else "—")
+            c3.metric("🇫🇮 FIN NGP", f"{ngp_current['FIN']:.1f} €/MWh" if ngp_current.get("FIN") is not None else "—")
+            c4.metric("🇱🇹 LTU NGP", f"{ngp_current['LTU']:.1f} €/MWh" if ngp_current.get("LTU") is not None else "—")
+
+
+        elif route == "ttf":
+            st.markdown("#### 🔥 TTF forward-vaade")
+            st.caption(
+                "ICE Endex Dutch TTF Natural Gas Futures (vähemalt 15 min viitega). "
+                "M+1 / Q+1 / Y+1 on futuurid, mitte prognoos tulevasest spot-hinnast."
+            )
+            gkey = _future_key_rows(futures_snapshot, "gas")
+            gcurve = _future_curve_rows(futures_snapshot, "gas")
+            _render_futures_market_state(_futures_market_state("gas", futures_snapshot))
+            gmeta = futures_snapshot.get("gas", {}) if futures_snapshot else {}
+            if gkey.empty:
+                _g_updated, _g_errors = _futures_diag(futures_snapshot, "gas")
                 st.warning(
-                    f"Brent futuuride viimast hinnaseeriat pole saadaval. Snapshot: {_b_updated}. "
-                    "Allikas: ICE Futures Europe delayed market data."
+                    f"TTF futuuride viimast hinnaseeriat pole saadaval. Snapshot: {_g_updated}. "
+                    "Allikas: ICE Endex delayed market data."
                 )
-                if _b_errors:
-                    with st.expander("Brent futuuride diagnostika", expanded=True):
-                        for err in _b_errors:
+                if _g_errors:
+                    with st.expander("TTF futuuride diagnostika", expanded=True):
+                        for err in _g_errors:
                             st.write(f"• {err}")
             else:
                 st.dataframe(
-                    _bkey, hide_index=True, use_container_width=True,
+                    gkey,
+                    hide_index=True,
+                    use_container_width=True,
                     column_config={
-                        "last": st.column_config.NumberColumn("Viimane $/bbl", format="%.2f"),
+                        "last": st.column_config.NumberColumn("Viimane €/MWh", format="%.3f"),
                         "volume": st.column_config.NumberColumn("Volume", format="%.0f"),
                     },
                 )
-                source_links(("ice_brent", "delayed futures data"), ("futures_snapshot", "GitHub Actions snapshot"))
-                if not _bcurve.empty:
-                    _bc = _bcurve.copy()
-                    _bc["delivery_start"] = pd.to_datetime(_bc["delivery_start"], errors="coerce")
-                    _bc = _bc.dropna(subset=["delivery_start", "last"]).sort_values("delivery_start")
-                    if not _bc.empty:
-                        _figb = px.line(
-                            _bc, x="delivery_start", y="last", markers=True,
-                            hover_data=[c for c in ["contract", "volume", "time"] if c in _bc.columns],
-                            labels={"delivery_start":"Tarnekuu", "last":"$/bbl"},
-                            title="ICE Brent Crude Futures forward curve",
+                source_links(("ice_ttf", "delayed futures data"), ("futures_snapshot", "GitHub Actions snapshot"))
+                if not gcurve.empty:
+                    gc = gcurve.copy()
+                    gc["delivery_start"] = pd.to_datetime(gc["delivery_start"], errors="coerce")
+                    gc = gc.dropna(subset=["delivery_start", "last"]).sort_values("delivery_start")
+                    if not gc.empty:
+                        fig = px.line(
+                            gc, x="delivery_start", y="last", markers=True,
+                            hover_data=[c for c in ["contract", "volume", "time"] if c in gc.columns],
+                            labels={"delivery_start":"Tarneperioodi algus", "last":"€/MWh"},
+                            title="Dutch TTF forward curve — ICE Endex",
                         )
-                        st.plotly_chart(_figb, use_container_width=True)
-                        source_links(("ice_brent", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
-                st.caption("Allikas: ICE Futures Europe Brent Crude Futures; turuandmed on viitega.")
+                        st.plotly_chart(fig, use_container_width=True)
+                        source_links(("ice_ttf", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
+                st.caption("Allikas: ICE Endex Dutch TTF Natural Gas Futures; turuandmed on ICE järgi vähemalt 15 min viitega.")
 
-        with r:
-            st.metric("EUA oksjon", f"{eua_latest:.2f} €/tCO₂" if eua_latest is not None else "—")
-            if not eua_df.empty:
-                fig = px.line(
-                    eua_df, x="date", y="price_eur_tco2", markers=True,
-                    labels={"date":"Oksjonipäev","price_eur_tco2":"€/tCO₂"},
-                    title="EUA primaaroksjoni clearing price — EEX",
+        elif route == "gaasiajalugu":
+            st.markdown("### Gaasihinna ajalugu · EEX NGP")
+            st.caption("Pikemat gaasiajalugu ei konstrueerita avaliku allika 60 päeva piirist väljapoole.")
+            gas_period = st.segmented_control(
+                "Gaasiajaloo periood",
+                ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
+                default="1 kuu",
+                key="gas_history_period",
+            )
+            gas_areas = st.multiselect(
+                "Gaasipiirkonnad",
+                ["TTF", "LVA-EST", "FIN", "LTU"],
+                default=["TTF", "LVA-EST", "FIN", "LTU"],
+                key="gas_history_areas",
+            )
+
+            with st.spinner("Laadin EEX NGP ajaloo (juba laaditud andmed avanevad vahemälust)..."):
+                gas_hist = load_gas_ngp_history(today.isoformat())
+
+            if gas_hist:
+                cutoff = pd.Timestamp.now().normalize() - pd.Timedelta(days=_history_days(gas_period))
+                frames, coverage = [], []
+
+                for area in gas_areas:
+                    df, status = gas_hist.get(area, (pd.DataFrame(), None))
+                    if df.empty:
+                        continue
+                    x = df.copy()
+                    x["date"] = pd.to_datetime(x["date"], errors="coerce")
+                    coverage.append({
+                        "Piirkond": area,
+                        "Andmed alates": x["date"].min(),
+                        "Andmed kuni": x["date"].max(),
+                    })
+                    x = x[x["date"] >= cutoff]
+                    x["Piirkond"] = area
+                    frames.append(x)
+
+                if frames:
+                    gh = pd.concat(frames, ignore_index=True)
+                    gh["date"] = pd.to_datetime(gh["date"], errors="coerce")
+                    gh["price_eur_mwh"] = pd.to_numeric(gh["price_eur_mwh"], errors="coerce")
+                    gh = gh.dropna(subset=["date", "price_eur_mwh", "Piirkond"])
+
+                    fig = go.Figure()
+                    for area in gas_areas:
+                        g = gh[gh["Piirkond"] == area].copy().sort_values("date")
+                        if g.empty:
+                            continue
+
+                        g = (
+                            g.groupby("date", as_index=False)["price_eur_mwh"]
+                            .last()
+                            .sort_values("date")
+                        )
+
+                        # Insert missing calendar days as NaN so Plotly never draws
+                        # a false diagonal segment across gaps.
+                        full_days = pd.date_range(
+                            g["date"].min().normalize(),
+                            g["date"].max().normalize(),
+                            freq="D",
+                        )
+                        g = (
+                            g.set_index("date")
+                            .reindex(full_days)
+                            .rename_axis("date")
+                            .reset_index()
+                        )
+
+                        fig.add_trace(
+                            go.Scatter(
+                                x=g["date"],
+                                y=g["price_eur_mwh"],
+                                mode="lines+markers",
+                                name=area,
+                                connectgaps=False,
+                                hovertemplate=(
+                                    f"{area}<br>%{{x|%d.%m.%Y}}"
+                                    "<br>%{y:.2f} €/MWh<extra></extra>"
+                                ),
+                            )
+                        )
+
+                    fig.update_layout(
+                        xaxis_title="Gaasipäev",
+                        yaxis_title="€/MWh",
+                        legend_title="Piirkond",
+                        hovermode="x unified",
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                    source_link("eex_ngp", note="official NGP history")
+
+                if gas_period in ("1 aasta", "5 aastat"):
+                    st.warning(
+                        "EEX ametlik tasuta avalik NGP ajaloo fail katab 60 päeva. "
+                        "BalticPulse ei täida 1 aasta ega 5 aasta puuduvat osa kontrollimata hinnaseeriaga."
+                    )
+
+                if coverage:
+                    st.dataframe(pd.DataFrame(coverage), hide_index=True, use_container_width=True)
+                    source_link("eex_ngp", note="actual public-history coverage")
+
+        elif route == "gaasikuud":
+            st.markdown("#### Gaasi kuuhinnad")
+            st.caption(
+                "NGP on päevane lõplik spot-indeks. Seetõttu näidatakse kuumiinimumi ja -maksimumi juures "
+                "kuupäeva, mitte kellaaega. Avalik EEX ajalugu katab 60 päeva."
+            )
+
+            if st.button("Koosta gaasi kuustatistika", key="load_gas_monthly"):
+                with st.spinner("Koostan EEX NGP kuustatistika..."):
+                    if not gas_hist:
+                        gas_hist = load_gas_ngp_history(today.isoformat())
+                        st.session_state["gas_ngp_history"] = gas_hist
+                    st.session_state["gas_monthly_table"] = gas_monthly_summary(gas_hist, 12)
+
+            monthly_gas = st.session_state.get("gas_monthly_table", pd.DataFrame())
+            if not monthly_gas.empty:
+                st.dataframe(
+                    monthly_gas,
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={
+                        "Keskmine €/MWh": st.column_config.NumberColumn(format="%.2f"),
+                        "Min €/MWh": st.column_config.NumberColumn(format="%.2f"),
+                        "Max €/MWh": st.column_config.NumberColumn(format="%.2f"),
+                    },
                 )
-                st.plotly_chart(fig, use_container_width=True)
-                source_link("eex_eua", note="primary auction clearing price")
-            else:
-                st.warning(eua_status.error or "EEX EUA oksjoniandmed pole saadaval.")
+                source_link("eex_ngp", note="monthly NGP statistics")
 
-        st.info(
-            "Metoodika: EEX NGP on spot-turu päevane indeks, mitte TTF front-month futuur. "
-            "Pikemat gaasiajalugu ei konstrueerita avaliku allika 60 päeva piirist väljapoole."
-        )
+        elif route == "brent":
+            st.markdown("### 🛢️ Toorained ja CO₂")
+            st.markdown("#### Muud fundamentaalhinnad")
+            l, r = st.columns(2)
 
+            with l:
+                st.metric("🌍 Brent spot (EIA viimane päevahind)", f"{brent_latest:.1f} $/bbl" if brent_latest is not None else "—")
+                st.caption(f"Viimane vaatlus: {pd.Timestamp(_brent_obs).strftime('%d.%m.%Y') if pd.notna(_brent_obs) else 'puudub'}. "
+                           + ("Vanem avaldatud hind — ära käsitle seda tänase hinnana." if brent_latest is not None and not _brent_recent else ""))
+                if brent_latest is not None and not brent_df.empty:
+                    fig = px.line(
+                        brent_df.tail(180), x="date", y="price_usd_bbl",
+                        labels={"date":"Kuupäev","price_usd_bbl":"$/bbl"},
+                        title="Europe Brent Spot Price FOB — EIA",
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                    source_link("eia_brent")
+                else:
+                    st.warning(brent_status.error or "EIA Brent spot-hinna andmed puuduvad. ICE futuur on allpool eraldi.")
 
-    if selected_tab == "Mõjutatud võimsused":
-        render_policy(entsoe_key, today)
+                st.markdown("#### 🛢️ ICE Brent futuurid")
+                _bkey = _future_key_rows(futures_snapshot, "brent")
+                _bcurve = _future_curve_rows(futures_snapshot, "brent")
+                _render_futures_market_state(_futures_market_state("brent", futures_snapshot))
+                _bmeta = futures_snapshot.get("brent", {}) if futures_snapshot else {}
+                if _bkey.empty:
+                    _b_updated, _b_errors = _futures_diag(futures_snapshot, "brent")
+                    st.warning(
+                        f"Brent futuuride viimast hinnaseeriat pole saadaval. Snapshot: {_b_updated}. "
+                        "Allikas: ICE Futures Europe delayed market data."
+                    )
+                    if _b_errors:
+                        with st.expander("Brent futuuride diagnostika", expanded=True):
+                            for err in _b_errors:
+                                st.write(f"• {err}")
+                else:
+                    st.dataframe(
+                        _bkey, hide_index=True, use_container_width=True,
+                        column_config={
+                            "last": st.column_config.NumberColumn("Viimane $/bbl", format="%.2f"),
+                            "volume": st.column_config.NumberColumn("Volume", format="%.0f"),
+                        },
+                    )
+                    source_links(("ice_brent", "delayed futures data"), ("futures_snapshot", "GitHub Actions snapshot"))
+                    if not _bcurve.empty:
+                        _bc = _bcurve.copy()
+                        _bc["delivery_start"] = pd.to_datetime(_bc["delivery_start"], errors="coerce")
+                        _bc = _bc.dropna(subset=["delivery_start", "last"]).sort_values("delivery_start")
+                        if not _bc.empty:
+                            _figb = px.line(
+                                _bc, x="delivery_start", y="last", markers=True,
+                                hover_data=[c for c in ["contract", "volume", "time"] if c in _bc.columns],
+                                labels={"delivery_start":"Tarnekuu", "last":"$/bbl"},
+                                title="ICE Brent Crude Futures forward curve",
+                            )
+                            st.plotly_chart(_figb, use_container_width=True)
+                            source_links(("ice_brent", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
+                    st.caption("Allikas: ICE Futures Europe Brent Crude Futures; turuandmed on viitega.")
 
-    if selected_tab == "✅ Andmekvaliteet":
-        st.markdown("### Andmekvaliteedi ja ulatuse reeglid")
-        st.markdown(
-            """
-    - **Ei kasutata sünteetilisi varuväärtusi.** API tõrke korral näidatakse puuduvat väärtust või veateadet.
-    - **Päev-ette hind ≠ lõpptarbija hind.** Maksud, võrgutasud ja müüja marginaal ei kuulu börsihinna sisse.
-    - **Värskus on osa andmekvaliteedist.** Spot-hind seotakse täpselt käimasoleva MTU-ga; Eleringi tootmise ja tarbimise põhiväärtust lubatakse kuni 15 min vanusena; vanem väärtus ei ole “praegu” ja seda ei asendata ENTSO-E-ga. ENTSO-E tootmisliikide ning piiriüleste voogude väärtused on eraldi allikad ja nende värskus kuvatakse eraldi.
-    - **ENTSO-E ristkontroll:** Balti tootmisjaotus (A75) ja EE–FI/EE–LV füüsilised vood (A11) pärinevad Transparency Platformist. Eleringi kogutootmist ja ENTSO-E tootmisliike ei sunnita kunstlikult võrdseks, sest avaldamisajad ja metoodika võivad erineda.
-    - **Gaasihoidlad on päevased.** AGSI+ viimane kirje kajastab gaasipäeva, mitte hetke intraday taset.
-    - **Fundamentaalid:** TTF/LVA-EST/FIN/LTU NGP = EEX current files (15-min refresh); TTF 60 päeva final history on eraldi ajaloo jaoks. Brent = U.S. EIA päevane Europe Brent Spot Price FOB; EUA = EEX primaaroksjoni clearing price. Päevaseid/event-põhiseid instrumente ei nimetata intraday reaalajaks.
-    - **Fallback:** kui Eleringi tootmine/tarbimine puudub, kasutatakse ainult ENTSO-E A75/A65 tegelikke vaatlusi; sünteetilist varuväärtust ei looda.
-            """
-        )
+            with r:
+                st.metric("EUA oksjon", f"{eua_latest:.2f} €/tCO₂" if eua_latest is not None else "—")
+                if not eua_df.empty:
+                    fig = px.line(
+                        eua_df, x="date", y="price_eur_tco2", markers=True,
+                        labels={"date":"Oksjonipäev","price_eur_tco2":"€/tCO₂"},
+                        title="EUA primaaroksjoni clearing price — EEX",
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+                    source_link("eex_eua", note="primary auction clearing price")
+                else:
+                    st.warning(eua_status.error or "EEX EUA oksjoniandmed pole saadaval.")
+
+        elif route == "umm":
+            render_policy(entsoe_key, today)
+        elif route == "kvaliteet":
+            st.markdown("### Andmekvaliteedi ja ulatuse reeglid")
+            st.markdown(
+                """
+        - **Ei kasutata sünteetilisi varuväärtusi.** API tõrke korral näidatakse puuduvat väärtust või veateadet.
+        - **Päev-ette hind ≠ lõpptarbija hind.** Maksud, võrgutasud ja müüja marginaal ei kuulu börsihinna sisse.
+        - **Värskus on osa andmekvaliteedist.** Spot-hind seotakse täpselt käimasoleva MTU-ga; Eleringi tootmise ja tarbimise põhiväärtust lubatakse kuni 15 min vanusena; vanem väärtus ei ole “praegu” ja seda ei asendata ENTSO-E-ga. ENTSO-E tootmisliikide ning piiriüleste voogude väärtused on eraldi allikad ja nende värskus kuvatakse eraldi.
+        - **ENTSO-E ristkontroll:** Balti tootmisjaotus (A75) ja EE–FI/EE–LV füüsilised vood (A11) pärinevad Transparency Platformist. Eleringi kogutootmist ja ENTSO-E tootmisliike ei sunnita kunstlikult võrdseks, sest avaldamisajad ja metoodika võivad erineda.
+        - **Gaasihoidlad on päevased.** AGSI+ viimane kirje kajastab gaasipäeva, mitte hetke intraday taset.
+        - **Fundamentaalid:** TTF/LVA-EST/FIN/LTU NGP = EEX current files (15-min refresh); TTF 60 päeva final history on eraldi ajaloo jaoks. Brent = U.S. EIA päevane Europe Brent Spot Price FOB; EUA = EEX primaaroksjoni clearing price. Päevaseid/event-põhiseid instrumente ei nimetata intraday reaalajaks.
+        - **Fallback:** kui Eleringi tootmine/tarbimine puudub, kasutatakse ainult ENTSO-E A75/A65 tegelikke vaatlusi; sünteetilist varuväärtust ei looda.
+                """
+            )
 
     st.divider()
     st.caption("BalticPulse · Allikad: Elering, ENTSO-E Transparency Platform, GIE AGSI+, EEX, U.S. EIA. Põhimõte: parem puuduv number kui kontrollimata number.")
 
 
-render_dashboard()
+dashboard_navigation()
