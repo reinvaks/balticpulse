@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16T23:35:49.255748+00:00",
+  "updated_at": "2026-12-17T03:37:48.284848+00:00",
   "source": "ENTSO-E Transparency Platform via GitHub Actions",
   "regions": {
     "EE": {
@@ -1378,7 +1378,8 @@
           "renewable_mw": 449.0,
           "renewable_share": 53.888622179548726
         }
-      ]
+      ],
+      "snapshot_note": "Last successful region preserved after ENTSO-E failure"
     },
     "LV": {
       "region": "LV",
@@ -2755,7 +2756,8 @@
           "renewable_mw": 375.0,
           "renewable_share": 47.9539641943734
         }
-      ]
+      ],
+      "snapshot_note": "Last successful region preserved after ENTSO-E failure"
     },
     "LT": {
       "region": "LT",
@@ -4132,7 +4134,8 @@
           "renewable_mw": 1616.5607400000001,
           "renewable_share": 61.53596791227959
         }
-      ]
+      ],
+      "snapshot_note": "Last successful region preserved after ENTSO-E failure"
     },
     "FI": {
       "region": "FI",
@@ -5509,332 +5512,13 @@
           "renewable_mw": 4263.9,
           "renewable_share": 46.60772211002391
         }
-      ]
+      ],
+      "snapshot_note": "Last successful region preserved after ENTSO-E failure"
     }
   },
   "elering_day_ahead": {
-    "fetched_at": "2026-12-16T23:35:50.682820+00:00",
+    "fetched_at": "2026-12-17T03:37:49.079242+00:00",
     "prices": [
-      {
-        "timestamp": 1797378300,
-        "price": 131.01,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797378300,
-        "price": 53.62,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797378300,
-        "price": 133.39,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797378300,
-        "price": 133.39,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797379200,
-        "price": 121.55,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797379200,
-        "price": 58.91,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797379200,
-        "price": 136.97,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797379200,
-        "price": 136.97,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797380100,
-        "price": 134.87,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797380100,
-        "price": 57.0,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797380100,
-        "price": 134.87,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797380100,
-        "price": 134.87,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797381000,
-        "price": 110.19,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797381000,
-        "price": 56.06,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797381000,
-        "price": 133.84,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797381000,
-        "price": 133.84,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797381900,
-        "price": 129.95,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797381900,
-        "price": 54.11,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797381900,
-        "price": 129.95,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797381900,
-        "price": 129.95,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797382800,
-        "price": 128.64,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797382800,
-        "price": 54.25,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797382800,
-        "price": 128.64,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797382800,
-        "price": 128.64,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797383700,
-        "price": 125.91,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797383700,
-        "price": 53.54,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797383700,
-        "price": 125.91,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797383700,
-        "price": 125.91,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797384600,
-        "price": 110.19,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797384600,
-        "price": 52.48,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797384600,
-        "price": 128.4,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797384600,
-        "price": 128.4,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797385500,
-        "price": 110.2,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797385500,
-        "price": 52.77,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797385500,
-        "price": 122.87,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797385500,
-        "price": 122.87,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797386400,
-        "price": 110.19,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797386400,
-        "price": 54.64,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797386400,
-        "price": 121.73,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797386400,
-        "price": 121.73,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797387300,
-        "price": 110.19,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797387300,
-        "price": 55.83,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797387300,
-        "price": 118.28,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797387300,
-        "price": 118.28,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797388200,
-        "price": 116.99,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797388200,
-        "price": 56.15,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797388200,
-        "price": 116.99,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797388200,
-        "price": 116.99,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797389100,
-        "price": 110.68,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797389100,
-        "price": 56.8,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797389100,
-        "price": 110.68,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797389100,
-        "price": 110.68,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797390000,
-        "price": 110.2,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797390000,
-        "price": 54.49,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797390000,
-        "price": 118.96,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797390000,
-        "price": 118.96,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797390900,
-        "price": 110.2,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797390900,
-        "price": 54.58,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797390900,
-        "price": 127.6,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797390900,
-        "price": 127.6,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1797391800,
-        "price": 125.8,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1797391800,
-        "price": 55.12,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1797391800,
-        "price": 125.8,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1797391800,
-        "price": 125.8,
-        "region": "LV"
-      },
       {
         "timestamp": 1797392700,
         "price": 137.7,
