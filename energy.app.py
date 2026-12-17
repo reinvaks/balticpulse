@@ -267,23 +267,33 @@ def electricity_monthly_summary(df: pd.DataFrame, months: int = 12) -> pd.DataFr
     x = df.copy()
     x["time_local"] = pd.to_datetime(x["time_local"], errors="coerce")
     x = x.dropna(subset=["time_local", "price", "region"])
-    cutoff = pd.Timestamp.now(tz=TALLINN) - pd.DateOffset(months=months)
-    x = x[x["time_local"] >= cutoff]
+    now = pd.Timestamp.now(tz=TALLINN)
+    cutoff = now - pd.DateOffset(months=months)
+    x = x[x["time_local"].between(cutoff, now)]
 
     rows = []
     for region, g in x.groupby("region"):
         g = g.sort_values("time_utc").copy()
         g["duration_h"] = _price_interval_hours(g)
-        g["month"] = g["time_local"].dt.to_period("M").astype(str)
-        for month, m in g.groupby("month"):
+        g["month"] = g["time_local"].dt.strftime("%Y-%m")
+        total_value = total_hours = 0.0
+        for month, m in g.groupby("month", sort=True):
             denom = m["duration_h"].sum()
-            mean = (m["price"] * m["duration_h"]).sum() / denom if denom > 0 else m["price"].mean()
+            value = (m["price"] * m["duration_h"]).sum()
+            mean = value / denom if denom > 0 else m["price"].mean()
+            ytd = float("nan")
+            if month.startswith(f"{now.year}-"):
+                total_value += value
+                total_hours += denom
+                if total_hours > 0:
+                    ytd = total_value / total_hours
             min_row = m.loc[m["price"].idxmin()]
             max_row = m.loc[m["price"].idxmax()]
             rows.append({
                 "Kuu": month,
                 "Piirkond": region,
                 "Keskmine €/MWh": float(mean),
+                "Aasta algusest €/MWh": ytd,
                 "Min €/MWh": float(min_row["price"]),
                 "Min aeg": min_row["time_local"],
                 "Max €/MWh": float(max_row["price"]),
@@ -766,7 +776,7 @@ def _shade_month_groups(df: pd.DataFrame):
         bg = "background-color: rgba(120, 120, 120, 0.08)" if parity.get(str(row["Kuu"]), 0) else "background-color: rgba(120, 120, 120, 0.02)"
         return [bg] * len(row)
     return df.style.apply(row_style, axis=1).format({
-        "Keskmine €/MWh": "{:.2f}", "Min €/MWh": "{:.2f}", "Max €/MWh": "{:.2f}",
+        "Keskmine €/MWh": "{:.2f}", "Aasta algusest €/MWh": lambda v: f"{v:.2f}" if pd.notna(v) else "—", "Min €/MWh": "{:.2f}", "Max €/MWh": "{:.2f}",
         "Min aeg": lambda x: x.strftime("%d.%m.%Y %H:%M") if pd.notna(x) else "",
         "Max aeg": lambda x: x.strftime("%d.%m.%Y %H:%M") if pd.notna(x) else "",
     })
@@ -2149,7 +2159,9 @@ def render_dashboard(route):
         elif route == "kuud":
             st.markdown("#### Viimase 12 kuu kuuhinnad")
             st.caption(
-                "Keskmine on ajakaalutud MTU keskmine. Minimaalne ja maksimaalne hind on "
+                "„Aasta algusest“ näitab piirkonna ajakaalutud keskmist 1. jaanuarist vastava kuu lõpuni "
+                "või jooksva kuu viimase saadaoleva turuperioodini. Eelmise aasta ridadel seda ei kuvata. "
+                "Minimaalne ja maksimaalne hind on "
                 "konkreetse turuperioodi hind koos kuupäeva ja kellaajaga."
             )
 
@@ -2160,7 +2172,9 @@ def render_dashboard(route):
                     st.session_state["electricity_monthly_errors"] = year_errors
 
             monthly_el = st.session_state.get("electricity_monthly_table", pd.DataFrame())
-            if not monthly_el.empty:
+            if not monthly_el.empty and "Aasta algusest €/MWh" in monthly_el:
+                if st.session_state.get("electricity_monthly_errors"):
+                    st.warning("Osa hinnapäringuid ebaõnnestus. Keskmised põhinevad kättesaadavatel andmetel.")
                 _monthly_view = monthly_el.copy()
                 _monthly_view["Piirkond"] = _monthly_view["Piirkond"].map(COUNTRY_FLAGS).fillna(_monthly_view["Piirkond"])
                 st.dataframe(
