@@ -1,0 +1,85 @@
+name: Refresh regional measured power
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/power-latest.yml']
+permissions:
+  contents: write
+concurrency: regional-power
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pandas requests
+      - name: Get actuals
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: |
+          python - <<'PY'
+          from concurrent.futures import ThreadPoolExecutor
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          import os, json
+          import pandas as pd
+          from energy_sources import fetch_entsoe_actual_load, fetch_entsoe_generation_by_type, fetch_elering_system
+          
+          now = datetime.now(timezone.utc)
+          start = now - timedelta(hours=12)
+          token = os.getenv("ENTSOE_API_KEY")
+          path = Path("data/power_latest.json")
+          archive = json.loads(path.read_text()) if path.exists() else {}
+          areas = ("EE", "LV", "LT", "FI")
+          
+          def save(region, field, series, name):
+              usable = series.dropna().sort_index()
+              usable = usable[(usable.index <= now) & (usable.index >= start) & (usable >= 0)]
+              if usable.empty:
+                  return
+              stamp = usable.index[-1]
+              row = archive.setdefault(region, {})
+              if field not in row or pd.Timestamp(row[field]["time"]) <= stamp:
+                  row[field] = {"time": stamp.isoformat(), "mw": float(usable.iloc[-1]), "source": name}
+          
+          with ThreadPoolExecutor(max_workers=9) as pool:
+              jobs = {(a, f): pool.submit(loader, token, start, now, a) for a in areas for f,loader in
+                      [("production_mw",fetch_entsoe_generation_by_type),("consumption_mw",fetch_entsoe_actual_load)]}
+              ee = pool.submit(fetch_elering_system, start, now)
+              for (a, f), job in jobs.items():
+                  df, status = job.result()
+                  if df.empty or not status.ok:
+                      print(a, f, "unavailable")
+                      continue
+                  if f == "production_mw":
+                      by_type = df.pivot_table(index="time_utc",columns="technology",values="generation_mw",aggfunc="sum")
+                      # Skip a partly reported interval until the regular production series arrive.
+                      stable = by_type.columns[by_type.notna().mean() >= 0.8]
+                      valid = by_type[stable].notna().all(axis=1)
+                      save(a,f,by_type.loc[valid].sum(axis=1,min_count=1),"ENTSO-E")
+                  else:
+                      save(a,f,df.set_index("time_utc").load_mw,"ENTSO-E")
+              df, status = ee.result()
+              if not df.empty:
+                  for f in ("production_mw","consumption_mw"):
+                      if f in df:
+                          save("EE",f,df.set_index("time_utc")[f],"Elering")
+          if not archive:
+              raise RuntimeError("No actual observations")
+          path.write_text(json.dumps(archive,indent=2,sort_keys=True)+"\n")
+          PY
+      - name: Update measurements
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/power_latest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Refresh regional electricity measurements"
+          git pull --rebase origin main
+          git push origin HEAD:main
