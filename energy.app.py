@@ -243,7 +243,7 @@ def load_electricity_price_history(days: int, as_of_day: str):
     return df.sort_values(["region", "time_utc"]), errors
 
 
-@st.cache_data(persist="disk", max_entries=4)
+@st.cache_data(ttl=900, max_entries=4)
 def load_gas_ngp_history(as_of_day: str):
     areas = ["TTF", "LVA-EST", "FIN", "LTU"]
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -1387,22 +1387,250 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
 
 
 
+GAS_AREAS = ["LVA-EST", "FIN", "LTU", "TTF"]
+
+
+def _gas_history_frame(today):
+    data = load_gas_ngp_history(today.isoformat())
+    parts = [d.assign(area=area) for area, (d, _) in data.items() if not d.empty]
+    if not parts:
+        return pd.DataFrame()
+    df = pd.concat(parts, ignore_index=True)
+    df["date"] = pd.to_datetime(df["date"]).dt.normalize()
+    return df[df["date"] < pd.Timestamp(today)].drop_duplicates(["area", "date"]).sort_values("date")
+
+
+def _gas_table(data):
+    wide = data.pivot(index="date", columns="area", values="price_eur_mwh")
+    wide = wide.reindex(columns=[a for a in GAS_AREAS if a in wide]).sort_index(ascending=False)
+    wide.index = wide.index.strftime("%d.%m.%Y")
+    wide.index.name = "Gaasipäev"
+    return wide.reset_index()
+
+
+def _gas_year(df, today):
+    start = pd.Timestamp(today.year, 1, 1)
+    df = df[df["date"] >= start].copy()
+    if df.empty:
+        st.info("Sel aastal pole veel lõplikke hindu.")
+        return
+    df["month"] = df["date"].dt.strftime("%Y-%m")
+    m = df.groupby(["area", "month"], as_index=False).agg(
+        mean=("price_eur_mwh", "mean"), low=("price_eur_mwh", "min"),
+        high=("price_eur_mwh", "max"), days=("date", "size"), last=("date", "max"),
+        total=("price_eur_mwh", "sum"))
+    by_area = m.groupby("area")
+    count = by_area["days"].cumsum()
+    complete = count.eq((m["last"] - start).dt.days + 1)
+    m["ytd"] = (by_area["total"].cumsum() / count).where(complete)
+    if not complete.all():
+        st.info("EEX avaldab viimase 60 päeva lõplikud hinnad. Osalise kuu keskmine põhineb tabelis näidatud päevadel. Aasta keskmine eeldab katkematut aegrida 1. jaanuarist.")
+    st.caption(f"Lõplikud päevahinnad · {df.date.min():%d.%m.%Y} – {df.date.max():%d.%m.%Y} · €/MWh")
+    fig = px.line(m, x="month", y="mean", color="area", markers=True,
+                  labels={"area":"Piirkond", "month":"Kuu", "mean":"Kuu keskmine €/MWh"},
+                  category_orders={"area": GAS_AREAS})
+    fig.update_xaxes(type="category")
+    for col, area, trace in zip(st.columns(4), GAS_AREAS, [next((t for t in fig.data if t.name == a), None) for a in GAS_AREAS]):
+        if trace is None:
+            col.metric(area, "—")
+            continue
+        g = m[m.area == area]
+        last = g.iloc[-1]
+        if pd.notna(last.ytd):
+            col.metric(area + " · aasta algusest", f"{last.ytd:.2f}")
+            fig.add_scatter(x=g.month, y=g.ytd, name=area + " · aasta algusest",
+                            line=dict(color=trace.line.color, dash="dot"))
+        else:
+            col.metric(area + " · " + last.month, f"{last['mean']:.2f}")
+    table = m.sort_values(["month", "area"], ascending=[False, True])[["month","area","days","mean","ytd","low","high"]].copy()
+    table.columns = ["Kuu","Piirkond","Päevi","Kuu €/MWh","Aasta algusest €/MWh","Min €/MWh","Max €/MWh"]
+    _interactive_prices(fig, table, "gas_year_chart", True)
+
+
+def _gas_daily(today, ranking):
+    dates = [today, today + timedelta(days=1)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(load_ngp_current, GAS_AREAS))
+    frames = [d.assign(area=a) for a, (d, _) in zip(GAS_AREAS, results) if not d.empty]
+    if not frames:
+        st.warning("EEX-i jooksvaid hindu ei õnnestunud laadida.")
+        return
+    x = pd.concat(frames, ignore_index=True)
+    x["date"] = pd.to_datetime(x["delivery_date"])
+    x = x[x.date.dt.date.isin(dates)].sort_values("date")
+    st.caption("EEX NGP · jooksvad gaasipäeva indeksid võivad muutuda. LVA-EST on Eesti ja Läti ühine hinnapiirkond. TTF on Madalmaade kauplemispunkt.")
+    if not ranking and not x.empty:
+        fig = px.line(x.assign(day=x.date.dt.strftime("%d.%m.%Y")), x="day", y="price_eur_mwh",
+                      color="area", markers=True, labels={"day":"Gaasipäev", "area":"Piirkond","price_eur_mwh":"€/MWh"})
+        fig.update_xaxes(type="category")
+        _interactive_prices(fig, _gas_table(x), "gas_today_chart")
+    for col, day, title in zip(st.columns(2), dates, ["Täna", "Homme"]):
+        with col:
+            st.markdown(f"#### {title} · {day:%d.%m.%Y}")
+            g = x[x.date.dt.date == day][["area", "price_eur_mwh"]].copy()
+            if g.empty:
+                st.info("Selle gaasipäeva hindu pole saadaval.")
+                continue
+            g.columns = ["Piirkond", "€/MWh"]
+            g["€/MWh"] = g["€/MWh"].round(2)
+            g = g.sort_values("€/MWh").reset_index(drop=True)
+            if ranking:
+                g.insert(0, "Koht", g["€/MWh"].rank(method="min").astype(int))
+                ee = g[g.Piirkond == "LVA-EST"]
+                if not ee.empty:
+                    st.info(f"🇪🇪🇱🇻 LVA-EST · **{ee.iloc[0]['Koht']}. kohal** {len(g)} piirkonna seas · **{ee.iloc[0]['€/MWh']:.2f} €/MWh**")
+                else:
+                    st.caption("Eesti–Läti hind puudub.")
+                bars = px.bar(g, x="€/MWh", y="Piirkond", orientation="h", text_auto=".2f",
+                              color=g.Piirkond.eq("LVA-EST"), color_discrete_map={True:"#1978be",False:"#93b2bd"})
+                bars.update_layout(showlegend=False, height=265, margin=dict(t=10,b=10))
+                bars.update_yaxes(categoryorder="array", categoryarray=g.Piirkond.tolist(), autorange="reversed")
+                st.plotly_chart(bars, key="gas_compare_" + str(day), use_container_width=True)
+            st.dataframe(g.style.format({"€/MWh":"{:.2f}"}), hide_index=True, use_container_width=True)
+
+
+@st.fragment(run_every=900)
+def render_gas_page(route):
+    today = datetime.now(TALLINN).date()
+    if route in ("ngp", "gaasivordlus"):
+        st.subheader("Gaasihindade võrdlus" if route == "gaasivordlus" else "Gaasihinnad täna ja homme")
+        _gas_daily(today, route == "gaasivordlus")
+        source_link("eex_ngp")
+        return
+    if route in ("gaasikuud", "gaasiajalugu"):
+        st.subheader(f"{today.year}. aasta gaasihinnad" if route == "gaasikuud" else "Gaasihinna ajalugu · EEX NGP")
+        df = _gas_history_frame(today)
+        if df.empty:
+            st.warning("Lõplikke gaasihindu ei õnnestunud laadida.")
+            return
+        if route == "gaasikuud":
+            _gas_year(df, today)
+        else:
+            period = st.segmented_control("Periood", ["7 päeva","30 päeva","60 päeva"], default="30 päeva")
+            areas = st.multiselect("Piirkonnad", GAS_AREAS, default=GAS_AREAS)
+            if not period or not areas:
+                st.info("Vali periood ja vähemalt üks piirkond.")
+                return
+            x = df[df.area.isin(areas) & (df.date >= pd.Timestamp(today) - pd.Timedelta(days=int(period.split()[0])))]
+            if x.empty:
+                st.info("Valitud perioodi andmed puuduvad.")
+                return
+            fig = px.line(x, x="date", y="price_eur_mwh", color="area", markers=True,
+                          labels={"date":"Gaasipäev","price_eur_mwh":"€/MWh","area":"Piirkond"})
+            st.plotly_chart(fig, use_container_width=True)
+            st.dataframe(_gas_table(x).style.format(precision=2, na_rep="—"), hide_index=True, use_container_width=True)
+        source_link("eex_ngp")
+        return
+    if route == "ttf":
+        futures_snapshot, _ = load_futures_snapshot()
+    if route == "hoidlad":
+        storage_df, storage_status = load_storage(secret("GIE_AGSI_API_KEY"))
+    with st.container():
+        if route == "hoidlad":
+            st.markdown("## Gaasivarud")
+            st.caption("EL ja Inčukalnsi täituvus ning gaasivarude operatiivne seis.")
+            st.markdown("### EL ja Läti gaasihoidlad — GIE AGSI+")
+            st.caption("AGSI+ avaldab eelmise gaasipäeva lõpu seisu iga päev. BalticPulse kontrollib uut kirjet iga 5 minuti järel; intraday hoidlanäit puudub.")
+            if storage_df.empty:
+                st.warning(storage_status.error or "AGSI+ andmeid ei kuvata, sest GIE API võti puudub või päring ebaõnnestus.")
+                st.code('GIE_AGSI_API_KEY = "sinu-võti"', language="toml")
+            else:
+                sort_col = "gas_day" if "gas_day" in storage_df.columns else storage_df.columns[0]
+                latest = storage_df.sort_values(sort_col).groupby("scope").tail(1)
+                cols = st.columns(max(1, len(latest)))
+                for col, (_, row) in zip(cols, latest.iterrows()):
+                    with col:
+                        fill = row.get("full")
+                        stored = row.get("gasInStorage")
+                        st.metric(f"{row.get('scope')} täituvus", f"{fill:.1f}%" if pd.notna(fill) else "—")
+                        details = []
+                        if pd.notna(stored):
+                            details.append(f"Laos {stored:.1f} TWh")
+                        if pd.notna(row.get("workingGasVolume")):
+                            details.append(f"töömaht {row.get('workingGasVolume'):.1f} TWh")
+                        if pd.notna(row.get("gas_day")):
+                            details.append(f"gaasipäev {pd.Timestamp(row.get('gas_day')).date()}")
+                        st.caption(" · ".join(details))
+
+                if "gas_day" in storage_df.columns and "full" in storage_df.columns:
+                    chart = storage_df.dropna(subset=["gas_day", "full"]).copy().sort_values("gas_day")
+                    # Keep only a useful recent window even if AGSI returns more rows.
+                    latest_day = chart["gas_day"].max()
+                    chart = chart[chart["gas_day"] >= latest_day - pd.Timedelta(days=30)]
+                    if not chart.empty:
+                        fig = px.line(chart, x="gas_day", y="full", color="scope", markers=True,
+                                      labels={"gas_day": "Gaasipäev", "full": "Täituvus %", "scope": "Piirkond"})
+                        st.plotly_chart(fig, use_container_width=True)
+                        source_link("gie_agsi", note="storage history")
+
+                source_badge("GIE AGSI+", storage_status.ok,
+                             f"Kontrollitud {pd.to_datetime(storage_status.fetched_at, utc=True).tz_convert(TALLINN):%d.%m.%Y %H:%M} · "
+                             f"{storage_status.error or storage_status.note or 'andmed saadaval'}")
+
+        elif route == "ttf":
+            st.markdown("#### 🔥 TTF forward-vaade")
+            st.caption(
+                "ICE Endex Dutch TTF Natural Gas Futures (vähemalt 15 min viitega). "
+                "M+1 / Q+1 / Y+1 on futuurid, mitte prognoos tulevasest spot-hinnast."
+            )
+            gkey = _future_key_rows(futures_snapshot, "gas")
+            gcurve = _future_curve_rows(futures_snapshot, "gas")
+            _render_futures_market_state(_futures_market_state("gas", futures_snapshot))
+            gmeta = futures_snapshot.get("gas", {}) if futures_snapshot else {}
+            if gkey.empty:
+                _g_updated, _g_errors = _futures_diag(futures_snapshot, "gas")
+                st.warning(
+                    f"TTF futuuride viimast hinnaseeriat pole saadaval. Snapshot: {_g_updated}. "
+                    "Allikas: ICE Endex delayed market data."
+                )
+                if _g_errors:
+                    with st.expander("TTF futuuride diagnostika", expanded=True):
+                        for err in _g_errors:
+                            st.write(f"• {err}")
+            else:
+                st.dataframe(
+                    gkey,
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={
+                        "last": st.column_config.NumberColumn("Viimane €/MWh", format="%.3f"),
+                        "volume": st.column_config.NumberColumn("Volume", format="%.0f"),
+                    },
+                )
+                source_links(("ice_ttf", "delayed futures data"), ("futures_snapshot", "GitHub Actions snapshot"))
+                if not gcurve.empty:
+                    gc = gcurve.copy()
+                    gc["delivery_start"] = pd.to_datetime(gc["delivery_start"], errors="coerce")
+                    gc = gc.dropna(subset=["delivery_start", "last"]).sort_values("delivery_start")
+                    if not gc.empty:
+                        fig = px.line(
+                            gc, x="delivery_start", y="last", markers=True,
+                            hover_data=[c for c in ["contract", "volume", "time"] if c in gc.columns],
+                            labels={"delivery_start":"Tarneperioodi algus", "last":"€/MWh"},
+                            title="Dutch TTF forward curve — ICE Endex",
+                        )
+                        _interactive_prices(fig, gc[["delivery_start", "last"]].rename(columns={"delivery_start":"Tarneperioodi algus", "last":"€/MWh"}), "gas_forward_plot")
+                        source_links(("ice_ttf", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
+                st.caption("Allikas: ICE Endex Dutch TTF Natural Gas Futures; turuandmed on ICE järgi vähemalt 15 min viitega.")
+
+
 TOC = (
     ("1. Elektrihinnad", "kuud", "Aasta ülevaade", "⚡ Elektrihinnad", "kuuhinnad aasta keskmised"),
     ("1. Elektrihinnad", "spot", "1.1 Täna ja homme", "⚡ Elektrihinnad", "nord pool börs"),
     ("1. Elektrihinnad", "kaart", "1.2 Euroopa hinnakaart", "⚡ Elektrihinnad", "el"),
     ("1. Elektrihinnad", "ajalugu", "1.3 Hinnaajalugu", "⚡ Elektrihinnad", "ajaloolised"),
 
-    ("1. Elektrihinnad", "forward", "Elektrifutuurid", "⚡ Elektrihinnad", "forward epad"),
-    ("2. Elektrisüsteem", "baltikum", "2.1 Tootmine ja tarbimine", "🏭 Baltikumi süsteem", "tuul päike taastuvenergia bilanss"),
-    ("2. Elektrisüsteem", "tootmine", "2.2 Tootmisliigid", "🌐 ENTSO-E", "entso-e tuul päike"),
-    ("2. Elektrisüsteem", "vood", "2.3 Piiriülesed vood", "🌐 ENTSO-E", "estlink soome läti entso-e"),
-    ("3. Rikked ja piirangud", "umm", "3.1 Mõjutatud võimsused", "Mõjutatud võimsused", "umm katkestused hooldus"),
-    ("4. Gaas", "hoidlad", "4.1 Gaasivarud", "🔥 Gaas ja toorained", "agsi läti hoidlad"),
-    ("4. Gaas", "ngp", "4.2 Gaasihinnad", "📈 Fundamentaalid", "ngp eex spot"),
-    ("4. Gaas", "ttf", "4.3 TTF futuurid", "📈 Fundamentaalid", "forward"),
-    ("4. Gaas", "gaasiajalugu", "4.4 Gaasihinna ajalugu", "📈 Fundamentaalid", "ngp"),
-    ("4. Gaas", "gaasikuud", "4.5 Gaasi kuuhinnad", "📈 Fundamentaalid", "statistika"),
+    ("1. Elektrihinnad", "forward", "1.4 Elektrifutuurid", "⚡ Elektrihinnad", "forward epad"),
+    ("2. Gaas", "gaasikuud", "Aasta ülevaade", "Gaas", "gaasihinnad kuuhinnad eex ngp"),
+    ("2. Gaas", "ngp", "2.1 Täna ja homme", "Gaas", "gaasihinnad ngp eex spot"),
+    ("2. Gaas", "gaasivordlus", "2.2 Piirkondade hinnavõrdlus", "Gaas", "eesti läti leedu soome ttf"),
+    ("2. Gaas", "gaasiajalugu", "2.3 Hinnaajalugu", "Gaas", "gaasihinna ajalugu ngp"),
+    ("2. Gaas", "ttf", "2.4 TTF futuurid", "Gaas", "forward"),
+    ("2. Gaas", "hoidlad", "2.5 Gaasivarud", "Gaas", "agsi läti hoidlad"),
+    ("3. Elektrisüsteem", "baltikum", "3.1 Tootmine ja tarbimine", "🏭 Baltikumi süsteem", "tuul päike taastuvenergia bilanss"),
+    ("3. Elektrisüsteem", "tootmine", "3.2 Tootmisliigid", "🌐 ENTSO-E", "entso-e tuul päike"),
+    ("3. Elektrisüsteem", "vood", "3.3 Piiriülesed vood", "🌐 ENTSO-E", "estlink soome läti entso-e"),
+    ("4. Rikked ja piirangud", "umm", "4.1 Mõjutatud võimsused", "Mõjutatud võimsused", "umm katkestused hooldus"),
     ("5. Nafta ja CO₂", "brent", "5.1 Brent ja CO₂ hind", "📈 Fundamentaalid", "eua co2 nafta futuurid"),
     ("6. Andmeallikad", "kvaliteet", "6.1 Andmekvaliteet", "✅ Andmekvaliteet", "metoodika reeglid"),
 )
@@ -1459,6 +1687,9 @@ def render_dashboard(route):
     tomorrow = today + timedelta(days=1)
     if route not in {"spot", "kaart", "ajalugu", "kuud", "forward"}:
         st.caption(f"Vaate aeg: **{now_local:%d.%m.%Y %H:%M:%S}** Europe/Tallinn · automaatne värskendus iga 15 minuti järel; korduspäringud mitte tihedamalt kui 15 minuti järel")
+    if route in {"ngp", "gaasivordlus", "gaasikuud", "gaasiajalugu", "hoidlad", "ttf"}:
+        render_gas_page(route)
+        return
     if route in {"spot", "kaart", "ajalugu", "kuud", "forward"}:
         # Run the price view independently of system and fuel data.
         render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status)
@@ -2665,235 +2896,6 @@ def render_dashboard(route):
                 st.plotly_chart(fig2, use_container_width=True)
                 source_link("entsoe_tp", note="A11 flows aggregated to Estonia net view")
                 st.caption("Netovoo märk on defineeritud Eesti vaates: + = eksport Eestist, − = import Eestisse. Alusread jäävad eraldi suunaga nähtavaks.")
-
-        elif route == "hoidlad":
-            st.markdown("## 🔥 Gaas ja toorained")
-            st.caption("EL ja Inčukalnsi täituvus ning gaasivarude operatiivne seis.")
-            st.markdown("### EL ja Läti gaasihoidlad — GIE AGSI+")
-            st.caption("AGSI+ avaldab eelmise gaasipäeva lõpu seisu iga päev. BalticPulse kontrollib uut kirjet iga 5 minuti järel; intraday hoidlanäit puudub.")
-            if storage_df.empty:
-                st.warning(storage_status.error or "AGSI+ andmeid ei kuvata, sest GIE API võti puudub või päring ebaõnnestus.")
-                st.code('GIE_AGSI_API_KEY = "sinu-võti"', language="toml")
-            else:
-                sort_col = "gas_day" if "gas_day" in storage_df.columns else storage_df.columns[0]
-                latest = storage_df.sort_values(sort_col).groupby("scope").tail(1)
-                cols = st.columns(max(1, len(latest)))
-                for col, (_, row) in zip(cols, latest.iterrows()):
-                    with col:
-                        fill = row.get("full")
-                        stored = row.get("gasInStorage")
-                        st.metric(f"{row.get('scope')} täituvus", f"{fill:.1f}%" if pd.notna(fill) else "—")
-                        details = []
-                        if pd.notna(stored):
-                            details.append(f"Laos {stored:.1f} TWh")
-                        if pd.notna(row.get("workingGasVolume")):
-                            details.append(f"töömaht {row.get('workingGasVolume'):.1f} TWh")
-                        if pd.notna(row.get("gas_day")):
-                            details.append(f"gaasipäev {pd.Timestamp(row.get('gas_day')).date()}")
-                        st.caption(" · ".join(details))
-
-                if "gas_day" in storage_df.columns and "full" in storage_df.columns:
-                    chart = storage_df.dropna(subset=["gas_day", "full"]).copy().sort_values("gas_day")
-                    # Keep only a useful recent window even if AGSI returns more rows.
-                    latest_day = chart["gas_day"].max()
-                    chart = chart[chart["gas_day"] >= latest_day - pd.Timedelta(days=30)]
-                    if not chart.empty:
-                        fig = px.line(chart, x="gas_day", y="full", color="scope", markers=True,
-                                      labels={"gas_day": "Gaasipäev", "full": "Täituvus %", "scope": "Piirkond"})
-                        st.plotly_chart(fig, use_container_width=True)
-                        source_link("gie_agsi", note="storage history")
-
-                source_badge("GIE AGSI+", storage_status.ok,
-                             f"Kontrollitud {pd.to_datetime(storage_status.fetched_at, utc=True).tz_convert(TALLINN):%d.%m.%Y %H:%M} · "
-                             f"{storage_status.error or storage_status.note or 'andmed saadaval'}")
-
-        elif route == "ngp":
-            st.markdown("### 🔥 Gaasiturg")
-            st.caption("EEX NGP on spot-turu päevane indeks, mitte TTF front-month futuur.")
-            st.markdown("#### Gaasihinnad — EEX Neutral Gas Price")
-            c1, c2, c3, c4 = st.columns(4)
-            c1.metric("🇳🇱 TTF NGP", f"{ngp_current['TTF']:.1f} €/MWh" if ngp_current.get("TTF") is not None else "—")
-            c2.metric("🇪🇪🇱🇻 LVA-EST NGP", f"{ngp_current['LVA-EST']:.1f} €/MWh" if ngp_current.get("LVA-EST") is not None else "—")
-            c3.metric("🇫🇮 FIN NGP", f"{ngp_current['FIN']:.1f} €/MWh" if ngp_current.get("FIN") is not None else "—")
-            c4.metric("🇱🇹 LTU NGP", f"{ngp_current['LTU']:.1f} €/MWh" if ngp_current.get("LTU") is not None else "—")
-
-
-        elif route == "ttf":
-            st.markdown("#### 🔥 TTF forward-vaade")
-            st.caption(
-                "ICE Endex Dutch TTF Natural Gas Futures (vähemalt 15 min viitega). "
-                "M+1 / Q+1 / Y+1 on futuurid, mitte prognoos tulevasest spot-hinnast."
-            )
-            gkey = _future_key_rows(futures_snapshot, "gas")
-            gcurve = _future_curve_rows(futures_snapshot, "gas")
-            _render_futures_market_state(_futures_market_state("gas", futures_snapshot))
-            gmeta = futures_snapshot.get("gas", {}) if futures_snapshot else {}
-            if gkey.empty:
-                _g_updated, _g_errors = _futures_diag(futures_snapshot, "gas")
-                st.warning(
-                    f"TTF futuuride viimast hinnaseeriat pole saadaval. Snapshot: {_g_updated}. "
-                    "Allikas: ICE Endex delayed market data."
-                )
-                if _g_errors:
-                    with st.expander("TTF futuuride diagnostika", expanded=True):
-                        for err in _g_errors:
-                            st.write(f"• {err}")
-            else:
-                st.dataframe(
-                    gkey,
-                    hide_index=True,
-                    use_container_width=True,
-                    column_config={
-                        "last": st.column_config.NumberColumn("Viimane €/MWh", format="%.3f"),
-                        "volume": st.column_config.NumberColumn("Volume", format="%.0f"),
-                    },
-                )
-                source_links(("ice_ttf", "delayed futures data"), ("futures_snapshot", "GitHub Actions snapshot"))
-                if not gcurve.empty:
-                    gc = gcurve.copy()
-                    gc["delivery_start"] = pd.to_datetime(gc["delivery_start"], errors="coerce")
-                    gc = gc.dropna(subset=["delivery_start", "last"]).sort_values("delivery_start")
-                    if not gc.empty:
-                        fig = px.line(
-                            gc, x="delivery_start", y="last", markers=True,
-                            hover_data=[c for c in ["contract", "volume", "time"] if c in gc.columns],
-                            labels={"delivery_start":"Tarneperioodi algus", "last":"€/MWh"},
-                            title="Dutch TTF forward curve — ICE Endex",
-                        )
-                        st.plotly_chart(fig, use_container_width=True)
-                        source_links(("ice_ttf", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
-                st.caption("Allikas: ICE Endex Dutch TTF Natural Gas Futures; turuandmed on ICE järgi vähemalt 15 min viitega.")
-
-        elif route == "gaasiajalugu":
-            st.markdown("### Gaasihinna ajalugu · EEX NGP")
-            st.caption("Pikemat gaasiajalugu ei konstrueerita avaliku allika 60 päeva piirist väljapoole.")
-            gas_period = st.segmented_control(
-                "Gaasiajaloo periood",
-                ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
-                default="1 kuu",
-                key="gas_history_period",
-            )
-            gas_areas = st.multiselect(
-                "Gaasipiirkonnad",
-                ["TTF", "LVA-EST", "FIN", "LTU"],
-                default=["TTF", "LVA-EST", "FIN", "LTU"],
-                key="gas_history_areas",
-            )
-
-            with st.spinner("Laadin EEX NGP ajaloo (juba laaditud andmed avanevad vahemälust)..."):
-                gas_hist = load_gas_ngp_history(today.isoformat())
-
-            if gas_hist:
-                cutoff = pd.Timestamp.now().normalize() - pd.Timedelta(days=_history_days(gas_period))
-                frames, coverage = [], []
-
-                for area in gas_areas:
-                    df, status = gas_hist.get(area, (pd.DataFrame(), None))
-                    if df.empty:
-                        continue
-                    x = df.copy()
-                    x["date"] = pd.to_datetime(x["date"], errors="coerce")
-                    coverage.append({
-                        "Piirkond": area,
-                        "Andmed alates": x["date"].min(),
-                        "Andmed kuni": x["date"].max(),
-                    })
-                    x = x[x["date"] >= cutoff]
-                    x["Piirkond"] = area
-                    frames.append(x)
-
-                if frames:
-                    gh = pd.concat(frames, ignore_index=True)
-                    gh["date"] = pd.to_datetime(gh["date"], errors="coerce")
-                    gh["price_eur_mwh"] = pd.to_numeric(gh["price_eur_mwh"], errors="coerce")
-                    gh = gh.dropna(subset=["date", "price_eur_mwh", "Piirkond"])
-
-                    fig = go.Figure()
-                    for area in gas_areas:
-                        g = gh[gh["Piirkond"] == area].copy().sort_values("date")
-                        if g.empty:
-                            continue
-
-                        g = (
-                            g.groupby("date", as_index=False)["price_eur_mwh"]
-                            .last()
-                            .sort_values("date")
-                        )
-
-                        # Insert missing calendar days as NaN so Plotly never draws
-                        # a false diagonal segment across gaps.
-                        full_days = pd.date_range(
-                            g["date"].min().normalize(),
-                            g["date"].max().normalize(),
-                            freq="D",
-                        )
-                        g = (
-                            g.set_index("date")
-                            .reindex(full_days)
-                            .rename_axis("date")
-                            .reset_index()
-                        )
-
-                        fig.add_trace(
-                            go.Scatter(
-                                x=g["date"],
-                                y=g["price_eur_mwh"],
-                                mode="lines+markers",
-                                name=area,
-                                connectgaps=False,
-                                hovertemplate=(
-                                    f"{area}<br>%{{x|%d.%m.%Y}}"
-                                    "<br>%{y:.2f} €/MWh<extra></extra>"
-                                ),
-                            )
-                        )
-
-                    fig.update_layout(
-                        xaxis_title="Gaasipäev",
-                        yaxis_title="€/MWh",
-                        legend_title="Piirkond",
-                        hovermode="x unified",
-                    )
-                    st.plotly_chart(fig, use_container_width=True)
-                    source_link("eex_ngp", note="official NGP history")
-
-                if gas_period in ("1 aasta", "5 aastat"):
-                    st.warning(
-                        "EEX ametlik tasuta avalik NGP ajaloo fail katab 60 päeva. "
-                        "BalticPulse ei täida 1 aasta ega 5 aasta puuduvat osa kontrollimata hinnaseeriaga."
-                    )
-
-                if coverage:
-                    st.dataframe(pd.DataFrame(coverage), hide_index=True, use_container_width=True)
-                    source_link("eex_ngp", note="actual public-history coverage")
-
-        elif route == "gaasikuud":
-            st.markdown("#### Gaasi kuuhinnad")
-            st.caption(
-                "NGP on päevane lõplik spot-indeks. Seetõttu näidatakse kuumiinimumi ja -maksimumi juures "
-                "kuupäeva, mitte kellaaega. Avalik EEX ajalugu katab 60 päeva."
-            )
-
-            if st.button("Koosta gaasi kuustatistika", key="load_gas_monthly"):
-                with st.spinner("Koostan EEX NGP kuustatistika..."):
-                    if not gas_hist:
-                        gas_hist = load_gas_ngp_history(today.isoformat())
-                        st.session_state["gas_ngp_history"] = gas_hist
-                    st.session_state["gas_monthly_table"] = gas_monthly_summary(gas_hist, 12)
-
-            monthly_gas = st.session_state.get("gas_monthly_table", pd.DataFrame())
-            if not monthly_gas.empty:
-                st.dataframe(
-                    monthly_gas,
-                    hide_index=True,
-                    use_container_width=True,
-                    column_config={
-                        "Keskmine €/MWh": st.column_config.NumberColumn(format="%.2f"),
-                        "Min €/MWh": st.column_config.NumberColumn(format="%.2f"),
-                        "Max €/MWh": st.column_config.NumberColumn(format="%.2f"),
-                    },
-                )
-                source_link("eex_ngp", note="monthly NGP statistics")
 
         elif route == "brent":
             st.markdown("### 🛢️ Toorained ja CO₂")
