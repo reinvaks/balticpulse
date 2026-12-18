@@ -1392,12 +1392,17 @@ GAS_AREAS = ["LVA-EST", "FIN", "LTU", "TTF"]
 
 def _gas_history_frame(today):
     data = load_gas_ngp_history(today.isoformat())
-    parts = [d.assign(area=area) for area, (d, _) in data.items() if not d.empty]
+    parts = []
+    archive = Path(__file__).resolve().parent / "data" / "ngp_daily.csv"
+    if archive.exists():
+        saved = pd.read_csv(archive)
+        parts.append(saved[saved["area"].isin(GAS_AREAS)])
+    parts.extend(d.assign(area=area) for area, (d, _) in data.items() if not d.empty)
     if not parts:
         return pd.DataFrame()
     df = pd.concat(parts, ignore_index=True)
     df["date"] = pd.to_datetime(df["date"]).dt.normalize()
-    return df[df["date"] < pd.Timestamp(today)].drop_duplicates(["area", "date"]).sort_values("date")
+    return df[df["date"] < pd.Timestamp(today)].drop_duplicates(["area", "date"], keep="last").sort_values("date")
 
 
 def _gas_table(data):
@@ -1424,7 +1429,7 @@ def _gas_year(df, today):
     complete = count.eq((m["last"] - start).dt.days + 1)
     m["ytd"] = (by_area["total"].cumsum() / count).where(complete)
     if not complete.all():
-        st.info("EEX avaldab viimase 60 päeva lõplikud hinnad. Osalise kuu keskmine põhineb tabelis näidatud päevadel. Aasta keskmine eeldab katkematut aegrida 1. jaanuarist.")
+        st.info("EEX-i 60 päeva andmeid täiendab BalticPulse’i päevahindade arhiiv. Osalise kuu keskmine põhineb tabelis näidatud päevadel. Aasta keskmine eeldab katkematut aegrida 1. jaanuarist.")
     st.caption(f"Lõplikud päevahinnad · {df.date.min():%d.%m.%Y} – {df.date.max():%d.%m.%Y} · €/MWh")
     fig = px.line(m, x="month", y="mean", color="area", markers=True,
                   labels={"area":"Piirkond", "month":"Kuu", "mean":"Kuu keskmine €/MWh"},
@@ -1506,12 +1511,17 @@ def render_gas_page(route):
         if route == "gaasikuud":
             _gas_year(df, today)
         else:
-            period = st.segmented_control("Periood", ["7 päeva","30 päeva","60 päeva"], default="30 päeva")
+            period = st.segmented_control("Periood", ["7 päeva","30 päeva","60 päeva","1 aasta","Kogu arhiiv"], default="30 päeva")
             areas = st.multiselect("Piirkonnad", GAS_AREAS, default=GAS_AREAS)
             if not period or not areas:
                 st.info("Vali periood ja vähemalt üks piirkond.")
                 return
-            x = df[df.area.isin(areas) & (df.date >= pd.Timestamp(today) - pd.Timedelta(days=int(period.split()[0])))]
+            cutoff = (df.date.min() if period == "Kogu arhiiv" else
+                      pd.Timestamp(today) - pd.DateOffset(years=1) if period == "1 aasta" else
+                      pd.Timestamp(today) - pd.Timedelta(days=int(period.split()[0])))
+            x = df[df.area.isin(areas) & (df.date >= cutoff)]
+            if not x.empty:
+                st.caption(f"Arhiiv ja EEX · olemasolevad andmed {x.date.min():%d.%m.%Y} – {x.date.max():%d.%m.%Y}. Puuduvaid päevi ei täideta.")
             if x.empty:
                 st.info("Valitud perioodi andmed puuduvad.")
                 return
@@ -1648,7 +1658,7 @@ def dashboard_navigation():
         pages[slug] = page_for(slug, title)
     current = st.navigation(list(pages.values()), position="hidden")
     with st.sidebar:
-        st.markdown("### Sisukord")
+        st.markdown("## ⚡ BalticPulse")
         st.page_link(pages["home"], icon="🏠")
         query = st.text_input("Otsi sisukorrast", placeholder="Nt EstLink, TTF, UMM", label_visibility="collapsed").casefold().split()
         expand = st.toggle("Ava kõik peatükid")
@@ -1671,16 +1681,26 @@ def render_dashboard(route):
     futures_snapshot, futures_snapshot_status = load_futures_snapshot()
     eu_da_snapshot, eu_da_status = load_eu_day_ahead_snapshot()
 
-    # Header
-    c1, c2 = st.columns([4, 1])
-    with c1:
-        st.title("⚡ BalticPulse")
-        st.caption(f"BalticPulse • Build {APP_BUILD_VERSION}")
-        st.caption("Balti ja Põhjamaade energiaturu olukorrapilt — elekter, võrk, gaas ja põhifundamentaalid.")
-    with c2:
-        st.write("")
-        if st.button("🔄 Värskenda", use_container_width=True):
-            st.rerun()
+    if route == "home":
+        c1, c2 = st.columns([4, 1])
+        with c1:
+            st.subheader("Regiooni elektrivõimsused ja hinnad")
+        with c2:
+            if st.button("Värskenda", use_container_width=True):
+                st.rerun()
+    else:
+        with st.sidebar:
+            st.button("Värskenda", use_container_width=True)
+
+
+
+
+
+
+
+
+
+
 
     now_local = datetime.now(TALLINN)
     today = now_local.date()
@@ -2542,8 +2562,31 @@ def render_dashboard(route):
 
     with focus:
         if route == "home":
-            st.markdown("## 📌 Üldine armatuurlaud")
-            st.caption("Kiirvaade olulisematele elektri-, süsteemi- ja gaasinäitajatele.")
+            gas_zone = {"EE":"LVA-EST", "LV":"LVA-EST", "LT":"LTU", "FI":"FIN"}
+            rows = []
+            for r in DASHBOARD_REGIONS:
+                snap = baltic_snapshots[r]
+                cap = litgrid_capacity if r == "LT" and use_litgrid else installed_capacities.get(r, {})
+                rows.append({
+                    "Riik": " ".join(country_meta[r]),
+                    "Elekter €/MWh": current_prices.get(r),
+                    "Gaas €/MWh": ngp_current.get(gas_zone[r]),
+                    "Tootmine MW": snap.get("production_mw"),
+                    "Tarbimine MW": snap.get("consumption_mw"),
+                    "Taastuv MW": snap.get("renewable_mw"),
+                    "Tuul MW": cap.get("Tuul"),
+                    "Päike MW": cap.get("Päike"),
+                    "Tootmise vanus": fmt_age(snap.get("generation_time")),
+                    "Tarbimise vanus": fmt_age(snap.get("load_time")),
+                })
+            overview = pd.DataFrame(rows)
+            st.dataframe(overview, hide_index=True, use_container_width=True,
+                         height=35 * (len(rows) + 1) + 5,
+                         column_config={c: st.column_config.NumberColumn(format="%.2f" if "€/MWh" in c else "%.0f")
+                                        for c in overview if c.endswith(("€/MWh"," MW"))})
+            st.caption("Elekter · käimasoleva turuperioodi hind. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. "
+                       "Tootmine ja tarbimine · viimased mõõtmised. Tuul ja päike · paigaldatud võimsus.")
+
             left, right = st.columns(2)
             with left:
                 st.markdown("### 🇪🇪 / 🇱🇻 / 🇱🇹 / 🇫🇮 spot-hinnad")
@@ -2558,14 +2601,27 @@ def render_dashboard(route):
                     source_link("elering_prices")
                 source_badge("Elering Dashboard / Nord Pool", price_status.ok)
             with right:
-                st.markdown("### 🇪🇪🇱🇻🇱🇹 Baltikumi süsteemi hetkeseis")
-                rows = []
-                for region in BALTICS:
-                    snap = baltic_snapshots.get(region, {"production_mw": None, "consumption_mw": None, "renewable_mw": None, "renewable_share": None, "generation_time": None, "load_time": None, "previous_24h": {}, "source": "andmed puuduvad"})
-                    rows.append({"Riik": flag_label(region), "Tootmine MW": snap["production_mw"], "Tarbimine MW": snap["consumption_mw"], "Taastuv MW": snap["renewable_mw"], "Taastuv %": snap["renewable_share"]})
-                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True, column_config={"Tootmine MW": st.column_config.NumberColumn(format="%.0f"), "Tarbimine MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv %": st.column_config.NumberColumn(format="%.1f%%")})
-                source_links(("elering_system", "EE primary"), ("entsoe_tp", "LV/LT and EE renewables/fallback"), ("baltic_snapshot", "fallback only"))
-                st.caption("🇪🇪 kogunäidud: Elering actual; Eleringi puudumisel valideeritud ENTSO-E/snapshot fallback. 🇱🇻/🇱🇹: ENTSO-E actual.")
+                st.markdown("### Gaasi hetkehinnad")
+                gas_now = pd.DataFrame([{"Piirkond": name, "€/MWh": ngp_current.get(code)}
+                                        for code, name in [("LVA-EST","Eesti–Läti"), ("FIN","Soome"), ("LTU","Leedu"), ("TTF","TTF")]])
+                if gas_now["€/MWh"].notna().any():
+                    chart = px.bar(gas_now.dropna(), x="Piirkond", y="€/MWh", text_auto=".2f",
+                                   color="Piirkond", color_discrete_sequence=["#167B90", "#5187BB", "#729384", "#9674AE"])
+                    chart.update_layout(showlegend=False, xaxis_title=None)
+                    st.plotly_chart(chart, use_container_width=True, key="home_gas_bars")
+                    with st.expander("Gaasi hinnatabel"):
+                        st.dataframe(gas_now, hide_index=True, use_container_width=True)
+                else:
+                    st.info("Tänase gaasipäeva hindu pole saadaval.")
+                source_link("eex_ngp")
+            source_links(("elering_system", "Eesti"), ("entsoe_tp", "Regiooni elektrisüsteem"), ("baltic_snapshot", "Varuandmed"))
+
+
+
+
+
+
+
 
         elif route == "baltikum":
             st.markdown("## 🏭 Baltikumi elektrisüsteem")
