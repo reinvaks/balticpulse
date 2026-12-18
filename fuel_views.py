@@ -3,6 +3,8 @@ import pandas as pd
 import streamlit as st
 import plotly.express as px
 import fuel_data as fd
+import fuel_contracts as fc
+import fuel_months as fm
 
 LABELS = {"petrol":"Bensiin 95", "diesel":"Diislikütus"}
 COLORS = {"🇪🇪 Eesti":"#1579c4","🇱🇻 Läti":"#bd5348","🇱🇹 Leedu":"#168568","🇫🇮 Soome":"#8968be"}
@@ -26,9 +28,9 @@ def world():
     return fd.collect(fd.SPOT, fd.spot_series)
 
 
-@st.cache_data(ttl=900, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def contracts():
-    return fd.collect(fd.FUT, lambda n: fd.parse_futures(fd.get(fd.INV+fd.FUT[n][0]),n))
+    return fc.fetch()
 
 
 def pump_table(day):
@@ -130,28 +132,88 @@ def global_prices(compact=False):
 
 def futures(brent):
     st.subheader("Vedelkütuste futuurid")
-    st.caption("Tarnejärk 1 on lähim leping. Järgmised punktid tähistavad hilisemaid tarneid. Hinnad võivad olla viitega ja lepingute viimased tehingud toimuda eri ajal.")
-    with st.spinner("Laadin futuuride hindu…"):
-        result = contracts()
-    for name,title in [("ICE gasoil","Euroopa madala väävlisisaldusega gaasiõli · ICE"),("RBOB","USA RBOB-bensiin · NYMEX")]:
-        slug,_,unit = fd.FUT[name]
-        st.markdown("#### "+title)
-        df = result.get(name)
-        if df is None or df.empty:
-            st.info("Lepingute hinnad pole praegu saadaval.")
+    st.caption("Iga punkt on konkreetse tarnekuu viitega noteering. Tabelis on Eesti aja järgi päringu hetk, mitte tehingu kellaaeg. Hinnad ei sisalda tankla juurdehindlust ega kütusemakse.")
+    if st.button("Uuenda lepinguid", key="reload_months"):
+        with st.spinner("Kontrollin lepinguid ja hindu…"):
+            st.session_state["fuel_manual"] = fm.combine(st.session_state.get("fuel_manual",{}), fm.fetch())
+    feeds = fm.combine(fm.saved(),st.session_state.get("fuel_manual",{}))
+    if not brent.empty and {"contract","delivery_start","last","observed_at","source_url"}.issubset(brent):
+        brent = brent.copy()
+        brent["last"] = pd.to_numeric(brent["last"],errors="coerce")
+        dates = pd.to_datetime(brent["delivery_start"],errors="coerce",utc=True)
+        seen = pd.to_datetime(brent["observed_at"],errors="coerce",utc=True)
+        now = pd.Timestamp.now(tz="UTC")
+        brent = brent[dates.notna() & seen.between(now-pd.Timedelta(days=7), now+pd.Timedelta(minutes=1))
+                      & brent.source_url.str.startswith("https://www.ice.com/products/219/",na=False)
+                      & brent["last"].map(lambda p:fc.valid_price(p,"0.01"))]
+    else:
+        brent = pd.DataFrame()
+    if not brent.empty:
+        brent = brent.sort_values("delivery_start")
+    details = [
+        ("ICE gasoil","Euroopa gaasiõli · ICE","USD/t","https://www.ice.com/products/34361119/Low-Sulphur-Gasoil-Futures"),
+        ("RBOB","USA RBOB-bensiin · NYMEX","USD/gal","https://www.cmegroup.com/markets/energy/refined-products/rbob-gasoline.contractSpecs.html"),
+        ("Brent","Brent · ICE","USD/bbl","https://www.ice.com/products/219/Brent-Crude-Futures")]
+    for col,(key,title,unit,_) in zip(st.columns(3),details):
+        curve = feeds[key]
+        if curve:
+            row = curve[0]
+            col.metric(title, format(row["close"], ".4f" if key=="RBOB" else ".2f"))
+            col.caption(f"{row['month'][:7]} · {unit} · {row['name']}")
         else:
-            fig = px.line(df,x="Tarnejärk",y=unit,markers=True,hover_data=["Tähis","Hinna aeg Eestis"])
-            fig.update_xaxes(dtick=1)
-            fig.update_layout(height=285,margin=dict(t=10))
-            st.plotly_chart(fig,use_container_width=True)
-            st.dataframe(df.style.format({unit:"{:.4f}" if name=="RBOB" else "{:.2f}"}),hide_index=True,use_container_width=True)
-        st.caption(f"[Investing.com]({fd.INV+slug}) · {unit}. Need on hulgiturulepingud. Tanklahind sõltub ka maksudest, vahetuskursist ja turustuskuludest.")
-    st.markdown("#### Brent · ICE Futures Europe")
+            if key in fd.FUT:
+                alt = fc.choose(key,contracts(),fc.saved())
+                col.metric(title,format(alt[0]["last"],".4f" if key=="RBOB" else ".2f") if alt else "—")
+                if alt:
+                    col.caption(f"Varuallikas · {alt[0]['symbol']} · {unit}")
+            else:
+                col.metric(title,format(brent.iloc[0]["last"],".2f") if not brent.empty else "—")
+                col.caption("ICE varuandmed · USD/bbl")
+    for key,title,unit,link in details:
+        st.markdown("#### "+title)
+        curve = feeds[key]
+        if not curve:
+            fallback_curve(key,brent)
+            continue
+        rows = []
+        for record in curve:
+            stamp = pd.Timestamp(record["seen"]).tz_convert(fd.TZ)
+            rows.append({"Tarnekuu":record["month"][:7],"Leping":record["name"],unit:record["close"],
+                         "Aegumine":pd.to_datetime(str(record["expiration"]),format="%Y%m%d").strftime("%d.%m.%Y"),
+                         "Kontrollitud":stamp.strftime("%d.%m.%Y %H:%M")})
+        table = pd.DataFrame(rows)
+        age = int((pd.Timestamp.now(tz="UTC")-pd.Timestamp(curve[0]["seen"])).total_seconds()/60)
+        if age > 120:
+            st.warning(f"Viimane salvestatud lähima lepingu hind kontrolliti {age//60} h {age%60} min tagasi. Kasuta värskendamiseks nuppu „Uuenda lepinguid“.") 
+        fig = px.line(table,x="Tarnekuu",y=unit,markers=True,hover_data=["Leping","Aegumine","Kontrollitud"])
+        fig.update_xaxes(type="category")
+        fig.update_layout(height=280,margin=dict(t=12))
+        st.plotly_chart(fig,use_container_width=True)
+        st.dataframe(table.style.format({unit:"{:.4f}" if key=="RBOB" else "{:.2f}"}),hide_index=True,use_container_width=True)
+        url = "https://www.tradingview.com/symbols/"+fm.SPECS[key][0]+"-"+curve[0]["name"]+"/"
+        st.caption(f"[TradingView · {curve[0]['name']}]({url}) · [Börsi lepingutingimused]({link})")
+    st.caption("Kontroll hõlmab börsi, lepingutähist, aegumist, valuutat, hinnasammu, kauplemismahtu ja andmete vanust. Üle seitsme päeva vanad noteeringud jäetakse välja. Gaasiõli on Euroopa diislikütuse hulgihinna võrdlusalus. RBOB on USA bensiinikomponent.")
+
+
+def fallback_curve(key, brent):
+    if key in fd.FUT:
+        name = key
+        quotes = fc.choose(name,contracts(),fc.saved())
+        df = fc.frame(name,quotes)
+        if df.empty:
+            st.warning("Viimase 7 päeva kohta puudub kontrolli läbinud noteering.")
+            return
+        slug,_,unit = fd.FUT[name]
+        st.caption(f"[Investing.com]({fd.INV+slug}) · varuallikas, tarned järjestatud lähimast alates.")
+        st.plotly_chart(px.line(df,x="Tarnejärk",y=unit,markers=True),use_container_width=True)
+        st.dataframe(df,hide_index=True,use_container_width=True)
+        return
     if brent.empty:
         st.info("Brenti futuurihinnad puuduvad.")
         return
     b = brent.sort_values("delivery_start").copy()
     b["Aeg Eestis"] = pd.to_datetime(b.get("observed_at", pd.Series(pd.NaT, index=b.index)),utc=True,errors="coerce").dt.tz_convert(fd.TZ).dt.strftime("%d.%m.%Y %H:%M")
+    st.caption("ICE · kogutud " + b.iloc[0]["Aeg Eestis"] + " Eesti aja järgi. Kogumisaeg võib erineda tehinguajast.")
     fig = px.line(b,x="delivery_start",y="last",markers=True,labels={"delivery_start":"Tarnekuu","last":"USD/bbl"})
     st.plotly_chart(fig,use_container_width=True)
     st.dataframe(b[["contract","last","Aeg Eestis"]].rename(columns={"contract":"Tarnekuu","last":"USD/bbl","Aeg Eestis":"Kogutud Eesti aja järgi"}),hide_index=True,use_container_width=True)
