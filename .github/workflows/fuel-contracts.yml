@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/fuel-contracts.yml', 'fuel_contracts.py']
+    paths: ['.github/workflows/fuel-contracts.yml', 'fuel_contracts.py', 'fuel_months.py']
 permissions:
   contents: write
 concurrency: fuel-contracts
@@ -19,13 +19,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pandas requests lxml
-      - run: python fuel_contracts.py
+      - run: python fuel_months.py
       - name: Save valid observations
-        if: always() && hashFiles('data/fuel_contracts.json') != ''
+        if: always() && hashFiles('data/fuel_months.json') != ''
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/fuel_contracts.json
+          git add data/fuel_months.json
           git diff --cached --quiet && exit 0
           git commit -m "Update timestamped ICE gasoil and NYMEX RBOB contracts"
           git pull --rebase origin main
