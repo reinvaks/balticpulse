@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pandas requests
+      - run: python -m pip install pandas requests lxml
       - name: Get actuals
         env:
           ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
@@ -70,6 +70,13 @@ jobs:
                   for f in ("production_mw","consumption_mw"):
                       if f in df:
                           save("EE",f,df.set_index("time_utc")[f],"Elering")
+          from tso_power import fetch_tso
+          for name in ("AST", "Fingrid"):
+              data, error = fetch_tso(name)
+              print(name, error or sorted(data))
+              for region, fields in data.items():
+                  for f, point in fields.items():
+                      save(region, f, pd.Series([point["mw"]], index=[pd.Timestamp(point["time"])]), name)
           if not archive:
               raise RuntimeError("No actual observations")
           path.write_text(json.dumps(archive,indent=2,sort_keys=True)+"\n")
