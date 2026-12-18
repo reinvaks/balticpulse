@@ -65,15 +65,60 @@ def parse_ast(body):
     raise ValueError("No AST production/consumption table")
 
 
+STATNETT_URL = "https://driftsdata.statnett.no/restapi/ProductionConsumption/GetLatestDetailedOverview"
+
+
+def parse_statnett(payload):
+    """Use country-specific observation times. Never use global MeasuredAt."""
+    result = {}
+    groups = ("NuclearData", "HydroData", "ThermalData", "WindData", "NotSpecifiedData")
+    tables = {k: {v.get("countryCode"): v for v in payload.get(k, []) if v.get("countryCode")}
+              for k in (*groups, "ProductionData", "ConsumptionData")}
+
+    def number(row):
+        text = re.sub(r"\s+", "", str(row.get("value", ""))).replace(",", ".")
+        return float(text) if re.fullmatch(r"\d+(?:\.\d+)?", text) else None
+
+    def when(row):
+        stamp = pd.to_datetime(row.get("measuredAt"), errors="coerce")
+        return None if pd.isna(stamp) or stamp.tzinfo is None else stamp.tz_convert("UTC")
+
+    for area in ("EE", "LV", "LT", "FI"):
+        pair = {}
+        load = tables["ConsumptionData"].get(area, {})
+        value, t = number(load), when(load)
+        if value is not None and t is not None:
+            pair["consumption_mw"] = _reading(value, t.isoformat(), "Statnett")
+        total = tables["ProductionData"].get(area, {})
+        value, t = number(total), when(total)
+        if value is not None and t is None:
+            # The total often lacks a timestamp. Use only a consistent breakdown.
+            parts = [tables[k].get(area, {}) for k in groups]
+            parts = [p for p in parts if number(p) is not None]
+            stamps = {when(p) for p in parts}
+            if len(stamps) == 1 and None not in stamps and abs(sum(number(p) for p in parts) - value) <= (len(parts)+1)*0.5:
+                t = stamps.pop()
+        if value is not None and t is not None:
+            pair["production_mw"] = _reading(value, t.isoformat(), "Statnett (hinnang)")
+        if pair:
+            result[area] = pair
+    return result
+
+
 def fetch_tso(name):
     try:
-        rsp = requests.get(FI_URL if name == "Fingrid" else AST_URL, timeout=(4, 9))
+        url = {"Fingrid": FI_URL, "AST": AST_URL, "Statnett": STATNETT_URL}[name]
+        params = {"timestamp": int(pd.Timestamp.now(tz="UTC").floor("min").timestamp()*1000)} if name == "Statnett" else None
+        rsp = requests.get(url, params=params, timeout=(10, 15))
         rsp.raise_for_status()
-        values = parse_fingrid(rsp.json()) if name == "Fingrid" else parse_ast(rsp.content)
+        if name == "Statnett":
+            values = parse_statnett(rsp.json())
+        else:
+            values = parse_fingrid(rsp.json()) if name == "Fingrid" else parse_ast(rsp.content)
         if not any(values.values()):
             return {}, "näidud puuduvad"
         return values, None
     except requests.HTTPError as error:
         return {}, f"HTTP {error.response.status_code}"
-    except (ValueError, KeyError, TypeError, requests.RequestException) as error:
+    except (ValueError, KeyError, TypeError, AttributeError, requests.RequestException) as error:
         return {}, type(error).__name__ + ": " + str(error)[:110]
