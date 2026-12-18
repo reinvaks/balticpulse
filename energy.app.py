@@ -1638,12 +1638,17 @@ TOC = (
     ("2. Gaas", "gaasiajalugu", "2.3 Hinnaajalugu", "Gaas", "gaasihinna ajalugu ngp"),
     ("2. Gaas", "ttf", "2.4 TTF futuurid", "Gaas", "forward"),
     ("2. Gaas", "hoidlad", "2.5 Gaasivarud", "Gaas", "agsi läti hoidlad"),
-    ("3. Elektrisüsteem", "baltikum", "3.1 Tootmine ja tarbimine", "🏭 Baltikumi süsteem", "tuul päike taastuvenergia bilanss"),
-    ("3. Elektrisüsteem", "tootmine", "3.2 Tootmisliigid", "🌐 ENTSO-E", "entso-e tuul päike"),
-    ("3. Elektrisüsteem", "vood", "3.3 Piiriülesed vood", "🌐 ENTSO-E", "estlink soome läti entso-e"),
-    ("4. Rikked ja piirangud", "umm", "4.1 Mõjutatud võimsused", "Mõjutatud võimsused", "umm katkestused hooldus"),
-    ("5. Nafta ja CO₂", "brent", "5.1 Brent ja CO₂ hind", "📈 Fundamentaalid", "eua co2 nafta futuurid"),
-    ("6. Andmeallikad", "kvaliteet", "6.1 Andmekvaliteet", "✅ Andmekvaliteet", "metoodika reeglid"),
+    ("3. Vedelkütused", "kytused", "Ülevaade", "Vedelkütused", "bensiin diisel tanklahinnad"),
+    ("3. Vedelkütused", "tanklahinnad", "3.1 Tänased tanklahinnad", "Vedelkütused", "diisel bensiin 95 jaehind"),
+    ("3. Vedelkütused", "kytuseajalugu", "3.2 Hinnaajalugu", "Vedelkütused", "ajalugu bensiin diisel nädal päev"),
+    ("3. Vedelkütused", "maailmaturg", "3.3 Maailmaturuhinnad", "Vedelkütused", "nafta brent wti bensiin diisel spot"),
+    ("3. Vedelkütused", "kytusefutuurid", "3.4 Futuurid", "Vedelkütused", "brent nafta gasoil rbob diisel bensiin"),
+    ("4. Elektrisüsteem", "baltikum", "4.1 Tootmine ja tarbimine", "🏭 Baltikumi süsteem", "tuul päike taastuvenergia bilanss"),
+    ("4. Elektrisüsteem", "tootmine", "4.2 Tootmisliigid", "🌐 ENTSO-E", "entso-e tuul päike"),
+    ("4. Elektrisüsteem", "vood", "4.3 Piiriülesed vood", "🌐 ENTSO-E", "estlink soome läti entso-e"),
+    ("5. Rikked ja piirangud", "umm", "5.1 Mõjutatud võimsused", "Mõjutatud võimsused", "umm katkestused hooldus"),
+    ("6. Nafta ja CO₂", "brent", "6.1 Brent ja CO₂ hind", "📈 Fundamentaalid", "eua co2 nafta futuurid"),
+    ("7. Andmeallikad", "kvaliteet", "7.1 Andmekvaliteet", "✅ Andmekvaliteet", "metoodika reeglid"),
 )
 
 
@@ -1844,6 +1849,11 @@ def render_dashboard(route):
     selected_tab = next((row[3] for row in TOC if row[1] == route), "📌 Põhivaade")
     futures_snapshot, futures_snapshot_status = load_futures_snapshot()
     eu_da_snapshot, eu_da_status = load_eu_day_ahead_snapshot()
+
+    if selected_tab == "Vedelkütused":
+        from fuel_views import render as render_fuels
+        render_fuels(route, _future_curve_rows(futures_snapshot, "brent"))
+        return
 
     if route == "home":
         c1, c2 = st.columns([4, 1])
