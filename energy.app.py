@@ -11,6 +11,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
+from tso_power import fetch_tso
 import energy_sources as _energy_sources
 
 APP_BUILD_VERSION = "16.1.10"
@@ -1646,7 +1647,7 @@ TOC = (
 )
 
 
-def latest_power(region, old_snapshot, backup, system, generation, load, now, previous):
+def latest_power(region, old_snapshot, backup, system, generation, load, now, previous, direct=()):
     """Select each measurement by its own UTC observation time, never fetch time."""
     best = {}
     now = pd.Timestamp(now).tz_convert("UTC")
@@ -1684,10 +1685,14 @@ def latest_power(region, old_snapshot, backup, system, generation, load, now, pr
         for f in ("production_mw", "consumption_mw"):
             if f in system:
                 last(f, system.set_index("time_utc")[f], "Elering")
+    for feed in direct:
+        for field, point in feed.get(region, {}).items():
+            if field in ("production_mw", "consumption_mw"):
+                consider(field, point.get("time"), point.get("mw"), point["source"])
     return best
 
 
-def overview_power(snapshots, previous_file, system, generation, loads, now):
+def overview_power(snapshots, previous_file, system, generation, loads, now, direct=()):
     import json
     from html import escape
     path = Path(__file__).resolve().parent / "data" / "power_latest.json"
@@ -1701,7 +1706,7 @@ def overview_power(snapshots, previous_file, system, generation, loads, now):
         snap = dict(row)
         values = latest_power(region, snapshot_region(previous_file, region).get("current", {}),
                               backup.get(region, {}), system, generation[region][0], loads[region][0],
-                              now, memory.get(region, {}))
+                              now, memory.get(region, {}), direct)
         memory[region] = values
         for f, key in [("production_mw","generation_time"), ("consumption_mw","load_time")]:
             item = values.get(f, {})
@@ -1789,7 +1794,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
         else:
             st.info("Tänase gaasipäeva hindu pole saadaval.")
         source_link("eex_ngp")
-    st.caption("Võimsuste allikad · Elering, ENTSO-E ja Litgrid. Vajadusel kasutatakse viimast kontrollitud andmekoopiat.")
+    st.caption("Allikad · [Fingrid](https://www.fingrid.fi/en/electricity-market/power-system/), [AST](https://www.ast.lv/en/content/power-system-state-0), Elering, ENTSO-E ja Litgrid. Vajadusel kasutatakse viimast kontrollitud andmekoopiat.")
 
 
 def dashboard_navigation():
@@ -1922,6 +1927,14 @@ def render_dashboard(route):
         st.caption("Andmeid uuendatakse taustal. Näidud lisanduvad päringute lõppedes.")
     if price_from_snapshot:
         st.caption(f"Elektrihinnad: viimane Eleringi andmekoopia, kogutud {pd.Timestamp(price_status.fetched_at).tz_convert(TALLINN):%d.%m.%Y %H:%M}.")
+
+    direct_power = {}
+    if route == "home":
+        for provider in ("AST", "Fingrid"):
+            direct_power[provider] = refresh.read(
+                "TSO " + provider, fetch_tso, (provider,),
+                lambda loading: ({}, "laadimisel" if loading else "ühenduse tõrge"),
+                pending, interval=60 if provider == "Fingrid" else 300)
 
     watching = False
 
@@ -2285,9 +2298,15 @@ def render_dashboard(route):
         if use_litgrid:
             caps["LT"] = litgrid_capacity
         live_rows = overview_power(baltic_snapshots, baltic_system_snapshot, system_df,
-                                   entsoe_generation_results, entsoe_load_results, now_local)
+                                   entsoe_generation_results, entsoe_load_results, now_local,
+                                   [data for data, _ in direct_power.values()])
         render_quick_overview(now_local, country_meta, live_rows, caps,
                               entsoe_generation_results, current_prices, ngp_current, prices)
+        if direct_power["AST"][1] not in (None, "laadimisel"):
+            st.caption("AST otseandmed pole saadaval. Kasutusel on riigikaartidel märgitud allikad.")
+        with st.expander("Fingridi ja AST otseühendused"):
+            for provider, (data, error) in direct_power.items():
+                st.write(provider + " · " + (error or ", ".join(sorted(data))))
         return
 
     for region in DASHBOARD_REGIONS:
