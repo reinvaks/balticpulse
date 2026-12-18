@@ -1646,6 +1646,78 @@ TOC = (
 )
 
 
+def latest_power(region, old_snapshot, backup, system, generation, load, now, previous):
+    """Select each measurement by its own UTC observation time, never fetch time."""
+    best = {}
+    now = pd.Timestamp(now).tz_convert("UTC")
+
+    def consider(field, stamp, value, source):
+        t = pd.to_datetime(stamp, errors="coerce", utc=True)
+        v = pd.to_numeric(value, errors="coerce")
+        if pd.isna(t) or pd.isna(v) or not (0 <= v < float("inf")):
+            return
+        if not now - pd.Timedelta(hours=24) <= t <= now:
+            return
+        if field not in best or t >= best[field]["time"]:
+            best[field] = dict(time=t, mw=float(v), source=source)
+
+    for f, key in [("production_mw", "generation_time"), ("consumption_mw", "load_time")]:
+        consider(f, old_snapshot.get(key), old_snapshot.get(f), "ENTSO-E · koopia")
+        for record in (previous.get(f, {}), backup.get(f, {})):
+            consider(f, record.get("time"), record.get("mw"), record.get("source","ENTSO-E").split(" ·")[0] + " · koopia")
+
+    def last(field, series, name):
+        series = series.dropna().sort_index()
+        series = series[(series.index <= now) & (series >= 0)]
+        if not series.empty:
+            consider(field, series.index[-1], series.iloc[-1], name)
+
+    if not generation.empty:
+        grid = generation.dropna(subset=["generation_mw"]).pivot_table(
+            index="time_utc", columns="technology", values="generation_mw", aggfunc="sum")
+        regular = grid.columns[grid.notna().mean() >= 0.8]
+        whole = grid[regular].notna().all(axis=1)
+        last("production_mw", grid.loc[whole].sum(axis=1, min_count=1), "ENTSO-E")
+    if not load.empty:
+        last("consumption_mw", load.set_index("time_utc")["load_mw"], "ENTSO-E")
+    if region == "EE" and not system.empty:
+        for f in ("production_mw", "consumption_mw"):
+            if f in system:
+                last(f, system.set_index("time_utc")[f], "Elering")
+    return best
+
+
+def overview_power(snapshots, previous_file, system, generation, loads, now):
+    import json
+    from html import escape
+    path = Path(__file__).resolve().parent / "data" / "power_latest.json"
+    try:
+        backup = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        backup = {}
+    memory = st.session_state.setdefault("power_actuals", {})
+    result = {}
+    for region, row in snapshots.items():
+        snap = dict(row)
+        values = latest_power(region, snapshot_region(previous_file, region).get("current", {}),
+                              backup.get(region, {}), system, generation[region][0], loads[region][0],
+                              now, memory.get(region, {}))
+        memory[region] = values
+        for f, key in [("production_mw","generation_time"), ("consumption_mw","load_time")]:
+            item = values.get(f, {})
+            t = item.get("time")
+            snap[f], snap[key] = item.get("mw"), t
+            if t is None:
+                snap[f + "_info"] = "viimase 24 h näit puudub"
+                continue
+            minutes = (pd.Timestamp(now) - t).total_seconds() / 60
+            status = "VANA · " if minutes > 180 else "Viibega · " if minutes > 30 else ""
+            snap[f + "_info"] = (f"{status}{fmt_age(t)} · {t.tz_convert(TALLINN):%H:%M} · "
+                                 + escape(item["source"]))
+        result[region] = snap
+    return result
+
+
 def render_quick_overview(now_local, country_meta, snapshots, capacities, generation,
                           current_prices, ngp_current, prices):
     def number(value, decimals=0):
@@ -1671,12 +1743,14 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
           <div class="bp-price"><span>Gaas</span><strong>{number(ngp_current.get(zones[r]),2)}</strong></div>
           <div class="bp-unit">€/MWh</div>
           {row("Tootmine",number(snap.get("production_mw")))}
+          <div class="bp-age">{snap.get("production_mw_info","—")}</div>
           {row("Tarbimine",number(snap.get("consumption_mw")))}
+          <div class="bp-age">{snap.get("consumption_mw_info","—")}</div>
           {row("Taastuvtootmine",number(snap.get("renewable_mw")))}
           <div class="bp-unit">MW · toodang / paigaldatud</div>
           {row("Tuul",number(wind)+" / "+number(cap.get("Tuul")))}
           {row("Päike",number(solar)+" / "+number(cap.get("Päike")))}
-          <div class="bp-age">Andmete vanus · tootmine {fmt_age(snap.get("generation_time"))}, tarbimine {fmt_age(snap.get("load_time"))}</div>
+
         </section>""")
     st.html("""<style>
     .bp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
@@ -1687,9 +1761,9 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
     .bp-country:first-child{border-color:#2188bc;background:#2188bc0b}
     .bp-unit,.bp-age{font-size:.76rem;opacity:.78;line-height:1.45}
     .bp-unit{border-bottom:1px solid #8797aa55;padding:5px 0;margin-bottom:5px}
-    .bp-age{margin-top:10px}
+    .bp-age{margin:0 0 7px;font-size:.73rem}
     </style><div class="bp-grid">""" + "".join(cards) + "</div>")
-    st.caption("Elekter · käimasolev turuperiood. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. Kõik võimsused on megavattides. Kriips tähistab puuduvat näitu.")
+    st.caption("Elekter · käimasolev turuperiood. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. Kõik võimsused on megavattides. Näitaja all on mõõtmise vanus, Eesti kellaaeg ja allikas. Üle 30 min viibega, üle 3 h vana, üle 24 h näitu ei kuvata.")
     left, right = st.columns(2)
     with left:
         st.markdown("#### Elektrihinnad · täna ja homme")
@@ -1757,7 +1831,7 @@ def render_dashboard(route):
         c1, c2 = st.columns([4, 1])
         with c1:
             st.subheader("Kiirülevaade")
-            st.caption(f"Balti riigid ja Soome · {datetime.now(TALLINN):%d.%m.%Y kell %H:%M} Eesti aja järgi")
+            st.caption(f"Balti riigid ja Soome · {datetime.now(TALLINN):%d.%m.%Y kell %H:%M} Eesti aja järgi · vaade uueneb iga minut")
         with c2:
             if st.button("Värskenda", use_container_width=True):
                 st.rerun()
@@ -1779,7 +1853,7 @@ def render_dashboard(route):
     today = now_local.date()
     tomorrow = today + timedelta(days=1)
     if route not in {"home", "spot", "kaart", "ajalugu", "kuud", "forward"}:
-        st.caption(f"Vaate aeg: **{now_local:%d.%m.%Y %H:%M:%S}** Europe/Tallinn · automaatne värskendus iga 15 minuti järel; korduspäringud mitte tihedamalt kui 15 minuti järel")
+        st.caption(f"Vaate aeg: **{now_local:%d.%m.%Y %H:%M:%S}** Europe/Tallinn · automaatne värskendus iga 15 minuti järel")
     if route in {"ngp", "gaasivordlus", "gaasikuud", "gaasiajalugu", "hoidlad", "ttf"}:
         render_gas_page(route)
         return
@@ -1813,10 +1887,10 @@ def render_dashboard(route):
         else:
             price_from_snapshot = False
     prices = published_day_ahead_prices(prices, now_local)
-    system_df, system_status = source("Elering süsteem", load_system)
+    system_df, system_status = source("Elering süsteem", load_system, interval=120)
     storage_df, storage_status = source("GIE AGSI+", load_storage, agsi_key)
-    entsoe_generation_results = {r: source(f"ENTSO-E A75 {r}", load_entsoe_generation, entsoe_key, r) for r in DASHBOARD_REGIONS}
-    entsoe_load_results = {r: source(f"ENTSO-E A65 {r}", load_entsoe_load, entsoe_key, r) for r in DASHBOARD_REGIONS}
+    entsoe_generation_results = {r: source(f"ENTSO-E A75 {r}", load_entsoe_generation, entsoe_key, r, interval=180) for r in DASHBOARD_REGIONS}
+    entsoe_load_results = {r: source(f"ENTSO-E A65 {r}", load_entsoe_load, entsoe_key, r, interval=180) for r in DASHBOARD_REGIONS}
     entsoe_flows, entsoe_flow_statuses = refresh.read(
         "ENTSO-E Eesti piirivood", load_entsoe_flows, (entsoe_key,), lambda _: (pd.DataFrame(), []), pending,
     )
@@ -1851,7 +1925,7 @@ def render_dashboard(route):
 
     watching = False
 
-    @st.fragment(run_every=2 if pending else 900)
+    @st.fragment(run_every=2 if pending else (60 if route == "home" else 900))
     def watch_refresh():
         # The fragment also runs once during the main render.
         if watching and (not pending or any(job.done() for job in pending)):
@@ -2210,7 +2284,9 @@ def render_dashboard(route):
         caps = dict(installed_capacities)
         if use_litgrid:
             caps["LT"] = litgrid_capacity
-        render_quick_overview(now_local, country_meta, baltic_snapshots, caps,
+        live_rows = overview_power(baltic_snapshots, baltic_system_snapshot, system_df,
+                                   entsoe_generation_results, entsoe_load_results, now_local)
+        render_quick_overview(now_local, country_meta, live_rows, caps,
                               entsoe_generation_results, current_prices, ngp_current, prices)
         return
 
