@@ -753,19 +753,24 @@ def _render_eu_price_map(df: pd.DataFrame, title: str):
         "piirkondade aritmeetiline keskmine."
     )
 
-    ranking = (
-        x.sort_values(["price_eur_mwh", "country"])[["country", "price_eur_mwh"]]
-        .rename(columns={"country": "Riik", "price_eur_mwh": "Hind (€/MWh)"})
-        .reset_index(drop=True)
-    )
+    x = x.drop_duplicates("iso3").copy()
+    x["price_eur_mwh"] = x["price_eur_mwh"].round(2)
+    x["Koht"] = x["price_eur_mwh"].rank(method="min").astype(int)
+    ranking = x.sort_values(["Koht", "country"]).reset_index(drop=True)
+    ee = ranking[ranking["iso3"] == "EST"]
     st.markdown(f"#### Riikide hinnavõrdlus · {title}")
-    st.dataframe(
-        ranking,
-        hide_index=True,
-        use_container_width=True,
-        height=min(35 * (len(ranking) + 1) + 3, 720),
-        column_config={"Hind (€/MWh)": st.column_config.NumberColumn(format="%.2f")},
-    )
+    if not ee.empty:
+        row = ee.iloc[0]
+        st.info(f"🇪🇪 Eesti on soodsuselt **{row['Koht']}. kohal** {len(ranking)} riigi seas · **{row['price_eur_mwh']:.2f} €/MWh**")
+    else:
+        st.caption("Eesti hind puudub, kohta ei saa määrata.")
+    table = ranking[["Koht", "country", "price_eur_mwh"]].copy()
+    table.columns = ["Koht", "Riik", "Hind €/MWh"]
+    style = table.style.format({"Hind €/MWh": "{:.2f}"})
+    if not ee.empty:
+        style = style.set_properties(subset=pd.IndexSlice[ee.index.tolist(), :], **{"background-color": "#cfeaff", "color": "#102c48"})
+    st.dataframe(style, hide_index=True, use_container_width=True, height=35 * (len(table) + 1) + 4)
+    st.caption("Võrdluses on avaldatud hinnaga riigid. Sama sendihinnaga riigid jagavad kohta.")
 
 
 def _shade_month_groups(df: pd.DataFrame):
@@ -1123,12 +1128,272 @@ def load_price_snapshot(payload, first_day):
 
 
 # Navigation uses stable paths so individual views can be bookmarked.
+def _price_table(data, daily=False):
+    key = "date" if daily else "time_local"
+    cols = "flag" if daily else "region"
+    wide = data.pivot_table(index=key, columns=cols, values="price", aggfunc="first").sort_index()
+    wide.index = wide.index.strftime("%d.%m.%Y" if daily else "%d.%m.%Y %H:%M %Z")
+    wide.index.name = "Kuupäev" if daily else "Eesti aeg"
+    wide = wide.rename(columns={r: f"{COUNTRY_FLAGS[r]} {r}" for r in REGIONS})
+    return wide.reset_index()
+
+
+@st.fragment
+def _interactive_prices(fig, table, key, monthly=False):
+    label = "Kuude keskmised" if monthly else "Graafiku hinnad"
+    fig.update_traces(mode="lines+markers", marker_size=6 if monthly else 4)
+    fig.update_layout(clickmode="event+select", hovermode="closest")
+    event = st.plotly_chart(fig, key=key, use_container_width=True,
+                            on_select="rerun", selection_mode="points")
+    clicked = bool(event.selection.points)
+    st.caption("Tabeli avamiseks vajuta graafiku andmepunktil või kasuta allolevat lülitit.")
+    signature = str(event.selection.points)
+    if signature != st.session_state.get(key + "_last"):
+        st.session_state[key + "_last"] = signature
+        if clicked:
+            st.session_state[key + "_visible"] = True
+    if st.toggle(label + " · €/MWh", key=key + "_visible"):
+        st.dataframe(table.style.format(precision=2, na_rep="—"), hide_index=True, use_container_width=True)
+
+
+def _annual_prices(now_local):
+    start = datetime(now_local.year, 1, 1, tzinfo=TALLINN)
+    st.subheader(f"{now_local.year}. aasta elektrihinnad")
+    with st.spinner("Laadin aasta päev-ette hindu…"):
+        history, errors = load_electricity_price_history(now_local.timetuple().tm_yday + 1, now_local.date().isoformat())
+        recent, _ = load_short_prices()
+    raw = pd.concat([history, recent], ignore_index=True)
+    if raw.empty:
+        st.warning("Hinnaandmed puuduvad.")
+        return
+    raw = raw.drop_duplicates(["region", "time_utc"], keep="last")
+    raw = raw[raw["region"].isin(REGIONS) & (raw["time_local"] >= start) & (raw["time_local"] < now_local)].dropna(subset=["price"])
+    if raw.empty:
+        st.info("Aasta esimesed hinnad pole veel saadaval.")
+        return
+    raw = raw.sort_values(["region", "time_utc"]).copy()
+    elapsed = (pd.Timestamp(now_local) - raw["time_utc"]).dt.total_seconds() / 3600
+    raw["hours"] = elapsed.clip(upper=0.25)
+    raw["value"] = raw["hours"] * raw["price"]
+    raw["month"] = raw["time_local"].dt.strftime("%Y-%m")
+    m = raw.groupby(["region", "month"], as_index=False)[["hours", "value"]].sum()
+    m["mean"] = m["value"] / m["hours"]
+    groups = m.groupby("region")
+    m["ytd"] = groups["value"].cumsum() / groups["hours"].cumsum()
+    expected = (now_local.timestamp() - start.timestamp()) / 3600
+    totals = groups["hours"].sum().reindex(REGIONS, fill_value=0)
+    missing = totals.index[(totals - expected).abs() > 0.001].tolist()
+    if missing:
+        st.warning("Andmelüngad (" + ", ".join(missing) + "). Keskmised hõlmavad ainult olemasolevaid turuperioode.")
+    st.caption(f"1. jaanuar – {now_local:%d.%m.%Y kell %H:%M} Eesti aja järgi · €/MWh. Jooksev kuu on pooleli.")
+    import plotly.graph_objects as go
+    fig = go.Figure()
+    for col, region, color in zip(st.columns(4), REGIONS, ["#1579c4", "#cf5640", "#15845e", "#8d60bc"]):
+        g = m[m["region"] == region]
+        if g.empty:
+            col.metric(flag_label(region), "—")
+            continue
+        avg = g["ytd"].iloc[-1]
+        col.metric(flag_label(region) + " · aasta algusest", f"{avg:.2f}")
+        for field, dash, name in [("mean", "solid", "kuu"), ("ytd", "dot", "aasta algusest")]:
+            fig.add_scatter(x=g["month"], y=g[field], name=f"{region} · {name}", legendgroup=region,
+                            line=dict(color=color, dash=dash, width=3 if region == "EE" else 1.7),
+                            hovertemplate="%{y:.2f} €/MWh")
+    fig.update_layout(hovermode="x unified", xaxis_type="category", yaxis_title="€/MWh",
+                      legend=dict(orientation="h"), height=490)
+    table = m.sort_values(["month", "region"], ascending=[False, True])[["month", "region", "mean", "ytd"]].copy()
+    table.columns = ["Kuu", "Piirkond", "Kuu €/MWh", "Aasta algusest €/MWh"]
+    table["Piirkond"] = table["Piirkond"].map(flag_label)
+    _interactive_prices(fig, table, "annual_plot", True)
+    source_link("elering_prices")
+
+
+@st.fragment(run_every=900)
+def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
+    now_local = datetime.now(TALLINN)
+    today = now_local.date()
+    tomorrow = today + timedelta(days=1)
+    if route == "kaart":
+        eu_da_snapshot, eu_da_status = load_eu_day_ahead_snapshot()
+    with st.container():
+        if route == "kuud":
+            _annual_prices(now_local)
+        elif route == "spot":
+            prices, price_status = load_short_prices()
+            prices = published_day_ahead_prices(prices, now_local)
+            if not prices.empty:
+                prices = prices[prices["time_local"].dt.date.between(today, tomorrow)]
+            st.markdown("### Regionaalsed päeva-ette hinnad")
+            st.caption("🇪🇪/🇱🇻/🇱🇹/🇫🇮 Nord Pool päev-ette hinnad Eleringi avalikust NPS API-st.")
+
+            if prices.empty:
+                st.error(price_status.error or "Andmed pole saadaval")
+            else:
+                selected = st.multiselect("Piirkonnad", REGIONS, default=REGIONS, key="price_live_regions", format_func=flag_label)
+                p = prices[prices["region"].isin(selected)]
+                p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
+                fig = px.line(p, x="time_local", y="price", color="flag", labels={"flag": "Piirkond"})
+                fig.update_layout(yaxis_title="€/MWh", xaxis_title="Aeg (Europe/Tallinn)")
+                _interactive_prices(fig, _price_table(p), "region_spot")
+                source_link("elering_prices")
+
+        elif route == "kaart":
+            st.markdown("### 🗺️ EL päev-ette hinnakaardid")
+            st.caption(
+                "ENTSO-E Transparency Platform A44 päev-ette hinnad. Mitme hinnapiirkonnaga riigi puhul "
+                "värvitakse riik hinnapiirkondade lihtsa aritmeetilise keskmise järgi; see on BalticPulse'i agregatsioon, mitte ametlik riigihind."
+            )
+            _today_str = today.isoformat()
+            _tomorrow_str = tomorrow.isoformat()
+            _map_today = _eu_map_df(eu_da_snapshot, _today_str)
+            _map_tomorrow = _eu_map_df(eu_da_snapshot, _tomorrow_str)
+            _m1, _m2 = st.columns(2)
+            with _m1:
+                _render_eu_price_map(_map_today, f"Täna · {today:%d.%m.%Y}")
+            with _m2:
+                if not _map_tomorrow.empty:
+                    _render_eu_price_map(_map_tomorrow, f"Homme · {tomorrow:%d.%m.%Y}")
+                else:
+                    st.info("Homse päeva hindu pole veel andmeallikas saadaval.")
+            if not eu_da_status.get("ok"):
+                st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
+            elif eu_da_snapshot.get("updated_at"):
+                _map_updated = pd.to_datetime(eu_da_snapshot.get("updated_at"), utc=True, errors="coerce")
+                if pd.notna(_map_updated):
+                    st.caption(f"Kaardi snapshot uuendatud {_map_updated.tz_convert(TALLINN):%d.%m.%Y %H:%M}.")
+
+        elif route == "ajalugu":
+            st.markdown("#### Ajaloolised päev-ette hinnad")
+
+            price_period = st.segmented_control(
+                "Periood",
+                ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
+                default="1 kuu",
+                key="electricity_history_period",
+            )
+            hist_regions = st.multiselect(
+                "Ajaloo piirkonnad", REGIONS, default=REGIONS, key="price_history_regions", format_func=flag_label
+            )
+
+            if not hist_regions or not price_period:
+                st.info("Vali periood ja vähemalt üks piirkond.")
+                return
+            with st.spinner(f"Laadin perioodi „{price_period}“ (juba laaditud andmed avanevad vahemälust)..."):
+                hist_df, hist_errors = load_electricity_price_history(_history_days(price_period), now_local.strftime("%Y-%m-%d-%H") + str(now_local.minute // 15))
+            loaded_period = price_period
+
+            if not hist_df.empty:
+                h = hist_df[hist_df["region"].isin(hist_regions)].copy()
+
+                if h.empty:
+                    st.info("Valitud piirkondade andmed puuduvad.")
+                    return
+                if loaded_period in ("1 aasta", "5 aastat"):
+                    rows = []
+                    for region, g in h.groupby("region"):
+                        g = g.sort_values("time_utc").copy()
+                        g["duration_h"] = _price_interval_hours(g)
+                        g["day"] = g["time_local"].dt.date
+                        for day, d in g.groupby("day"):
+                            denom = d["duration_h"].sum()
+                            avg = (d["price"] * d["duration_h"]).sum() / denom if denom > 0 else d["price"].mean()
+                            rows.append({"date": pd.Timestamp(day), "flag": flag_label(region), "price": avg})
+                    chart_df = pd.DataFrame(rows)
+                    fig = px.line(
+                        chart_df, x="date", y="price", color="flag",
+                        labels={"date":"Kuupäev","price":"Päeva keskmine €/MWh","flag":"Piirkond"},
+                    )
+                else:
+                    fig = px.line(
+                        h.assign(flag=h["region"].map(COUNTRY_FLAGS)), x="time_local", y="price", color="flag",
+                        labels={"time_local":"Aeg","price":"€/MWh","flag":"Piirkond"},
+                    )
+
+                st.plotly_chart(fig, use_container_width=True)
+                daily = loaded_period in ("1 aasta", "5 aastat")
+                st.dataframe(_price_table(chart_df if daily else h, daily).style.format(precision=2, na_rep="—"),
+                             hide_index=True, use_container_width=True)
+                source_link("elering_prices", note="historical Nord Pool day-ahead prices")
+
+                errs = hist_errors
+                if errs:
+                    with st.expander("Ajaloo päringu hoiatused"):
+                        for err in errs[:20]:
+                            st.write(f"• {err}")
+
+            else:
+                st.warning("Hinnaajalugu ei õnnestunud laadida.")
+        elif route == "forward":
+            st.markdown("#### ⚡ Elektri forward-vaade")
+            st.caption(
+                "Euronext Nord Pool Power Futures. Nordic SYS on süsteemihinna futuur; "
+                "🇫🇮 implied = SYS + Helsinki EPAD; 🇱🇹 implied = SYS + Vilnius EPAD. "
+                "Kuvatakse viimase eduka GitHub snapshot'i settlement-hinnad."
+            )
+
+            pkey = _future_key_rows(futures_snapshot, "power")
+            pcurve = _future_curve_rows(futures_snapshot, "power")
+            _render_futures_market_state(_futures_market_state("power", futures_snapshot))
+            pmeta = futures_snapshot.get("power", {}) if futures_snapshot else {}
+            p_updated = pd.to_datetime(futures_snapshot.get("updated_at"), utc=True, errors="coerce") if futures_snapshot else pd.NaT
+
+            if pkey.empty:
+                _f_updated, _f_errors = _futures_diag(futures_snapshot, "power")
+                st.warning(
+                    f"Elektrifutuuride viimast hinnaseeriat pole saadaval. Snapshot: {_f_updated}. "
+                    "Kontrolli GitHub Actions → Update BalticPulse futures."
+                )
+                if _f_errors:
+                    with st.expander("Elektrifutuuride diagnostika", expanded=True):
+                        for err in _f_errors:
+                            st.write(f"• {err}")
+            else:
+                if pd.notna(p_updated):
+                    st.caption(f"Futuuride snapshot uuendatud: {p_updated.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')}")
+                st.dataframe(
+                    pkey,
+                    hide_index=True,
+                    use_container_width=True,
+                    column_config={
+                        "settlement": st.column_config.NumberColumn("Settlement €/MWh", format="%.2f"),
+                        "open_interest": st.column_config.NumberColumn("Open interest", format="%.0f"),
+                    },
+                )
+                source_links(("euronext_power", "settlement prices"), ("futures_snapshot", "GitHub Actions snapshot"))
+
+                if not pcurve.empty:
+                    curve_sel = st.multiselect(
+                        "Forward curve",
+                        sorted(pcurve["series"].dropna().unique().tolist()),
+                        default=[x for x in ["Nordic SYS", "FI implied", "LT implied"] if x in set(pcurve["series"])],
+                        key="power_future_curve_series",
+                        format_func=lambda value: value.replace("FI implied", "🇫🇮 implied").replace("LT implied", "🇱🇹 implied"),
+                    )
+                    pc = pcurve[pcurve["series"].isin(curve_sel)].copy()
+                    if not pc.empty:
+                        pc["delivery_start"] = pd.to_datetime(pc["delivery_start"], errors="coerce")
+                        pc["series_label"] = pc["series"].str.replace("FI implied", "🇫🇮 implied", regex=False).str.replace("LT implied", "🇱🇹 implied", regex=False)
+                        fig = px.line(
+                            pc.sort_values("delivery_start"), x="delivery_start", y="settlement",
+                            color="series_label", markers=True,
+                            hover_data=[c for c in ["delivery", "open_interest", "source_product"] if c in pc.columns],
+                            labels={"delivery_start":"Tarneperioodi algus", "settlement":"€/MWh", "series_label":"Forward"},
+                            title="Elektri forward curve",
+                        )
+                        st.plotly_chart(fig, use_container_width=True)
+                        source_links(("euronext_power", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
+                st.caption("Allikas: Euronext Amsterdam — Nordic System Price Futures, Helsinki EPAD ja Vilnius EPAD.")
+
+
+
+
 TOC = (
+    ("1. Elektrihinnad", "kuud", "Aasta ülevaade", "⚡ Elektrihinnad", "kuuhinnad aasta keskmised"),
     ("1. Elektrihinnad", "spot", "1.1 Täna ja homme", "⚡ Elektrihinnad", "nord pool börs"),
     ("1. Elektrihinnad", "kaart", "1.2 Euroopa hinnakaart", "⚡ Elektrihinnad", "el"),
     ("1. Elektrihinnad", "ajalugu", "1.3 Hinnaajalugu", "⚡ Elektrihinnad", "ajaloolised"),
-    ("1. Elektrihinnad", "kuud", "1.4 12 kuu keskmised", "⚡ Elektrihinnad", "kuuhinnad"),
-    ("1. Elektrihinnad", "forward", "1.5 Elektrifutuurid", "⚡ Elektrihinnad", "forward epad"),
+
+    ("1. Elektrihinnad", "forward", "Elektrifutuurid", "⚡ Elektrihinnad", "forward epad"),
     ("2. Elektrisüsteem", "baltikum", "2.1 Tootmine ja tarbimine", "🏭 Baltikumi süsteem", "tuul päike taastuvenergia bilanss"),
     ("2. Elektrisüsteem", "tootmine", "2.2 Tootmisliigid", "🌐 ENTSO-E", "entso-e tuul päike"),
     ("2. Elektrisüsteem", "vood", "2.3 Piiriülesed vood", "🌐 ENTSO-E", "estlink soome läti entso-e"),
@@ -1192,7 +1457,12 @@ def render_dashboard(route):
     now_local = datetime.now(TALLINN)
     today = now_local.date()
     tomorrow = today + timedelta(days=1)
-    st.caption(f"Vaate aeg: **{now_local:%d.%m.%Y %H:%M:%S}** Europe/Tallinn · automaatne värskendus iga 15 minuti järel; korduspäringud mitte tihedamalt kui 15 minuti järel")
+    if route not in {"spot", "kaart", "ajalugu", "kuud", "forward"}:
+        st.caption(f"Vaate aeg: **{now_local:%d.%m.%Y %H:%M:%S}** Europe/Tallinn · automaatne värskendus iga 15 minuti järel; korduspäringud mitte tihedamalt kui 15 minuti järel")
+    if route in {"spot", "kaart", "ajalugu", "kuud", "forward"}:
+        # Run the price view independently of system and fuel data.
+        render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status)
+        return
 
     focus = st.container()
     if route != "home":
@@ -1808,7 +2078,7 @@ def render_dashboard(route):
                 xaxis_tickformat="%d.%m %H:%M",
                 yaxis_title="Hind (€/MWh)",
             )
-            st.plotly_chart(fig_price, use_container_width=True)
+            _interactive_prices(fig_price, _price_table(ph), "overview_today")
             source_link("elering_prices")
 
             ee = ph[ph["region"] == "EE"].copy()
@@ -2053,7 +2323,7 @@ def render_dashboard(route):
                     p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
                     fig = px.line(p, x="time_local", y="price", color="flag", labels={"price":"€/MWh","time_local":"Aeg","flag":"Piirkond"})
                     fig.add_vline(x=now_local, line_dash="dash")
-                    st.plotly_chart(fig, use_container_width=True)
+                    _interactive_prices(fig, _price_table(p), "overview_spot")
                     source_link("elering_prices")
                 source_badge("Elering Dashboard / Nord Pool", price_status.ok)
             with right:
@@ -2065,190 +2335,6 @@ def render_dashboard(route):
                 st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True, column_config={"Tootmine MW": st.column_config.NumberColumn(format="%.0f"), "Tarbimine MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv MW": st.column_config.NumberColumn(format="%.0f"), "Taastuv %": st.column_config.NumberColumn(format="%.1f%%")})
                 source_links(("elering_system", "EE primary"), ("entsoe_tp", "LV/LT and EE renewables/fallback"), ("baltic_snapshot", "fallback only"))
                 st.caption("🇪🇪 kogunäidud: Elering actual; Eleringi puudumisel valideeritud ENTSO-E/snapshot fallback. 🇱🇻/🇱🇹: ENTSO-E actual.")
-
-        elif route == "spot":
-            st.markdown("### Regionaalsed päeva-ette hinnad")
-            st.caption("🇪🇪/🇱🇻/🇱🇹/🇫🇮 Nord Pool päev-ette hinnad Eleringi avalikust NPS API-st.")
-
-            if prices.empty:
-                st.error(price_status.error or "Andmed pole saadaval")
-            else:
-                selected = st.multiselect("Piirkonnad", REGIONS, default=REGIONS, key="price_live_regions", format_func=flag_label)
-                p = prices[prices["region"].isin(selected)]
-                p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
-                fig = px.line(p, x="time_local", y="price", color="flag", labels={"flag": "Piirkond"})
-                fig.update_layout(yaxis_title="€/MWh", xaxis_title="Aeg (Europe/Tallinn)")
-                st.plotly_chart(fig, use_container_width=True)
-                source_link("elering_prices")
-
-        elif route == "kaart":
-            st.markdown("### 🗺️ EL päev-ette hinnakaardid")
-            st.caption(
-                "ENTSO-E Transparency Platform A44 päev-ette hinnad. Mitme hinnapiirkonnaga riigi puhul "
-                "värvitakse riik hinnapiirkondade lihtsa aritmeetilise keskmise järgi; see on BalticPulse'i agregatsioon, mitte ametlik riigihind."
-            )
-            _today_str = today.isoformat()
-            _tomorrow_str = tomorrow.isoformat()
-            _map_today = _eu_map_df(eu_da_snapshot, _today_str)
-            _map_tomorrow = _eu_map_df(eu_da_snapshot, _tomorrow_str)
-            _m1, _m2 = st.columns(2)
-            with _m1:
-                _render_eu_price_map(_map_today, f"Täna · {today:%d.%m.%Y}")
-            with _m2:
-                if now_local.hour >= 14:
-                    _render_eu_price_map(_map_tomorrow, f"Homme · {tomorrow:%d.%m.%Y}")
-                else:
-                    st.info("Homse kaart kuvatakse pärast 14:00 Eesti aja järgi, kui ENTSO-E päev-ette hinnad on avaldatud.")
-            if not eu_da_status.get("ok"):
-                st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
-            elif eu_da_snapshot.get("updated_at"):
-                _map_updated = pd.to_datetime(eu_da_snapshot.get("updated_at"), utc=True, errors="coerce")
-                if pd.notna(_map_updated):
-                    st.caption(f"Kaardi snapshot uuendatud {_map_updated.tz_convert(TALLINN):%d.%m.%Y %H:%M}.")
-
-        elif route == "ajalugu":
-            st.markdown("#### Ajaloolised päev-ette hinnad")
-
-            price_period = st.segmented_control(
-                "Periood",
-                ["1 nädal", "1 kuu", "1 aasta", "5 aastat"],
-                default="1 kuu",
-                key="electricity_history_period",
-            )
-            hist_regions = st.multiselect(
-                "Ajaloo piirkonnad", REGIONS, default=REGIONS, key="price_history_regions", format_func=flag_label
-            )
-
-            with st.spinner(f"Laadin perioodi „{price_period}“ (juba laaditud andmed avanevad vahemälust)..."):
-                hist_df, hist_errors = load_electricity_price_history(_history_days(price_period), today.isoformat())
-            loaded_period = price_period
-
-            if not hist_df.empty:
-                h = hist_df[hist_df["region"].isin(hist_regions)].copy()
-
-                if loaded_period in ("1 aasta", "5 aastat"):
-                    rows = []
-                    for region, g in h.groupby("region"):
-                        g = g.sort_values("time_utc").copy()
-                        g["duration_h"] = _price_interval_hours(g)
-                        g["day"] = g["time_local"].dt.date
-                        for day, d in g.groupby("day"):
-                            denom = d["duration_h"].sum()
-                            avg = (d["price"] * d["duration_h"]).sum() / denom if denom > 0 else d["price"].mean()
-                            rows.append({"date": pd.Timestamp(day), "flag": flag_label(region), "price": avg})
-                    chart_df = pd.DataFrame(rows)
-                    fig = px.line(
-                        chart_df, x="date", y="price", color="flag",
-                        labels={"date":"Kuupäev","price":"Päeva keskmine €/MWh","flag":"Piirkond"},
-                    )
-                else:
-                    fig = px.line(
-                        h.assign(flag=h["region"].map(COUNTRY_FLAGS)), x="time_local", y="price", color="flag",
-                        labels={"time_local":"Aeg","price":"€/MWh","flag":"Piirkond"},
-                    )
-
-                st.plotly_chart(fig, use_container_width=True)
-                source_link("elering_prices", note="historical Nord Pool day-ahead prices")
-
-                errs = hist_errors
-                if errs:
-                    with st.expander("Ajaloo päringu hoiatused"):
-                        for err in errs[:20]:
-                            st.write(f"• {err}")
-
-        elif route == "kuud":
-            st.markdown("#### Viimase 12 kuu kuuhinnad")
-            st.caption(
-                "„Aasta algusest“ näitab piirkonna ajakaalutud keskmist 1. jaanuarist vastava kuu lõpuni "
-                "või jooksva kuu viimase saadaoleva turuperioodini. Eelmise aasta ridadel seda ei kuvata. "
-                "Minimaalne ja maksimaalne hind on "
-                "konkreetse turuperioodi hind koos kuupäeva ja kellaajaga."
-            )
-
-            if st.button("Laadi viimase 12 kuu kuustatistika", key="load_electricity_monthly"):
-                with st.spinner("Laadin viimase 12 kuu andmeid..."):
-                    year_df, year_errors = load_electricity_price_history(370, today.isoformat())
-                    st.session_state["electricity_monthly_table"] = electricity_monthly_summary(year_df, 12)
-                    st.session_state["electricity_monthly_errors"] = year_errors
-
-            monthly_el = st.session_state.get("electricity_monthly_table", pd.DataFrame())
-            if not monthly_el.empty and "Aasta algusest €/MWh" in monthly_el:
-                if st.session_state.get("electricity_monthly_errors"):
-                    st.warning("Osa hinnapäringuid ebaõnnestus. Keskmised põhinevad kättesaadavatel andmetel.")
-                _monthly_view = monthly_el.copy()
-                _monthly_view["Piirkond"] = _monthly_view["Piirkond"].map(COUNTRY_FLAGS).fillna(_monthly_view["Piirkond"])
-                st.dataframe(
-                    _shade_month_groups(_monthly_view),
-                    hide_index=True,
-                    use_container_width=True,
-                )
-                source_link("elering_prices", note="12-month monthly statistics")
-                st.caption("Iga kuu neli rida (🇪🇪/🇱🇻/🇱🇹/🇫🇮) on sama taustavarjundiga; järgmine kuu kasutab vahelduvat varjundit.")
-
-            st.caption("Allikas: Eleringi avalik NPS API / Nord Pool päev-ette turg.")
-
-
-        elif route == "forward":
-            st.markdown("#### ⚡ Elektri forward-vaade")
-            st.caption(
-                "Euronext Nord Pool Power Futures. Nordic SYS on süsteemihinna futuur; "
-                "🇫🇮 implied = SYS + Helsinki EPAD; 🇱🇹 implied = SYS + Vilnius EPAD. "
-                "Kuvatakse viimase eduka GitHub snapshot'i settlement-hinnad."
-            )
-
-            pkey = _future_key_rows(futures_snapshot, "power")
-            pcurve = _future_curve_rows(futures_snapshot, "power")
-            _render_futures_market_state(_futures_market_state("power", futures_snapshot))
-            pmeta = futures_snapshot.get("power", {}) if futures_snapshot else {}
-            p_updated = pd.to_datetime(futures_snapshot.get("updated_at"), utc=True, errors="coerce") if futures_snapshot else pd.NaT
-
-            if pkey.empty:
-                _f_updated, _f_errors = _futures_diag(futures_snapshot, "power")
-                st.warning(
-                    f"Elektrifutuuride viimast hinnaseeriat pole saadaval. Snapshot: {_f_updated}. "
-                    "Kontrolli GitHub Actions → Update BalticPulse futures."
-                )
-                if _f_errors:
-                    with st.expander("Elektrifutuuride diagnostika", expanded=True):
-                        for err in _f_errors:
-                            st.write(f"• {err}")
-            else:
-                if pd.notna(p_updated):
-                    st.caption(f"Futuuride snapshot uuendatud: {p_updated.tz_convert(TALLINN).strftime('%d.%m.%Y %H:%M')}")
-                st.dataframe(
-                    pkey,
-                    hide_index=True,
-                    use_container_width=True,
-                    column_config={
-                        "settlement": st.column_config.NumberColumn("Settlement €/MWh", format="%.2f"),
-                        "open_interest": st.column_config.NumberColumn("Open interest", format="%.0f"),
-                    },
-                )
-                source_links(("euronext_power", "settlement prices"), ("futures_snapshot", "GitHub Actions snapshot"))
-
-                if not pcurve.empty:
-                    curve_sel = st.multiselect(
-                        "Forward curve",
-                        sorted(pcurve["series"].dropna().unique().tolist()),
-                        default=[x for x in ["Nordic SYS", "FI implied", "LT implied"] if x in set(pcurve["series"])],
-                        key="power_future_curve_series",
-                        format_func=lambda value: value.replace("FI implied", "🇫🇮 implied").replace("LT implied", "🇱🇹 implied"),
-                    )
-                    pc = pcurve[pcurve["series"].isin(curve_sel)].copy()
-                    if not pc.empty:
-                        pc["delivery_start"] = pd.to_datetime(pc["delivery_start"], errors="coerce")
-                        pc["series_label"] = pc["series"].str.replace("FI implied", "🇫🇮 implied", regex=False).str.replace("LT implied", "🇱🇹 implied", regex=False)
-                        fig = px.line(
-                            pc.sort_values("delivery_start"), x="delivery_start", y="settlement",
-                            color="series_label", markers=True,
-                            hover_data=[c for c in ["delivery", "open_interest", "source_product"] if c in pc.columns],
-                            labels={"delivery_start":"Tarneperioodi algus", "settlement":"€/MWh", "series_label":"Forward"},
-                            title="Elektri forward curve",
-                        )
-                        st.plotly_chart(fig, use_container_width=True)
-                        source_links(("euronext_power", "forward curve"), ("futures_snapshot", "GitHub Actions snapshot"))
-                st.caption("Allikas: Euronext Amsterdam — Nordic System Price Futures, Helsinki EPAD ja Vilnius EPAD.")
-
 
         elif route == "baltikum":
             st.markdown("## 🏭 Baltikumi elektrisüsteem")
