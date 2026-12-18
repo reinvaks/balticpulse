@@ -1687,7 +1687,11 @@ def latest_power(region, old_snapshot, backup, system, generation, load, now, pr
                 last(f, system.set_index("time_utc")[f], "Elering")
     for feed in direct:
         for field, point in feed.get(region, {}).items():
-            if field in ("production_mw", "consumption_mw"):
+            if field == "production_mw" and point["source"] == "Statnett (hinnang)":
+                field = "production_estimate"
+            if field in ("production_mw", "consumption_mw", "production_estimate"):
+                if field in best and point["source"] == "Statnett" and pd.to_datetime(point["time"], utc=True) == best[field]["time"]:
+                    continue
                 consider(field, point.get("time"), point.get("mw"), point["source"])
     return best
 
@@ -1708,6 +1712,13 @@ def overview_power(snapshots, previous_file, system, generation, loads, now, dir
                               backup.get(region, {}), system, generation[region][0], loads[region][0],
                               now, memory.get(region, {}), direct)
         memory[region] = values
+        estimate = values.get("production_estimate")
+        measured = values.get("production_mw")
+        if (estimate and (not measured or estimate["time"] > measured["time"])
+                and pd.Timestamp(now) - estimate["time"] <= pd.Timedelta(hours=3)):
+            t = estimate["time"]
+            snap["estimate_info"] = (f"Statnetti hinnang {estimate['mw']:.0f} MW · "
+                                     f"{fmt_age(t)} · {t.tz_convert(TALLINN):%H:%M}")
         for f, key in [("production_mw","generation_time"), ("consumption_mw","load_time")]:
             item = values.get(f, {})
             t = item.get("time")
@@ -1741,6 +1752,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
         solar, _ = latest_weather_generation(frame, ("Solar",), pd.Timestamp(now_local))
         def row(label, value):
             return f'<div class="bp-row"><span>{label}</span><b>{value}</b></div>'
+        estimate_note = ('<div class="bp-age"><em>' + snap["estimate_info"] + '</em></div>') if snap.get("estimate_info") else ""
         cards.append(f"""
         <section class="bp-country">
           <div class="bp-name">{flag} {name}</div>
@@ -1749,6 +1761,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
           <div class="bp-unit">€/MWh</div>
           {row("Tootmine",number(snap.get("production_mw")))}
           <div class="bp-age">{snap.get("production_mw_info","—")}</div>
+          {estimate_note}
           {row("Tarbimine",number(snap.get("consumption_mw")))}
           <div class="bp-age">{snap.get("consumption_mw_info","—")}</div>
           {row("Taastuvtootmine",number(snap.get("renewable_mw")))}
@@ -1794,7 +1807,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
         else:
             st.info("Tänase gaasipäeva hindu pole saadaval.")
         source_link("eex_ngp")
-    st.caption("Allikad · [Fingrid](https://www.fingrid.fi/en/electricity-market/power-system/), [AST](https://www.ast.lv/en/content/power-system-state-0), Elering, ENTSO-E ja Litgrid. Vajadusel kasutatakse viimast kontrollitud andmekoopiat.")
+    st.caption("Allikad · [Statnett](https://www.statnett.no/en/for-stakeholders-in-the-power-industry/data-from-the-power-system/), [Fingrid](https://www.fingrid.fi/en/electricity-market/power-system/), [AST](https://www.ast.lv/en/content/power-system-state-0), Elering, ENTSO-E ja Litgrid. Statnetti tootmishinnang võib sisaldada tootmisplaane ja kuvatakse ainult mõõtmisest uuema lisainfona.")
 
 
 def dashboard_navigation():
@@ -1930,11 +1943,11 @@ def render_dashboard(route):
 
     direct_power = {}
     if route == "home":
-        for provider in ("AST", "Fingrid"):
+        for provider in ("Statnett", "Fingrid", "AST"):
             direct_power[provider] = refresh.read(
                 "TSO " + provider, fetch_tso, (provider,),
                 lambda loading: ({}, "laadimisel" if loading else "ühenduse tõrge"),
-                pending, interval=60 if provider == "Fingrid" else 300)
+                pending, interval={"Fingrid": 60, "Statnett": 60, "AST": 3600}[provider])
 
     watching = False
 
@@ -2302,9 +2315,7 @@ def render_dashboard(route):
                                    [data for data, _ in direct_power.values()])
         render_quick_overview(now_local, country_meta, live_rows, caps,
                               entsoe_generation_results, current_prices, ngp_current, prices)
-        if direct_power["AST"][1] not in (None, "laadimisel"):
-            st.caption("AST otseandmed pole saadaval. Kasutusel on riigikaartidel märgitud allikad.")
-        with st.expander("Fingridi ja AST otseühendused"):
+        with st.expander("Otseühendused · Statnett, Fingrid ja AST"):
             for provider, (data, error) in direct_power.items():
                 st.write(provider + " · " + (error or ", ".join(sorted(data))))
         return
