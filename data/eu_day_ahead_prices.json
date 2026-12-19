@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-19T02:23:19.714453+00:00",
+  "updated_at": "2026-12-19T08:05:46.496545+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2026-12-19": {
@@ -97,6 +97,13 @@
           "zone_count": 1
         },
         {
+          "country": "Poland",
+          "iso3": "POL",
+          "price_eur_mwh": 148.79,
+          "zones": "PL",
+          "zone_count": 1
+        },
+        {
           "country": "Portugal",
           "iso3": "PRT",
           "price_eur_mwh": 51.47,
@@ -145,7 +152,5 @@
       ]
     }
   },
-  "errors": [
-    "PL: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
-  ]
+  "errors": []
 }
