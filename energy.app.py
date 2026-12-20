@@ -861,7 +861,7 @@ def _marginal_xml_series(xml, grid=None, position_domain=None):
                 stop = min(end, next_t if curve=="A03" else t+step)
                 if t>=stop:
                     continue
-                times = [t] if grid is None else grid[(grid>=t)&(grid<stop)]
+                times = [t] if grid is None else grid[grid.searchsorted(t):grid.searchsorted(stop)]
                 for key in times:
                     k = (psr,key)
                     if k in seen and rows.get(k)!=value:
@@ -909,6 +909,10 @@ def _load_marginal_capacity_history(_token, zone, date_str):
         h=pool.submit(_marginal_entsoe_request,_token,{"documentType":"A75","processType":"A16",
                       "in_Domain":domain},hist_start,hist_end,grid)
         raw_caps,hist=a.result(),h.result()
+    return _marginal_build_capacity_profiles(raw_caps,hist,grid)
+
+
+def _marginal_build_capacity_profiles(raw_caps,hist,grid):
     caps={}
     for psr,s in raw_caps.items():
         if psr.startswith("B") and len(s) and s.notna().all() and s.nunique()==1 and s.iloc[0]>=0:
@@ -1024,9 +1028,13 @@ def _marginal_physical_frame(day,caps,grid):
                          "res":res,"residual":(generation-res).clip(lower=0),"valid":valid})
 
 
-def _marginal_dual_zone(zone,date_str,prices,day,caps,profiles,gas,eua,all_prices):
+def _marginal_dual_zone(zone,date_str,prices,day,caps,profiles,gas,eua,all_prices,diagnostics=None):
     grid=_np_expected_intervals(date_str)
     frame=_marginal_physical_frame(day,caps,grid)
+    if diagnostics is not None:
+        diagnostics["valid"]=frame.get("valid",pd.Series(False,index=grid))
+        diagnostics["frame"]=frame
+        diagnostics["targets"]={}
     if "valid" not in frame or not frame["valid"].any():
         return {"tech":"Määramata", "quantity":"Puuduv/lahknev DA info", "coverage":"0%"}
     bands=_marginal_cost_bands(zone,date_str,gas,eua)
@@ -1047,13 +1055,19 @@ def _marginal_dual_zone(zone,date_str,prices,day,caps,profiles,gas,eua,all_price
         if s is None:
             missing_neighbour=True
         else:
-            coupled |= prices.sub(s.reindex(grid)).abs().le(.01)
+            neighbour=s.reindex(grid)
+            if neighbour.isna().any():
+                missing_neighbour=True
+            coupled |= prices.sub(neighbour).abs().le(.01)
     imported=frame["net_export"].lt(-50)
     # Treat potential coupling/import as ambiguous, do not label it as a fuel.
     local=frame["valid"] & ~coupled & ~imported
     if missing_neighbour:
         # Missing neighbour prices: not adequate evidence to identify origin.
         local &= False
+    if diagnostics is not None:
+        diagnostics["local"]=local
+        diagnostics["known"]=known
     for p in targets:
         # Independent quantity necessary: even under an optimistic upper bound
         # on every OTHER dispatchable domestic source, some of the target is
@@ -1081,13 +1095,18 @@ def _marginal_dual_zone(zone,date_str,prices,day,caps,profiles,gas,eua,all_price
         q=frame["valid"] & residual_min.gt(0) & residual_max.le(peak)
         q |= hard
         qty[p]=int(q.sum())
+        price_match=prices.between(*bands[p]) if p in bands else pd.Series(False,index=grid)
+        matched=pd.Series(False,index=grid)
         if known:
-            price_match=prices.between(*bands[p])
             other_match=pd.Series(False,index=grid)
             for p2 in targets:
                 if p2!=p:
                     other_match |= prices.between(*bands[p2])
-            hits[p]=int((q & price_match & ~other_match & local).sum())
+            matched=q & price_match & ~other_match & local
+            hits[p]=int(matched.sum())
+        if diagnostics is not None:
+            diagnostics["targets"][p]={"quantity":q,"cost":price_match,"matched":matched,
+                                        "hard":hard,"min_mw":residual_min,"max_mw":residual_max}
     n=len(grid)
     def display(counts):
         return " / ".join(f"{MARGINAL_TARGETS[p]} {count}/{n}" for p,count in counts.items() if count)
@@ -1761,9 +1780,32 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 "gaas: (EEX NGP + 0,202 × EUA) / 45–60% + 2–5 €/MWh. "
                 "Need on eeldused, mitte turuosaliste pakkumised. DA andmekate = omavahel "
                 "kooskõlaliste prognoosidega 15 min perioodid, kohalik = importimata ja "
-                "naabritega erineva hinnaga perioodid. Ajalooline kalibreerimine ja "
-                "teiste tehnoloogiate kulumudel on veel tegemata."
+                "naabritega erineva hinnaga perioodid. Tagantjärele test kontrollib mudeli füüsilist kooskõla; "
+                "teiste tehnoloogiate kulumudel ja tegelike marginaalpakkumiste võrdlus puuduvad."
             )
+            with st.expander("Marginaalmudeli ajalooline kontroll (28 päeva)"):
+                try:
+                    import json
+                    _vr = json.loads((Path(__file__).resolve().parent / "data/marginal_validation.json").read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    _vr = None
+                if _vr and _vr.get("model") == "ZEW-pilot-v2":
+                    st.caption(f"Periood {_vr.get('from')}–{_vr.get('to')} · arvutatud {_vr.get('generated_at','')[:10]} UTC")
+                    _rows=[]
+                    for _region in _vr.get("regions",[]):
+                        for _t in _region.get("targets",{}).values():
+                            _rows.append({"Piirkond":_region["zone"],"Tehnoloogia":_t["technology"],
+                                          "Kõik perioodid":_region["periods"],"Kontrollitud hind":_region["price_checked"],
+                                          "DA andmekate":_region["forecast_valid"],"Kahe testi vaste":_t["dual"],
+                                          "Tegelik toodang teada":_t["actual_available"],"Töötas >5 MW":_t["actual_operating"],
+                                          "Koguse vahemikus":_t["actual_within_quantity_band"]})
+                    if _rows:
+                        st.dataframe(pd.DataFrame(_rows),hide_index=True,use_container_width=True)
+                    if _vr.get("status") != "diagnostic_completed":
+                        st.warning("Andmelüngad või kahe testi vastete puudumine; mudel pole valideeritud.")
+                    st.caption("Tegelik tootmine ja koguse kooskõla ei tõesta marginaalpakkumist. EEX kulu ajalooline lähend D−2; ENTSO-E arhiivprognoosid võivad olla hiljem revideeritud.")
+                else:
+                    st.info("Ajaloolise kontrolli tulemust ei ole veel avaldatud.")
             st.markdown("[ZEW metoodika](https://www.zew.de/fileadmin/FTP/dp/dp19031.pdf) · "
                         "[ENTSO-E Transparency Platform](https://transparency.entsoe.eu/) · "
                         "[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices) · "
