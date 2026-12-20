@@ -1121,38 +1121,38 @@ def _marginal_dual_zone(zone,date_str,prices,day,caps,profiles,gas,eua,all_price
 
 
 def _eu_marginal_screening(df,date_str):
-    if df.empty:
-        return {}
-    token=secret("ENTSOE_API_KEY")
-    result={row["iso3"]:{"tech":"Piloodis katmata","quantity":"—","coverage":"—"}
-            for _,row in df.iterrows()}
-    rows=[row for _,row in df.iterrows() if str(row["zones"]) in MARGINAL_PILOT_ZONES]
-    if not token:
-        for row in rows:
-            result[row["iso3"]]={"tech":"Määramata","quantity":"ENTSO-E võti puudub","coverage":"0%"}
-        return result
-    zones=tuple(sorted(set(MARGINAL_PILOT_ZONES).union(
-        other for neighbours in MARGINAL_NEIGHBOURS.values() for other in neighbours)))
-    prices=_load_np_screening_prices(date_str,zones)
-    if not prices:
-        for row in rows:
-            result[row["iso3"]]={"tech":"Määramata","quantity":"Nord Pool andmed puuduvad","coverage":"0%"}
-        return result
-    gas,eua=_load_gas_screening_inputs()
-    def one(row):
-        zone=str(row["zones"])
-        series=prices.get(zone)
-        if series is None or abs(float(series.mean())-float(row["price_eur_mwh"]))>1.0:
-            return row["iso3"],{"tech":"Määramata","quantity":"Hinnaallikate lahknevus/lünk","coverage":"0%"}
-        try:
-            caps,profiles=_load_marginal_capacity_history(token,zone,date_str)
-            day=_load_marginal_day(token,zone,date_str)
-            return row["iso3"],_marginal_dual_zone(zone,date_str,series,day,caps,profiles,gas,eua,prices)
-        except Exception:
-            return row["iso3"],{"tech":"Määramata","quantity":"Sisendandmete viga","coverage":"0%"}
-    # The data loaders themselves have bounded concurrency and caching.
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        result.update(dict(pool.map(one,rows)))
+    """Use scheduled European response diagnostics; no live API fan-out."""
+    import json
+    from collections import Counter
+    try:
+        report=json.loads((Path(__file__).resolve().parent/"data/marginal_response.json").read_text(encoding="utf-8"))
+        day=report.get("days",{}).get(date_str,{}) if report.get("model")=="response-v3" else {}
+    except (OSError,ValueError):
+        day={}
+    result={}
+    for _,row in df.iterrows():
+        zones=[x.strip() for x in str(row["zones"]).split(",")]
+        raw=[day[z] for z in zones if z in day]
+        if not raw:
+            result[row["iso3"]]={"tech":"Ootab arvutust","evidence":"Hinna/tootmisandmed pole veel töödeldud","coverage":"—"}
+            continue
+        prices=[v["price_mean"] for v in raw if v.get("price_periods")==v.get("periods")]
+        if len(prices)==len(zones) and abs(sum(prices)/len(prices)-float(row["price_eur_mwh"]))>1:
+            result[row["iso3"]]={"tech":"Hinnakate/lahknevus","evidence":"Hinnatabel ja mudel ei ühti täielikult","coverage":"—"}
+            continue
+        counts=Counter(); alternatives=Counter(); evidence=Counter()
+        total=len(zones)*len(_np_expected_intervals(date_str));covered=linked=0
+        for v in raw:
+            counts.update(v["candidates"]); alternatives.update(v["alternatives"])
+            evidence.update(v["evidence"])
+            covered+=v["candidate_periods"];linked+=v["coupled_periods"]
+        if len(raw)<len(zones):evidence["töötlemata tsooni-perioodid"]+=(len(zones)-len(raw))*len(_np_expected_intervals(date_str))
+        top=" · ".join(f"{k} {n}" for k,n in counts.most_common(3))
+        alts=" · ".join(f"{k} {n}" for k,n in alternatives.most_common(2))
+        if alts:top=(top+" · " if top else "")+"Konkureerivad: "+alts
+        result[row["iso3"]]={"tech":top or ("Mittepositiivne hind" if evidence.get("mittepositiivne hind")==total else "Tõendeid vähe"),
+           "evidence":" · ".join(f"{k} {v}" for k,v in evidence.most_common() if v),
+           "coverage":f"{covered}/{total} · seotud hind {linked}/{total}"}
     return result
 
 
@@ -1269,10 +1269,9 @@ def _render_eu_price_map(df: pd.DataFrame, title: str, marginal_screening=None):
     table = ranking[["Koht", "country", "price_eur_mwh"]].copy()
     table.columns = ["Koht", "Riik", "Hind €/MWh"]
     if marginal_screening is not None:
-        for key, label in (("tech","Tehnoloogia: kahe testi kooskõla"),
-                           ("quantity","Koguse mudel (perioode)"), ("cost","Kuluvaste (perioode)"),
-                           ("necessary","Vältimatu kogus (perioode)"),
-                           ("coverage","DA andmekate · kohalik")):
+        for key, label in (("tech","Hinnakujunemise kandidaadid (perioode)"),
+                           ("evidence","Tõendi liik (perioode)"),
+                           ("coverage","Kandidaadiga / kõik · seotud hind")):
             table[label] = ranking["iso3"].map(lambda iso: marginal_screening.get(iso,{}).get(key,"—"))
     style = table.style.format({"Hind €/MWh": "{:.2f}"})
     if not ee.empty:
@@ -1764,53 +1763,37 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 else:
                     st.info("Homse päeva hindu pole veel andmeallikas saadaval.")
             st.caption(
-                "Marginaaltehnoloogia piloot v2 (EE/LV/LT/FI; ZEW kahekordne kontroll). "
-                "Kahe testi kooskõla = perioodid, kus gaas/põlevkivi sobib koguse mudeliga "
-                "ja ainus kontrollitud kuluvaste ning piirkonna hind ei ühti naabri hinnaga. "
-                "Koguse mudel: planeeritud kohalik kogutootmine miinus tuule/päikese prognoos; "
-                "võrreldakse teiste tehnoloogiate 14 päeva sama tunni tegeliku kogutoodangu P10–P90 "
-                "vahemikuga. Mõlema stsenaariumi jääk peab mahtuma sihttehnoloogia P95 toodangu sisse. "
-                "Vältimatu kogus on rangem test: ka teiste installeeritud võimsus +10% ja 25 MW "
-                "puhver ei kata jääki. P95 ei ole jooksvalt kättesaadav võimsus. "
-                "See ei ole tegeliku marginaalpakkumise tõend. Netopositsioon ja sõltumatu "
-                "tarbimisprognoos kontrollivad tootmisplaani. Import üle 50 MW või naabri "
-                "võrdne hind jätab päritolu määramata. Hüdro, salvestus, biomass jm on "
-                "koguselise konkurendina sees, kuid nende pakkumishinda ei hinnata. 14 päeva ajalooline vahemik on piloodi eeldus, mitte valideeritud prognoos. "
-                "Põlevkivi kulu stsenaarium 30–40 €/MWh + 0,7–1,3 tCO₂/MWh × EUA; "
-                "gaas: (EEX NGP + 0,202 × EUA) / 45–60% + 2–5 €/MWh. "
-                "Need on eeldused, mitte turuosaliste pakkumised. DA andmekate = omavahel "
-                "kooskõlaliste prognoosidega 15 min perioodid, kohalik = importimata ja "
-                "naabritega erineva hinnaga perioodid. Tagantjärele test kontrollib mudeli füüsilist kooskõla; "
-                "teiste tehnoloogiate kulumudel ja tegelike marginaalpakkumiste võrdlus puuduvad."
+                "Marginaaltehnoloogia v3: ajaloolise tootmisreaktsiooni hinnang, mitte tuvastatud börsipakkumine. "
+                "Sarnase hinnataseme ja kellaajaga ajaloolistes tundides võrreldakse juhitava tootmise muutust hinnamuutusega. "
+                "Kulu + reaktsioon = kaks kooskõlalist signaali; tootmisreaktsioon = üks statistiline signaal; "
+                "lai võrdlus või ainult kuluvaste = nõrgem tõend. Võrdse hinnaga ühendatud tsoonide puhul jääb päritolu lahtiseks. "
+                "Mitme hinnatsooni riikides on loend tsooni-perioodides, mitte riigi 15-minutilistes ajavahemikes. "
+                "Tuule, päikese, tarbimise ja importpakkumiste tegelikku marginaalsust selle meetodiga ei tuvastata."
             )
-            with st.expander("Marginaalmudeli ajalooline kontroll (28 päeva)"):
+            with st.expander("Mudeli andmekate ja ajalooline kontroll"):
+                import json
                 try:
-                    import json
-                    _vr = json.loads((Path(__file__).resolve().parent / "data/marginal_validation.json").read_text(encoding="utf-8"))
-                except (OSError, ValueError):
-                    _vr = None
-                if _vr and _vr.get("model") == "ZEW-pilot-v2":
-                    st.caption(f"Periood {_vr.get('from')}–{_vr.get('to')} · arvutatud {_vr.get('generated_at','')[:10]} UTC")
-                    _rows=[]
-                    for _region in _vr.get("regions",[]):
-                        for _t in _region.get("targets",{}).values():
-                            _rows.append({"Piirkond":_region["zone"],"Tehnoloogia":_t["technology"],
-                                          "Kõik perioodid":_region["periods"],"Kontrollitud hind":_region["price_checked"],
-                                          "DA andmekate":_region["forecast_valid"],"Kahe testi vaste":_t["dual"],
-                                          "Tegelik toodang teada":_t["actual_available"],"Töötas >5 MW":_t["actual_operating"],
-                                          "Koguse vahemikus":_t["actual_within_quantity_band"]})
-                    if _rows:
-                        st.dataframe(pd.DataFrame(_rows),hide_index=True,use_container_width=True)
-                    if _vr.get("status") != "diagnostic_completed":
-                        st.warning("Andmelüngad või kahe testi vastete puudumine; mudel pole valideeritud.")
-                    st.caption("Tegelik tootmine ja koguse kooskõla ei tõesta marginaalpakkumist. EEX kulu ajalooline lähend D−2; ENTSO-E arhiivprognoosid võivad olla hiljem revideeritud.")
+                    _mr=json.loads((Path(__file__).resolve().parent/"data/marginal_response.json").read_text(encoding="utf-8"))
+                except (OSError,ValueError):
+                    _mr={}
+                if _mr:
+                    st.caption(f"Arvutatud {_mr.get('generated_at','')[:16]} UTC · ajalooline periood {_mr.get('history_from')}–{_mr.get('history_to')}")
+                    _val=[{"Piirkond":z,"Hinnaperioode":v["price_periods"],"Kandidaadiga":v["candidate_periods"],
+                           "Tegelik toodang teada":v["actual_known"],"Vähemalt üks kandidaat töötas":v["at_least_one_operating"]}
+                          for z,v in _mr.get("validation",{}).items()]
+                    if _val:st.dataframe(pd.DataFrame(_val),hide_index=True,use_container_width=True)
+                    st.caption("Viimase 7 ajaloolise päeva kontroll: kandidaadi töötamine ei tõesta marginaalpakkumist; kuluarvutus kasutab EEX D−2 või kuni 3 päeva vanemat proksit.")
+                    _zone_rows=[{"Tarnepäev":d,"Hinnapiirkond":z,"Hinnaperioode":v["price_periods"],
+                                 "Ajaloolisi hinnamuutusi":v["historical_events"],"Kandidaadiga":v["candidate_periods"],
+                                 "Kokku":v["periods"]} for d,zones in _mr.get("days",{}).items() for z,v in zones.items()]
+                    if _zone_rows:st.dataframe(pd.DataFrame(_zone_rows),hide_index=True,use_container_width=True)
                 else:
-                    st.info("Ajaloolise kontrolli tulemust ei ole veel avaldatud.")
-            st.markdown("[ZEW metoodika](https://www.zew.de/fileadmin/FTP/dp/dp19031.pdf) · "
+                    st.info("Euroopa hinnangute arvutus on käivitamisel.")
+                st.caption("Eelmise mudeli 28 päeva kontrollis ei läbinud ükski 10 752 perioodist kõiki prognooside ja netopositsiooni kontrolle.")
+            st.markdown("[IEA marginaalse tootmismuutuse meetod](https://www.iea.org/files/e604f400-037e-43c3-88de-6bcb7af3e064/Real-timeCO2emissionsfromelectricity-documentation.pdf) · "
+                        "[ZEW metoodika](https://www.zew.de/fileadmin/FTP/dp/dp19031.pdf) · "
                         "[ENTSO-E Transparency Platform](https://transparency.entsoe.eu/) · "
-                        "[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices) · "
-                        "[Põlevkivi kulu lähteinfo (ERR)](https://news.err.ee/1609638418/analysis-estonia-s-oil-shale-plants-kept-price-of-electricity-17-lower-in-2024) · "
-                        "[Narva CO₂ intensiivsus (Moody’s)](https://public-docs.enefit.com/ettevottest/investorile/EE-credit-opinion-update-2026-04-13.pdf)")
+                        "[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices)")
             if not eu_da_status.get("ok"):
                 st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
             elif eu_da_snapshot.get("updated_at"):
