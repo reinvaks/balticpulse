@@ -46,7 +46,7 @@ def aggregate_hour(s):
     # No interpolation over missing observations. ENTSO-E hourly values
     # were expanded to quarters by the XML parser.
     return s.resample("1h").mean().where(s.resample("1h").count()==4)
-def events(price,raw):
+def events(price,raw,residual=None):
     p=aggregate_hour(price)
     g={}
     for name,codes in GROUPS.items():
@@ -68,36 +68,47 @@ def events(price,raw):
     result=shares.loc[valid].copy()
     # Price at high-price endpoint; match with comparable historical hours.
     result["price"]=pd.concat([p,p.shift(1)],axis=1).max(axis=1).loc[valid]
-    result["hour"]=result.index.tz_convert("Europe/Stockholm").hour
+    # Associate event with the higher-price endpoint, not the later clock hour.
+    high_time=pd.Series(p.index,index=p.index).where(dp.ge(0),pd.Series(p.index-pd.Timedelta(hours=1),index=p.index))
+    result["hour"]=high_time.loc[valid].dt.tz_convert("Europe/Stockholm").dt.hour
+    if residual is not None:
+        rr=aggregate_hour(residual.reindex(price.index))
+        result["residual"]=rr.where(dp.ge(0),rr.shift(1)).loc[valid]
     result["date"]=result.index.tz_convert("Europe/Stockholm").date
     # Need demonstrated production, but not a nameplate-capacity estimate.
     output={k:float(v.quantile(.95)) for k,v in gen.items() if v.notna().any()}
     return result,output
-def estimate(ev,price,hour):
+def estimate(ev,price,hour,residual=None):
     if ev.empty or pd.isna(price):return {},0,""
     distance=(ev["hour"]-hour).abs().map(lambda x:min(x,24-x))
     # Prefer same hour band, broaden only with explicitly weaker evidence.
-    for level,tol,hrs in (("sobiv",max(20,abs(price)*.20),3),
+    for level,tol,hrs in (("prognoos",max(20,abs(price)*.20),3),
+                           ("sobiv",max(20,abs(price)*.20),3),
                            ("lai",max(45,abs(price)*.40),6)):
         near=ev.loc[ev["price"].sub(price).abs().le(tol)&distance.le(hrs)]
+        if level=="prognoos":
+            if residual is None or pd.isna(residual) or "residual" not in near:continue
+            near=near.loc[near["residual"].sub(residual).abs().le(max(75,abs(residual)*.15))]
         if len(near)<8 or near["date"].nunique()<3:continue
-        score=near.drop(columns=["price","hour","date"]).sum(min_count=4).div(len(near)).dropna().sort_values(ascending=False)
+        # Equal weight per historical day, so many changes on one day cannot dominate.
+        scores=near.drop(columns=["price","hour","residual"],errors="ignore").groupby("date").mean()
+        score=scores.mean().dropna().sort_values(ascending=False)
         score=score[score.ge(.20)&score.ge(score.iloc[0]*.65)] if len(score) else score
         if not score.empty:return {str(k):round(float(v),3) for k,v in score.items()},len(near),level
     return {},0,""
 def cost_bands(zone,day,gas,eua):
     b=M["_marginal_cost_bands"](zone,day,gas,eua)
     return {{"B04":"Gaas","B07":"Põlevkivi"}[k]:v for k,v in b.items()}
-def classify(ev, output, price, hour, bands):
+def classify(ev, output, price, hour, bands, residual=None):
     if pd.isna(price):return ("andmelünk",[],0)
     if price<=0:return ("mittepositiivne hind",[],0)
-    scores,n,level=estimate(ev,price,hour)
+    scores,n,level=estimate(ev,price,hour,residual)
     # Fuel-cost consistency strengthens evidence but cannot prove causality.
     if scores:
         corroborated=[k for k in scores if k in bands and bands[k][0]<=price<=bands[k][1]]
-        if len(corroborated)==1 and len(scores)==1 and level=="sobiv":
-            return ("kulu + reaktsioon",corroborated,n)
-        return ("tootmisreaktsioon" if level=="sobiv" else "lai võrdlus",list(scores),n)
+        if len(corroborated)==1 and len(scores)==1 and level in ("sobiv","prognoos"):
+            return ("kulu + prognoos + reaktsioon" if level=="prognoos" else "kulu + reaktsioon",corroborated,n)
+        return ("prognoos + reaktsioon" if level=="prognoos" else "tootmisreaktsioon" if level=="sobiv" else "lai võrdlus",list(scores),n)
     compatible=[k for k,(lo,hi) in bands.items() if output.get(k,0)>5 and lo<=price<=hi]
     if compatible:return ("ainult kuluvaste",compatible,0)
     return ("tõendeid vähe",[],0)
@@ -106,9 +117,60 @@ def get_inputs(token,start,end,hist_end):
     for z,eic in ZONES.items():
         jobs[z,"price"]=(dict(documentType="A44",in_Domain=eic,out_Domain=eic),start,end)
         jobs[z,"actual"]=(dict(documentType="A75",processType="A16",in_Domain=eic),start,hist_end)
+        jobs[z,"load"]=(dict(documentType="A65",processType="A01",outBiddingZone_Domain=eic),start,end)
+        jobs[z,"res"]=(dict(documentType="A69",processType="A01",in_Domain=eic),start,end)
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures={k:pool.submit(fetch_range,token,*v) for k,v in jobs.items()}
         return {k:f.result() for k,f in futures.items()}
+# Fraunhofer Energy-Charts reports country data; never allocate a national
+# aggregate to Swedish/Danish/Norwegian bidding zones or Germany-Luxembourg.
+EC_COUNTRY={z:z.lower() for z in ZONES if len(z)==2}
+EC_NAMES={"biomass":"B01","fossil brown coal/lignite":"B02","fossil lignite":"B02",
+          "fossil coal-derived gas":"B03","fossil gas":"B04","natural gas":"B04",
+          "fossil hard coal":"B05","hard coal":"B05","fossil oil":"B06",
+          "fossil oil shale":"B07","fossil peat":"B08","geothermal":"B09",
+          "hydro pumped storage":"B10","hydro water reservoir":"B12",
+          "hydro reservoir":"B12","nuclear":"B14","waste":"B17","battery storage":"B25",
+          "lignite":"B02","pumped storage":"B10","gas":"B04"}
+def energy_charts(z,start,end,grid):
+    if z not in EC_COUNTRY:return {}
+    try:
+        r=requests.get("https://api.energy-charts.info/v2/public_power",
+                       params={"country":EC_COUNTRY[z],"start":start.isoformat(),"end":end.isoformat()},timeout=(5,25))
+        r.raise_for_status(); p=r.json()
+        step=p.get("interval_minutes")
+        if p.get("country")!=EC_COUNTRY[z] or step not in (15,30,60):return {}
+        if "cc by" not in str(p.get("license","")).lower():return {}
+        ids={}
+        for d in p.get("series",[]):
+            name=str(d.get("name","")).strip().lower()
+            code=EC_NAMES.get(name)
+            if code and d.get("unit",p.get("unit"))=="MW":
+                if code in ids.values():continue
+                ids[d["id"]]=code
+        data={c:{} for c in ids.values()}
+        for row in p.get("data",[]):
+            t=pd.to_datetime(row.get("timestamp"),utc=True,errors="coerce")
+            if pd.isna(t):continue
+            for key,code in ids.items():
+                v=pd.to_numeric(row.get("values",{}).get(key),errors="coerce")
+                if pd.isna(v) or v<0:continue
+                for off in range(0,step,15):
+                    at=t+pd.Timedelta(minutes=off)
+                    if at in grid:
+                        prev=data[code].get(at,v)
+                        data[code][at]=v if prev==v else np.nan
+        return {code:pd.Series(d,dtype=float).reindex(grid) for code,d in data.items() if d}
+    except Exception:return {}
+def residual_forecast(raw,z,grid):
+    load=raw.get((z,"load"),{}).get("total",pd.Series(dtype=float)).reindex(grid)
+    forecasts=raw.get((z,"res"),{})
+    keys=[k for k in ("B16","B18","B19") if k in forecasts]
+    if not keys:return pd.Series(index=grid,dtype=float)
+    # Same reported forecast types in history and delivery period. If any
+    # reported series is missing in an interval, the residual is unknown.
+    res=pd.concat([forecasts[k].reindex(grid) for k in keys],axis=1).sum(axis=1,min_count=len(keys))
+    return (load-res).where(load.gt(0)&res.ge(0))
 def fuel_inputs(day):
     try:
         g=pd.read_csv(ROOT/"data/ngp_daily.csv")
@@ -149,7 +211,36 @@ def main():
     train_grid=pd.date_range(start,hist_end,freq="15min",inclusive="left")
     raw=get_inputs(token,start,end,hist_end)
     price={z:raw.get((z,"price"),{}).get("total",pd.Series(dtype=float)) for z in ZONES}
-    profiles={z:events(price[z].reindex(train_grid),raw.get((z,"actual"),{})) for z in ZONES}
+    # Reconstitute historical Baltic prices from Elering's Nord Pool
+    # republication when A44 has gaps, while rejecting observed conflicts.
+    t=start
+    while t<hist_end:
+        stop=min(t+pd.Timedelta(days=7),hist_end)
+        try:
+            el,st=fetch_elering_prices(t.to_pydatetime(),stop.to_pydatetime())
+            if st.ok and not el.empty:
+                grid=pd.date_range(t,stop,freq="15min",inclusive="left")
+                for z in ("EE","LV","LT","FI"):
+                    v=el.loc[el["region"].eq(z)].drop_duplicates("time_utc").set_index("time_utc")["price"].reindex(grid)
+                    p=price[z].reindex(grid)
+                    checked=v.combine_first(p).mask(v.notna()&p.notna()&v.sub(p).abs().gt(.10))
+                    price[z]=pd.concat([price[z].loc[~price[z].index.isin(grid)],checked]).sort_index()
+        except Exception:pass
+        t=stop
+    all_grid=pd.date_range(start,end,freq="15min",inclusive="left")
+    residual={z:residual_forecast(raw,z,all_grid) for z in ZONES}
+    source={z:"ENTSO-E A75" for z in ZONES}
+    # Fallback to an entire alternate source only if it yields a usable profile;
+    # avoid mixing field definitions or silently substituting missing values.
+    profiles={z:events(price[z].reindex(train_grid),raw.get((z,"actual"),{}),residual[z]) for z in ZONES}
+    missing=[z for z in EC_COUNTRY if len(profiles[z][0])<30]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        ff={z:pool.submit(energy_charts,z,start,hist_end,train_grid) for z in missing}
+        for z,f in ff.items():
+            alternate=f.result()
+            candidate=events(price[z].reindex(train_grid),alternate,residual[z])
+            if len(candidate[0])>len(profiles[z][0]) and len(candidate[0])>=30:
+                profiles[z]=candidate;raw[z,"actual"]=alternate;source[z]="Fraunhofer Energy-Charts (country)"
     # Nord Pool directly when available; the other SDAC zones use ENTSO-E
     # published clearing prices. Do not equate missing NP with price mismatch.
     portal={"AT":"AT","BE":"BE","BG":"BG","DE-LU":"GER","DK1":"DK1","DK2":"DK2",
@@ -192,26 +283,40 @@ def main():
                     checked=v.combine_first(p).mask(v.notna()&p.notna()&v.sub(p).abs().gt(.10))
                     price[z]=pd.concat([price[z].loc[~price[z].index.isin(grid)],checked]).sort_index()
         except Exception:pass
-    report={"model":"response-v3","generated_at":datetime.now(timezone.utc).isoformat(),
+    report={"model":"response-v4","generated_at":datetime.now(timezone.utc).isoformat(),
             "history_from":str(start.date()),"history_to":str((hist_end-pd.Timedelta(minutes=15)).date()),
             "days":{},"validation":{}}
     # Past-only holdout: train on first 14 days, test final seven. Compare
     # candidate operation only (not the same as true marginal-bid accuracy).
     split=hist_end-pd.Timedelta(days=7)
     for z in ("EE","LV","LT","FI"):
-        g=train_grid[train_grid<split]; ev,out=events(price[z].reindex(g),raw.get((z,"actual"),{}))
+        g=train_grid[train_grid<split]; ev,out=events(price[z].reindex(g),raw.get((z,"actual"),{}),residual[z])
         actual=raw.get((z,"actual"),{})
         tests=price[z].reindex(train_grid[train_grid>=split]).dropna()
         matched=known=operating=0
+        base_matched=base_known=base_operating=conditioned=cond_known=cond_operating=0
         for t,p in tests.items():
-            kind,tech,n=classify(ev,out,p,t.tz_convert("Europe/Stockholm").hour,{})
+            hour=t.tz_convert("Europe/Stockholm").hour
+            _,baseline,_=classify(ev,out,p,hour,{})
+            if baseline:
+                base_matched+=1
+                bv=[actual[k].get(t,np.nan) for name in baseline for k in GROUPS[name] if k in actual]
+                if any(pd.notna(v) for v in bv):
+                    base_known+=1;base_operating+=int(any(pd.notna(v) and v>5 for v in bv))
+            kind,tech,n=classify(ev,out,p,hour,{},residual[z].get(t))
             if not tech:continue
             matched+=1
             vals=[actual[k].get(t,np.nan) for name in tech for k in GROUPS[name] if k in actual]
+            if "prognoos" in kind:conditioned+=1
             if any(pd.notna(v) for v in vals):
-                known+=1;operating+=int(any(pd.notna(v) and v>5 for v in vals))
+                active=int(any(pd.notna(v) and v>5 for v in vals))
+                known+=1;operating+=active
+                if "prognoos" in kind:cond_known+=1;cond_operating+=active
         report["validation"][z]={"price_periods":len(tests),"candidate_periods":matched,
-                                 "actual_known":known,"at_least_one_operating":operating}
+                                 "actual_known":known,"at_least_one_operating":operating,
+                                 "baseline_candidate_periods":base_matched,"baseline_actual_known":base_known,
+                                 "baseline_operating":base_operating,"forecast_conditioned":conditioned,
+                                 "forecast_actual_known":cond_known,"forecast_operating":cond_operating}
     for day in days:
         grid=grid_for(day); gas,eua=fuel_inputs(day); result={}
         zone_prices={z:price[z].reindex(grid) for z in ZONES}
@@ -219,7 +324,7 @@ def main():
         for z in ZONES:
             ev,out=profiles[z]
             bands=cost_bands(z,day,gas,eua)
-            labels[z]=[classify(ev,out,p,t.tz_convert("Europe/Stockholm").hour,bands)
+            labels[z]=[classify(ev,out,p,t.tz_convert("Europe/Stockholm").hour,bands,residual[z].get(t))
                        for t,p in zone_prices[z].items()]
         for z in ZONES:
             if not zone_prices[z].notna().any():continue
@@ -233,13 +338,17 @@ def main():
                 # candidate explicitly, without claiming physical origin.
                 if not tech and kind=="tõendeid vähe" and linked:
                     candidates={f"{k} ({b})" for b in linked for k in labels[b][i][1]
-                                if labels[b][i][0] in ("kulu + reaktsioon","tootmisreaktsioon")}
+                                if labels[b][i][0] in ("kulu + reaktsioon","tootmisreaktsioon","kulu + prognoos + reaktsioon","prognoos + reaktsioon")}
                     if candidates:kind="seotud tsooni kandidaat";tech=sorted(candidates)
                 final.append((kind,tech,n,bool(linked)))
             result[z]=summarize(final)
             result[z]["price_mean"]=round(float(zone_prices[z].mean()),2)
             result[z]["price_periods"]=int(zone_prices[z].notna().sum())
             result[z]["historical_events"]=len(profiles[z][0])
+            result[z]["production_source"]=source[z]
+            result[z]["residual_forecast_periods"]=int(residual[z].reindex(grid).notna().sum())
+            result[z]["historic_price_periods"]=int(price[z].reindex(train_grid).notna().sum())
+            result[z]["historic_production_periods"]=int(pd.DataFrame(raw.get((z,"actual"),{})).reindex(train_grid).notna().any(axis=1).sum())
         report["days"][day]=result
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False)+"\n",encoding="utf-8")
