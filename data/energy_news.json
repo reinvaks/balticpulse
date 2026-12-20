@@ -1,18 +1,12 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-20T12:00:04.956011+00:00",
-  "sources_ok": 5,
+  "updated_at": "2026-12-20T17:11:07.224526+00:00",
+  "sources_ok": 4,
   "sources_total": 5,
-  "errors": [],
+  "errors": [
+    "Utility Dive: HTTPError: 429 Client Error: Too Many Requests for url: https://news.google.com/rss/search?q=site%3Autilitydive.com+%28electricity+OR+utilities+OR+grid+OR+power+OR+nuclear+OR+storage%29+when%3A5d&hl=en-US&gl=US&ceid=US:en"
+  ],
   "items": [
-    {
-      "source": "Energy Intelligence",
-      "published_at": "2026-12-19T03:31:27+00:00",
-      "title": "Gas Needed to Replace Offline Nuclear Capacity, December 18, 2026",
-      "summary": "Gas Needed to Replace Offline Nuclear Capacity, December 18, 2026 Energy Intelligence",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9xQ1lxalpxWTBzS2JZZ2piM3FsUllteHFsNzBCR3ZnSEpkeHdMVE5aX21TbktxRTFlenBwcWV4cDVuY3VmbTdPRkJGRnMzblFVdUxPR28wZ2JPTnFzX1oxSFZJT001Rm01YkN5TTR2ek95UQ?oc=5"
-    },
     {
       "source": "Energy Intelligence",
       "published_at": "2026-12-19T00:55:27+00:00",
@@ -20,14 +14,6 @@
       "summary": "US Gas Storage Crisis Looms, Industry and Policymakers Told Energy Intelligence",
       "topic": "Gaas & LNG",
       "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBiOTRXVGVyY2g5cnY0VG10eDRwY0lhcnd2RmlOX09aNFJWbkJRT1R0V20zS0pBQ0NYME8wVTdTUHlqbzczM1ZJMERGQUhCMmlBM1ZDV0tPX25yUHFNeU5RTEtwdFQ1aDZiS1diMElORE5RUQ?oc=5"
-    },
-    {
-      "source": "Energy Intelligence",
-      "published_at": "2026-12-18T22:00:16+00:00",
-      "title": "Gas and LNG Markets, Dec. 18, 2026",
-      "summary": "Gas and LNG Markets, Dec. 18, 2026 Energy Intelligence",
-      "topic": "Gaas & LNG",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9xQ0o4YTN0QWoyYlNzNHBWeVgtNHZHZ0tQbDAyNHBxVXZ2dlExQWdKVjMzajZUZ2stdEwyQThpNVJvS1NBb0dHclIxa1E1eHFnZEdWTnVqdkh4eUU2U3BaY3c2S1NSTFowRmxrU1M5azZUdw?oc=5"
     },
     {
       "source": "S&P Global Energy",
@@ -47,27 +33,11 @@
     },
     {
       "source": "Energy Intelligence",
-      "published_at": "2026-12-18T08:00:00+00:00",
-      "title": "Gas Prices, Power Prices and Spark Spreads for Major Hubs, December 18, 2026",
-      "summary": "Gas Prices, Power Prices and Spark Spreads for Major Hubs, December 18, 2026 Energy Intelligence",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBwU1cyc3lHZE1SSXZ3UXFmTFhRWGtqQVNjTWJTN3NkY0pIejBScUR4QUZNaGQwS3B1M0Rvc2hvbFNPUVpEcGJ3emltLVFPU3VkWHJBdnRZa2xScThtTGVFMG1LUllyWGY4U3Q3dnZHcHRCdw?oc=5"
-    },
-    {
-      "source": "Energy Intelligence",
       "published_at": "2026-12-17T19:24:35+00:00",
       "title": "US Natgas Storage Falls by 55 Bcf",
       "summary": "US Natgas Storage Falls by 55 Bcf Energy Intelligence",
       "topic": "Gaas & LNG",
       "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9YYzBDY0FaaDMyWC02dDFVQmdCSmZUOHFMX3IxVjA2U0xZR1JOUG8wY19BUUNVWVQ2d0NVOGlNMFBhaG1xYndGXzRNNm9EWXliTHREMl9xQ201Si1kUGZQTnBHa3paV2lCTkNGa3NSQTVnZw?oc=5"
-    },
-    {
-      "source": "S&P Global Energy",
-      "published_at": "2026-12-17T16:04:33+00:00",
-      "title": "Platts to update European, African crude oil freight netbacks for 2027 - S&P Global",
-      "summary": "Platts to update European, African crude oil freight netbacks for 2027 S&P Global",
-      "topic": "Nafta",
-      "url": "https://news.google.com/rss/articles/CBMi9gFBVV95cUxOMmpic1BET1BKa0pGNW1MMTFCLVZHc3ZLMUJiUTA0ck81NzRaZGgxc2J4dy04eldCQ04yN2J4MFVSQzlwVk9yWEZrUDhqMHZDQVRLOFljWFpfVDlGVnFFRVRONlVZWWF1SUpSNkdqM3JXWkt3WENQM3J2RTFVZm94SllTZzYteWo1eG82X3hSaHNoV25uRkFiaDhMODFycFRjRkpnSDc3Vnp3VjBoOGZLN3FMUWdkZnpEemFzSER1ejdqcVAwYzEzNWtDb2xUYmlWWG9ycFUycmhUTDFsQlFucFNDUGZOTWd0ZTQ4N1VoUjBoYVhsUWc?oc=5"
     },
     {
       "source": "Energy Intelligence",
@@ -86,14 +56,6 @@
       "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxNa3l0VDdJQ3RfU1dyZDJxVENieUZPR1VzTElXNzVGSy1QRjM1VXcxa0FUX3UzSGtNcnhieGs0RmVmaVUtUFFfUGo2bjZybm41dk1HcFVkdnVKNjA0WnpQS014THA5c0F2bUVTT3l2ZkNDTDh2XzR3WVpPOVlTc2c3TDVsYTZwRGxUU0R0QVlaZ3Ewc0stX1FVNFdKRFhUTFVfNXpGMDVQZlJVLTcxS0tfTU0xdExaVFpWaExVTW11SDhWZ18xeFJkeA?oc=5"
     },
     {
-      "source": "Energy Intelligence",
-      "published_at": "2026-12-15T15:20:44+00:00",
-      "title": "Outdated Grids Hold Back a World Hungry for Power",
-      "summary": "Outdated Grids Hold Back a World Hungry for Power Energy Intelligence",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5SYmZNMnYyT3pJbHlNYm5zaDFxTF84M0lvTFRacG44Ylp1bHdrV2drRWNIa2VpN0FYbUp5NFJ4RGtoNDlhbHpIUXFLWUp3YzktWnFyZEdaYmRubnctMmJkR3lkVEVwTGR3MzBNeU9WTWd2dw?oc=5"
-    },
-    {
       "source": "S&P Global Energy",
       "published_at": "2026-12-19T08:03:44+00:00",
       "title": "COMMODITIES 2027: European diesel market faces further supply risks - S&P Global",
@@ -108,14 +70,6 @@
       "summary": "UK pulls back from 2030 clean power target, resets grid queue S&P Global",
       "topic": "Elekter & võrk",
       "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxQZ2wtMzFUMlRsaWpMMnZxRHRmNE9jYW1ULWJHTHBVR2pjLW01Z0oyTEVPZTRjZV8zYmhEYUpleVRnOVVCSmIxZW1QRXFyLVo5c0I2VFRwbDlGMk9HZ1JBcDZDMDZ0ZXJUUHFqSEhFQWVmazliSXhOeDZNa3FHZzBWNGNvY1AwQW5yNk9NY3Nyd2UteThyUHVWSEZFM0x6cjZaQ2lITmpPZzVtYzB1YUlXMXZXYlp1QXNLR2JsWWw5RGxnQXFwU1EtampjMHMzVGU4UWNIY2xXb3g5azQ?oc=5"
-    },
-    {
-      "source": "Energy Intelligence",
-      "published_at": "2026-12-19T02:50:07+00:00",
-      "title": "Spot Electricity Trading, Dec. 18, 2026",
-      "summary": "Spot Electricity Trading, Dec. 18, 2026 Energy Intelligence",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE11NkdSYVF0VnIwZUUzODV4ejFYR0JTclBSek04YzY0UXFNaHhmOVgtcXJnNDNvVkJZQm9OUVQ5YnJwX3lDd043QzNTcE5XeGpyOGFJY21fLVNDWWNaQ1R6aEtLU3RfbWtFSjdyLVYwVXd5dw?oc=5"
     },
     {
       "source": "Energy Intelligence",
@@ -143,27 +97,11 @@
     },
     {
       "source": "Energy Intelligence",
-      "published_at": "2026-12-18T19:29:16+00:00",
-      "title": "US Oil Production and Drilling Indicators",
-      "summary": "US Oil Production and Drilling Indicators Energy Intelligence",
-      "topic": "Nafta",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBqQlByT0FKYXJHamNReW0zbFhVSzVXNUZyZ1dEYjI5ZGg5Q0lvWXhtWFhfcWFoaUpmVk5wQTdBUDlTRUs3S05aQnE0SWV1ZWwzMmYyM1NwNXRseE16X3hkbmljcE44ak51UkZGa3NmWm9TZw?oc=5"
-    },
-    {
-      "source": "Utility Dive",
-      "published_at": "2026-12-18T16:39:44+00:00",
-      "title": "Construction begins on large gas plant with carbon capture, possibly a US first",
-      "summary": "Construction begins on large gas plant with carbon capture, possibly a US first Utility Dive",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOYTE0eDBSMURwcmRjbmtCa19RY1ZxbHdHS2JoNVNodHNWc0xUQ1M5SW5RWk9rbnFNSzk3RXdLcTBTenVsVW9MREptOW4zSnZ6RFZoZGhyc2F4ZUVBUnhpb2k4emRNRFlKV1VBMzF0LV93aVR2Um41Nlh2S3lxcGRvbm1mNGFvTmtvbC1TS1AzQ2dHT2J1cm1LRHNiZHR3a0NvSV93MldoWXplekhoT2ZQVzBCLWRYdw?oc=5"
-    },
-    {
-      "source": "S&P Global Energy",
-      "published_at": "2026-12-18T16:01:38+00:00",
-      "title": "Next edition of Power in Europe - S&P Global",
-      "summary": "Next edition of Power in Europe S&P Global",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQeW5yS1Y2THp2b0JlLUNjTmNmeF80Q2lsLW5VWHA2enlqRXRhMHZ0ajEzOF90MDdHQTFfYXgxeWc2TmtwWFVoNW5pNTNwQlQ0QzlYWGNDMG85YXVoUXJkLVI0c0dMLXJFZmdhTGpQMjdxMWFZeXYxUXBRZzRMTU5JSktsbS1sbTBOd01ya3c4QWlEaFdzOE1kVERhclBVM0JJOXZZOXJZM0ttd2FUMjhNQmNKRk1odHFDcDNJOEJOQlV3SlE?oc=5"
+      "published_at": "2026-12-18T17:16:10+00:00",
+      "title": "Aviation Decarbonization Veers off Course as Problems, Expenses Mount",
+      "summary": "Aviation Decarbonization Veers off Course as Problems, Expenses Mount Energy Intelligence",
+      "topic": "CO₂ & kliimapoliitika",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFAxX1BBNnNWRlRJNzJQMGpnTi00SmVLNjQ5RGtEc3RfamVhUGFUSXlPWDZlNzZVQzBnNTFEUXRISXBDZFhNWkRRMGd6al9qaEp0U1NxMHVwQzU3N19qeVNaWWZZRHhVVl9WbW51VFJyOXpXZw?oc=5"
     },
     {
       "source": "IEA",
@@ -180,6 +118,14 @@
       "summary": "Britain pauses power grid connection beyond 2030 to reform the process Reuters",
       "topic": "Elekter & võrk",
       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQSVBtY3RoaUZwWFg1NUp6OGtVY1kyeEhqYl9vNmszdUxrM3dnSTMwQjlLcFdMQnlGd0RBNmdwWE1FckpKZEIzMGNsYXFZMEdRcXVoOEhOVTBZdmdLQmFidzZLT0g5elVqSGVOM1I1STI2ZlZGS2gtdVdTcEktTDNVU3BVXzFZOVpydXVudHJIcUFyT3J0amtPQWlFeGl3MFVMZHVnSDIzY19SaUxGZk1JYkVXSUVxZw?oc=5"
+    },
+    {
+      "source": "Reuters",
+      "published_at": "2026-12-18T13:59:58+00:00",
+      "title": "EXCLUSIVE: US Energy Dept proposes phasing out nuclear worker radiation protection rule",
+      "summary": "EXCLUSIVE: US Energy Dept proposes phasing out nuclear worker radiation protection rule Reuters",
+      "topic": "Tuumaenergia",
+      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPYWNMRG50LTZ1Tm1yRGgtZGJiOHNkbFZGUWlKZHViMGRPOUI3M2NtanNtdFhabVZ0bVNOaEFHRnJ4c3Y2bWE0LV9MZ3ppZHRocmZGcU1JeUFiYnZVUHNWR3RHOXlvZ2RMcHppTGxjN2lVaW5DelU1ZXZWTE94Q3NuWWZGOWg3MnprOHh4czVITEdTREg3N2tkR2RBZ2FvWDFjOExDeUNhM3UzY1FXNWhnek1qTGVnY05sVExYVWlB?oc=5"
     },
     {
       "source": "IEA",
@@ -238,12 +184,20 @@
       "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNZVV6UzIwS3NkbHFZdVZkQWNDdTJCaVhSSk1FWk1YeXN5Y0F2MUxpUWNKcU9WZTJ3TVR1SzY1RTh2UDlMcEZ2cDFQOXNzQVJqUzBiQjkzZzdpUzlWVzJDWnotTHphYk5CeThyS3ZEUWhGbVlCYlJESFo5aDRRdERYTVloYVhBRG5wNTF3dFUtcUg2WjVZZ21JUHkyX01BUDZ5Q2E2Y04tOU55NmNsMWRldWZyeVF6cm1zWGRqMU0xNWhWWHo5c2p6Wkc5ZXFNSlZrYWZ5bERiWGZFMk51alFpQVRpRUxBeGl0d1JTWjNB?oc=5"
     },
     {
-      "source": "Reuters",
-      "published_at": "2026-12-17T21:53:00+00:00",
-      "title": "EXCLUSIVE: US Energy Dept proposes phasing out nuclear worker radiation protection rule",
-      "summary": "EXCLUSIVE: US Energy Dept proposes phasing out nuclear worker radiation protection rule Reuters",
-      "topic": "Tuumaenergia",
-      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPYWNMRG50LTZ1Tm1yRGgtZGJiOHNkbFZGUWlKZHViMGRPOUI3M2NtanNtdFhabVZ0bVNOaEFHRnJ4c3Y2bWE0LV9MZ3ppZHRocmZGcU1JeUFiYnZVUHNWR3RHOXlvZ2RMcHppTGxjN2lVaW5DelU1ZXZWTE94Q3NuWWZGOWg3MnprOHh4czVITEdTREg3N2tkR2RBZ2FvWDFjOExDeUNhM3UzY1FXNWhnek1qTGVnY05sVExYVWlB?oc=5"
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-18T02:27:06+00:00",
+      "title": "Latest Deal For Lukoil's Foreign Assets Raises More Questions",
+      "summary": "Latest Deal For Lukoil's Foreign Assets Raises More Questions Energy Intelligence",
+      "topic": "Nafta",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1La1p5Skllc2xDeVkxdVc2UkVldVBodjZiVlNGam1NYng5SDB5STg4UG0zUHl1YS1JbDAtQzg0aEgwRTVDOC00WlkzQjZpaDk4RzgwRmk4cjBqa3VuOHBaS3VfdzZkSGFQSU5NRmxtN3FvZw?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-17T23:27:27+00:00",
+      "title": "TotalEnergies Boosts Stake in NextDecade's Rio Grande LNG",
+      "summary": "TotalEnergies Boosts Stake in NextDecade's Rio Grande LNG Energy Intelligence",
+      "topic": "Gaas & LNG",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9hYUpfNWU5S1lSQ2ppd0NpOFpsTC1odEpYVDZubkhIYjN5UlBlT2hqSEUtZmtWZDdDcURvVUh5a3JWSTU2LTRiWERMQ1NkczN6d215SUZCVV9rVVljbkFUOVE0cE5zM2pWcFk5MEZCY1RVZw?oc=5"
     },
     {
       "source": "Reuters",
@@ -279,11 +233,27 @@
     },
     {
       "source": "Energy Intelligence",
+      "published_at": "2026-12-17T19:48:04+00:00",
+      "title": "Market Turmoil, Affordability Concerns Drive US Data Center Rethink",
+      "summary": "Market Turmoil, Affordability Concerns Drive US Data Center Rethink Energy Intelligence",
+      "topic": "Nafta",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBfU2NnZ3RHcGVoeFRmWk1LZVlOR2VXSmVJUWNzMFdhZ09IOXNYU0tFZ0Rrc3ctSjNkekx3bFdRdnFyN3JjbzdDV21OY0hmZWFjOTE4NUI0ZEhzSVdtNHpRSzFOY0JZbU1BVm5JNXJsQ2VsZw?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
       "published_at": "2026-12-17T19:24:58+00:00",
       "title": "Africa's Nuclear Race: Big Promises, Few Binding Deals",
       "summary": "Africa's Nuclear Race: Big Promises, Few Binding Deals Energy Intelligence",
       "topic": "Tuumaenergia",
       "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1mbWE5V0dTenduTXdJYVJyTERCajNLRjVuVXIxX0NoTy1TZldzVldodHpPOEdqekppc1hNODVYWWJMeGc0eGZfbEFrb04xaXNRU0FZaUtIRndUSEtyaDhHOVF5RDNxRXVSTzhsbHZvUkZrZw?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-17T19:24:35+00:00",
+      "title": "Exxon-Led Partners Green-Light Long-Delayed Papua LNG Project",
+      "summary": "Exxon-Led Partners Green-Light Long-Delayed Papua LNG Project Energy Intelligence",
+      "topic": "Gaas & LNG",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9jN3lzVGxHOWczY3JFdzV0b1BoYkVKenFCc0d3UGs3bFc2QmNvbVB4bDNSelpVMTcxbFcxdnFSLWpoU0JxN0ZqeF84Z3BMdFNDdDZpZ0F0anJjOTZtRHQ0c21PWFVTdURPRnhfZkVqOXVVZw?oc=5"
     },
     {
       "source": "Energy Intelligence",
@@ -302,6 +272,14 @@
       "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPcFY5TG1Ha1BsOXVHMjdBX0xBTFdNWWlqS1V6cjZiMHF4SThHY1dKY3E1M3RlSGZLZWwtckZYaDlINVhEZHl0cW9yUXpMVF90b0VETWdRaU9KSUVhUjdUMzZ1aWRTVmpreWRWMVlRUXBSVDhnSnZZSW5oVFhlalo3MllqdWRlMzU4REw2bU11dkRqeXB2WTRfUkNjNGE0Q0l2b3BsQ2VDUGp1Q1FXYjRxcUthVFBXZzRjalRjcl9MMHdCMjJ2aXc?oc=5"
     },
     {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-17T18:02:07+00:00",
+      "title": "Iran Gas Rationing Deepens Fertilizer Slump",
+      "summary": "Iran Gas Rationing Deepens Fertilizer Slump Energy Intelligence",
+      "topic": "Gaas & LNG",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE9Dd1dVVWExbDBwUU9HaE1uQ2pqV3lBZlBMRkV6M21UZGF3T01FRE13MXZmMDczVExGb2lfaTZwLWFJbjBrdDhxQS1vTTVaWmE3Z3pXX20zSjlqQmI4T19jcUdYYlZzU1dFS3c0b2xWaGhwQQ?oc=5"
+    },
+    {
       "source": "Reuters",
       "published_at": "2026-12-17T17:15:24+00:00",
       "title": "Cyberattack hits Orlen gas trading, plus Czech and Lithuanian operations",
@@ -310,20 +288,44 @@
       "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPaWNieEg1aV9jTi1FdWstMS1xWjV2emg0V1dmclhmNEZvaWdSUWpSWHYwaTFYNmxXbDYyMWZvYVN4YkpEenV1TmFNaEdhRjJSTHJCNkNmQ21lQlNLQ3Q3TEdhcWFJaVp6TkZMUV9hQTVUa1dDNE8yeXljcFQyanhhQUxyUmtCd3dKTmlLeGlaRUdtd2RjOTIwTkRnS1paUVJwdEs3bm5ENnQ5Y280UTJRVTJQTQ?oc=5"
     },
     {
-      "source": "Reuters",
-      "published_at": "2026-12-17T14:16:39+00:00",
-      "title": "Nigeria's power grid collapses for second time in 24 hours, operator data shows",
-      "summary": "Nigeria's power grid collapses for second time in 24 hours, operator data shows Reuters",
-      "topic": "Elekter & võrk",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPWUdiREhaa19wWEFiTnc0TDhPeFN3bFRLeE5udGM4aXJQQUtsRWZBa0dQc2J4LTR5YWxuVkx2bWdfOGlMWHJxSHdubmNENXBzSWMxWmpVOW40S3lPX29wNzlCam5oWmtBb0VMOWtLYS1NMzR4enhqb21uYV9uSVRuYjZBZl8wRE51b0hfdEZHNzJwbGtkUW5xVlFHQWVIcnhZOEloQWdRbm1PdjQzSk1hUVB4ai1ZUUxVN1hkbFJXcw?oc=5"
-    },
-    {
       "source": "IEA",
       "published_at": "2026-12-17T06:00:00+00:00",
       "title": "Global coal demand rises in 2026 as Hormuz crisis pushes up natural gas prices - IEA - International Energy Agency",
       "summary": "Global coal demand rises in 2026 as Hormuz crisis pushes up natural gas prices IEA - International Energy Agency",
       "topic": "Gaas & LNG",
       "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPb0ZEMjhzS053UFlVU1V0U2dSUHhyNlZ1T0lLa1NTNDdnU0FIT0JnRGVucUpHRGl1ZDhla3pHcHc4MFVLN29mQUFiWGtNMllWLWV3djlaT0FuUk83eGxKanVHYVQtWTZiM1EtcTJtZkZNendubTYtbldVVmttcFdzc3ZPay1ubFY5aDUwY3FiSGNUUUt3OTUxMGV1TDdRRVJpS3pQRUdB?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-17T05:53:13+00:00",
+      "title": "Russian Oil Output to Fall 3% in 2026 as War Takes Toll",
+      "summary": "Russian Oil Output to Fall 3% in 2026 as War Takes Toll Energy Intelligence",
+      "topic": "Nafta",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5HNmJjMEhsa1Q1MWNoTEE5cFZRc2lOV0h6OTFkMzV4UExnVHFuRER0cEhXOVBfVHpncWxpa0ZIT0VmUTRfcXZQNndCNUl6MXZuVVRFR1VOcWxEV3pqMzhKZWNzTEc3WjNNbEtLN3dQVTJtZw?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-16T22:26:45+00:00",
+      "title": "Reliance, ONGC Join Repsol in Venezuela Oil Block",
+      "summary": "Reliance, ONGC Join Repsol in Venezuela Oil Block Energy Intelligence",
+      "topic": "Nafta",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBqVmRuTGVVN1JWSGJyZzd3Q29ZTktrYmZjVTlLQmJiVTRPX0x3NmlEVjh5OEVuRGJoVUNTZWhkaVpJd0lOTVo3WWxlQm0zdTRXNlc2OXJLbUFXN3dmVnM5Wl9fWVRyNnlQMTN5VlBRV1k5Zw?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-16T01:03:34+00:00",
+      "title": "Colombia, Venezuela Contemplate Gas Pipe Restart Amid Supply Deficit",
+      "summary": "Colombia, Venezuela Contemplate Gas Pipe Restart Amid Supply Deficit Energy Intelligence",
+      "topic": "Gaas & LNG",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTFBDejhSaFZNSnNFYTZsaUtaYU1odnc5M2hZdzZZQ1hEdkthX01sbmEtUWVocjdjQ29kazF0eDMzdmFZcF9wendkaUxlV05DZHZGbEdHRjhvNnpTZVpPMzNra0tXVEtsUGhDejRfS3JFY0VnUQ?oc=5"
+    },
+    {
+      "source": "Energy Intelligence",
+      "published_at": "2026-12-15T22:32:11+00:00",
+      "title": "PetroChina Signs Up for Venture Global LNG Volumes",
+      "summary": "PetroChina Signs Up for Venture Global LNG Volumes Energy Intelligence",
+      "topic": "Gaas & LNG",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE1vVDFURnREZnAtWEQxLUh2czJPXzRWWk5fdHhFR3lxZzhQSDdMVThPT1lFS1l4cHQxUDRsR2xWN1p4S3pRMU96QXpuMHI2WWI4ZEw1bHVFa1B5YUVxc3Z2OWt2ODhtVlVzZDhMQlh4blluZw?oc=5"
     }
   ]
 }
