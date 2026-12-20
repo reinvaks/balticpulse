@@ -1,0 +1,41 @@
+name: Update European marginal technology candidates
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/marginal-response.yml'
+      - 'marginal_response.py'
+  schedule:
+    - cron: '35 6,13,16 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: marginal-response
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas requests openpyxl
+      - name: Calculate candidate evidence
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: python marginal_response.py
+      - name: Publish model results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/marginal_response.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Update European marginal candidate evidence"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
