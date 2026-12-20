@@ -662,7 +662,7 @@ NP_PORTAL_ZONES = {
     "AT": "AT", "BE": "BE", "BG": "BG", "DE-LU": "GER",
     "DK1": "DK1", "DK2": "DK2", "EE": "EE", "FI": "FI", "FR": "FR",
     "LV": "LV", "LT": "LT", "NL": "NL", "PL": "PL", "RO": "TEL",
-    "SI": "ELES", "SE1": "SE1", "SE2": "SE2", "SE3": "SE3", "SE4": "SE4",
+    "SI": "ELES", "SE1": "SE1", "SE2": "SE2", "SE3": "SE3", "SE4": "SE4", "NO4": "NO4",
 }
 NP_PRICE_URL = "https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices"
 
@@ -789,40 +789,352 @@ def _gas_cost_range(zone, date_str, gas_frames, eua):
     return (g + 0.202*c)/0.60 + 2, (g + 0.202*c)/0.45 + 5
 
 
-def _marginal_price_screen(zones_text, daily_price, date_str, price_series, gas_frames, eua):
-    zones = [z.strip() for z in str(zones_text).split(",") if z.strip()]
-    if not zones or any(z not in price_series for z in zones):
-        return "Määramata – NP andmed puuduvad"
-    # Country ranking is based on the ENTSO-E snapshot. Check that the
-    # corresponding Nord Pool delivery day and arithmetic zone price agree.
-    means = [float(price_series[z].mean()) for z in zones]
-    if abs(sum(means)/len(means) - float(daily_price)) > 1.0:
-        return "Määramata – hinnaerinevus"
-    hits = total = 0
-    for z in zones:
-        interval_prices = price_series[z]
-        band = _gas_cost_range(z, date_str, gas_frames, eua)
-        if band is None:
-            return "Määramata – kütuseandmed puuduvad"
-        total += len(interval_prices)
-        hits += int(interval_prices.between(*band).sum())
-    if total == 0:
-        return "Määramata"
-    share = 100 * hits / total
-    if share >= 50:
-        return f"Gaas? · {share:.0f}% (kuluvaste)"
-    return f"Määramata · gaasikulu vaste {share:.0f}%"
+
+# ZEW-inspired pilot: independent quantity necessity screen and price-cost screen.
+# Neither on its own identifies the actual auction order.
+MARGINAL_PILOT_ZONES = {"EE":"10Y1001A1001A39I", "LV":"10YLV-1001A00074",
+                        "LT":"10YLT-1001A0008Q", "FI":"10YFI-1--------U"}
+MARGINAL_TARGETS = {"B04":"Gaas", "B07":"Põlevkivi"}
+MARGINAL_RES = {"B16", "B18", "B19"}
+MARGINAL_NEIGHBOURS = {"EE":("LV","FI"), "LV":("EE","LT"),
+                       "LT":("LV","PL","SE4"), "FI":("EE","SE1","SE3","NO4")}
+# Other technologies' installed MW are treated as a generous upper bound,
+# not as available dispatch. This deliberately makes the necessity test hard.
+# 10% extra on competitors covers some uncertainty in annual installed capacity.
+
+def _marginal_xml_series(xml, grid=None, position_domain=None):
+    """Parse ENTSO-E TimeSeries including A03 variable-block intervals.
+
+    Conflicting duplicate data are rejected; no interpolation across periods.
+    Preserve signed quantities for net positions. Reject unknown resolutions.
+    """
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml)
+    rows = {}
+    seen = set()
+    for ts in root.findall(".//{*}TimeSeries"):
+        psr = ts.findtext(".//{*}psrType") or "total"
+        sign=1
+        if position_domain:
+            in_d=ts.findtext("{*}in_Domain.mRID") or ts.findtext("{*}inBiddingZone_Domain.mRID")
+            out_d=ts.findtext("{*}out_Domain.mRID") or ts.findtext("{*}outBiddingZone_Domain.mRID")
+            if in_d==position_domain and out_d!=position_domain:
+                sign=-1
+            elif out_d==position_domain and in_d!=position_domain:
+                sign=1
+            elif not (in_d==out_d==position_domain):
+                # Unknown direction. Do not infer the sign.
+                continue
+        # Generation consumption series are not output.
+        if ts.find("{*}outBiddingZone_Domain.mRID") is not None and psr != "total":
+            continue
+        curve = ts.findtext("{*}curveType") or "A01"
+        if curve not in ("A01", "A03"):
+            continue
+        for period in ts.findall("{*}Period"):
+            start = pd.to_datetime(period.findtext("{*}timeInterval/{*}start"), utc=True, errors="coerce")
+            end = pd.to_datetime(period.findtext("{*}timeInterval/{*}end"), utc=True, errors="coerce")
+            if pd.isna(start) or pd.isna(end) or end <= start:
+                continue
+            resolution = period.findtext("{*}resolution")
+            if resolution == "P1Y" and grid is None:
+                step = end-start
+            else:
+                step = {"PT15M":pd.Timedelta(minutes=15), "PT30M":pd.Timedelta(minutes=30),
+                        "PT60M":pd.Timedelta(hours=1),"PT1H":pd.Timedelta(hours=1),
+                        "P1D":pd.Timedelta(days=1)}.get(resolution)
+            if step is None:
+                continue
+            points = []
+            for p in period.findall("{*}Point"):
+                try:
+                    pos = int(p.findtext("{*}position"))
+                    value = float(p.findtext("{*}quantity") or p.findtext("{*}price.amount"))
+                    if pos > 0 and pd.notna(value) and abs(value)<1000000:
+                        points.append((pos, sign*abs(value) if position_domain and in_d!=out_d else value))
+                except (TypeError, ValueError):
+                    continue
+            points.sort()
+            for i,(pos,value) in enumerate(points):
+                t = start+(pos-1)*step
+                next_t = (start+(points[i+1][0]-1)*step) if i+1<len(points) else end
+                stop = min(end, next_t if curve=="A03" else t+step)
+                if t>=stop:
+                    continue
+                times = [t] if grid is None else grid[(grid>=t)&(grid<stop)]
+                for key in times:
+                    k = (psr,key)
+                    if k in seen and rows.get(k)!=value:
+                        rows[k]=float("nan")
+                    else:
+                        rows[k]=value
+                    seen.add(k)
+    result = {}
+    for (psr,t),value in rows.items():
+        result.setdefault(psr,{})[t]=value
+    return {psr: pd.Series(data,dtype=float).sort_index() if grid is None
+            else pd.Series(data,dtype=float).reindex(grid) for psr,data in result.items()}
 
 
-def _eu_marginal_screening(df, date_str):
+def _marginal_entsoe_request(token, params, start, end, grid=None):
+    import requests
+    try:
+        r = requests.get("https://web-api.tp.entsoe.eu/api", params={
+            **params, "securityToken":token,
+            "periodStart":start.strftime("%Y%m%d%H%M"),
+            "periodEnd":end.strftime("%Y%m%d%H%M")}, timeout=(4,15))
+        if r.status_code != 200:
+            return {}
+        return _marginal_xml_series(r.text,grid,params.get("in_Domain") if params.get("businessType")=="B09" else None)
+    except Exception:
+        # Never include the API token or request URL in user-facing diagnostics.
+        return {}
+
+
+@st.cache_data(ttl=21600, show_spinner=False)
+def _load_marginal_capacity_history(_token, zone, date_str):
+    domain=MARGINAL_PILOT_ZONES[zone]
+    start=_np_expected_intervals(date_str)[0]
+    # Use history preceding the day-ahead auction; no observations from
+    # delivery day or auction day (which may not yet be complete).
+    hist_end=start-pd.Timedelta(days=1)
+    hist_start=hist_end-pd.Timedelta(days=14)
+    grid=pd.date_range(hist_start,hist_end,freq="15min",inclusive="left")
+    ys=pd.Timestamp(year=pd.Timestamp(date_str).year,month=1,day=1,
+                    tz="Europe/Stockholm").tz_convert("UTC")
+    ye=(ys.tz_convert("Europe/Stockholm")+pd.DateOffset(years=1)).tz_convert("UTC")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a=pool.submit(_marginal_entsoe_request,_token,{"documentType":"A68","processType":"A33",
+                      "in_Domain":domain},ys,ye)
+        h=pool.submit(_marginal_entsoe_request,_token,{"documentType":"A75","processType":"A16",
+                      "in_Domain":domain},hist_start,hist_end,grid)
+        raw_caps,hist=a.result(),h.result()
+    caps={}
+    for psr,s in raw_caps.items():
+        if psr.startswith("B") and len(s) and s.notna().all() and s.nunique()==1 and s.iloc[0]>=0:
+            caps[psr]=float(s.iloc[0])
+    if any(psr.startswith("B") and psr not in caps for psr in raw_caps):
+        caps={}  # incomplete/conflicting installed capacity must not imply zero
+    # Nominal capacity series must include all actually observed material
+    # non-storage/renewable production types; missing values invalidate the bound.
+    for psr,series in hist.items():
+        if psr.startswith("B") and series.notna().any() and series.max()>caps.get(psr,0)*1.10+25:
+            caps={}
+            break
+    profiles={}
+    for psr in MARGINAL_TARGETS:
+        series=hist.get(psr,pd.Series(dtype=float))
+        if not (len(series)==len(grid) and series.notna().mean()>=0.95 and series.dropna().ge(0).all()):
+            continue
+        # Observed output of all other dispatchable technologies, per hour
+        # of day in the delivery timezone; use the combined output rather
+        # than summing individual quantiles. Missing material types invalidate
+        # the historical profile rather than assuming zero.
+        competitors=[k for k,v in caps.items() if k not in MARGINAL_RES and k!=psr and v>0]
+        if any(k not in hist for k in competitors):
+            continue
+        other=pd.Series(0.0,index=grid)
+        for k in competitors:
+            other=other+hist[k].reindex(grid).where(hist[k].reindex(grid).ge(0))
+        if other.notna().mean()<.95:
+            continue
+        hour=other.index.tz_convert("Europe/Stockholm").hour
+        groups=other.groupby(hour)
+        bounds=groups.agg(low=lambda x:x.quantile(.10), high=lambda x:x.quantile(.90), count="count")
+        if len(bounds)!=24 or (bounds["count"]<40).any():
+            continue
+        # Recently demonstrated output is NOT guaranteed available capacity.
+        profiles[psr]={"peak":float(series.quantile(.95)), "low":bounds["low"].to_dict(),
+                       "high":bounds["high"].to_dict()}
+    return caps,profiles
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def _load_marginal_day(_token, zone, date_str):
+    domain=MARGINAL_PILOT_ZONES[zone]
+    grid=_np_expected_intervals(date_str)
+    start=grid[0]
+    end=grid[-1]+pd.Timedelta(minutes=15)
+    jobs={
+        "load":{"documentType":"A65","processType":"A01","outBiddingZone_Domain":domain},
+        "generation":{"documentType":"A71","processType":"A01","in_Domain":domain},
+        "renewables":{"documentType":"A69","processType":"A01","in_Domain":domain},
+        "position":{"documentType":"A25","businessType":"B09","Contract_MarketAgreement.Type":"A01",
+                    "in_Domain":domain,"out_Domain":domain},
+    }
+    # Keep concurrency bounded at 4 per zone; cache on the map only.
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures={k:pool.submit(_marginal_entsoe_request,_token,p,start,end,grid) for k,p in jobs.items()}
+        return {k:f.result() for k,f in futures.items()}
+
+
+def _marginal_eua_value(eua,date_str):
+    if eua.empty:
+        return None
+    d=pd.Timestamp(date_str)-pd.Timedelta(days=1)
+    dates=pd.to_datetime(eua["date"],errors="coerce").dt.normalize()
+    e=eua.loc[dates.between(d-pd.Timedelta(days=7),d)].assign(_date=dates).sort_values("_date")
+    if e.empty:
+        return None
+    c=float(e.iloc[-1]["price_eur_tco2"])
+    return c if 0<c<500 else None
+
+
+def _marginal_cost_bands(zone,date_str,gas,eua):
+    bands={}
+    b=_gas_cost_range(zone,date_str,gas,eua)
+    if b:
+        bands["B04"]=b
+    # Screening scenario, not an actual plant offer. ERR (March 2025) reported
+    # Auvere non-CO2 cost EUR 30–40/MWh; Moody's April 2026 reports older Narva
+    # units at 1.0–1.3 t/MWh. Lower emission scenario allows mixed fuel/Auvere.
+    c=_marginal_eua_value(eua,date_str)
+    if zone=="EE" and c is not None:
+        bands["B07"]=(30+0.7*c,40+1.3*c)
+    return bands
+
+
+def _marginal_physical_frame(day,caps,grid):
+    """Quantity test using local scheduled generation and renewables.
+
+    Cross-check separately with forecast demand + positive export net position.
+    Missing PV / wind forecasts cannot be silently assumed zero when capacity exists.
+    """
+    def total(k):
+        return day.get(k,{}).get("total",pd.Series(index=grid,dtype=float)).reindex(grid)
+    load=total("load")
+    generation=total("generation")
+    position=total("position")
+    res=pd.Series(0.0,index=grid)
+    if not caps:
+        return pd.DataFrame(index=grid)
+    for psr in MARGINAL_RES:
+        if psr in day.get("renewables",{}):
+            s=day["renewables"][psr].reindex(grid)
+            res=res+s.where(s.ge(0))
+        elif caps.get(psr,0)>0:
+            res[:]=float("nan")
+    # Total generation forecast and net market position differ in coverage;
+    # reject material mismatch instead of filling missing data from one source.
+    tolerance=(load.abs()*0.10).clip(lower=75)
+    valid=(load.gt(0)&generation.ge(0)&res.ge(0)&
+           (generation-(load+position)).abs().le(tolerance)&
+           generation.ge(res-10)&position.notna())
+    return pd.DataFrame({"load":load,"gen":generation,"net_export":position,
+                         "res":res,"residual":(generation-res).clip(lower=0),"valid":valid})
+
+
+def _marginal_dual_zone(zone,date_str,prices,day,caps,profiles,gas,eua,all_prices):
+    grid=_np_expected_intervals(date_str)
+    frame=_marginal_physical_frame(day,caps,grid)
+    if "valid" not in frame or not frame["valid"].any():
+        return {"tech":"Määramata", "quantity":"Puuduv/lahknev DA info", "coverage":"0%"}
+    bands=_marginal_cost_bands(zone,date_str,gas,eua)
+    targets=[p for p in MARGINAL_TARGETS if caps.get(p,0)>0]
+    if not targets:
+        return {"tech":"Määramata","quantity":"Gaas/põlevkivi puudub","coverage":"0%"}
+    known=all(p in bands and p in profiles for p in targets)
+    hits={p:0 for p in targets}
+    price_counts={p:int(prices.between(*bands[p]).sum()) for p in targets if p in bands}
+    qty={p:0 for p in targets}
+    necessity={p:0 for p in targets}
+    # Require local evidence, without assuming that same-price neighbours are
+    # price setters. Where prices converge the origin is unresolved.
+    coupled=pd.Series(False,index=grid)
+    missing_neighbour=False
+    for other in MARGINAL_NEIGHBOURS[zone]:
+        s=all_prices.get(other)
+        if s is None:
+            missing_neighbour=True
+        else:
+            coupled |= prices.sub(s.reindex(grid)).abs().le(.01)
+    imported=frame["net_export"].lt(-50)
+    # Treat potential coupling/import as ambiguous, do not label it as a fuel.
+    local=frame["valid"] & ~coupled & ~imported
+    if missing_neighbour:
+        # Missing neighbour prices: not adequate evidence to identify origin.
+        local &= False
+    for p in targets:
+        # Independent quantity necessary: even under an optimistic upper bound
+        # on every OTHER dispatchable domestic source, some of the target is
+        # needed. And its residual could be met by recently demonstrated output.
+        # This is a conservative adaptation of the ZEW residual-load screen,
+        # not a full merit-order optimization; no outage assumption is invented.
+        other=sum(v for k,v in caps.items() if k not in MARGINAL_RES and k!=p)
+        other_upper=other*1.10+25
+        required=frame["residual"]-other_upper
+        profile=profiles.get(p)
+        if profile is None:
+            continue
+        peak=min(caps[p],profile["peak"])
+        hard=frame["valid"] & required.gt(0) & required.le(peak)
+        necessity[p]=int(hard.sum())
+        # Historical competing generation conditional on hour of day.
+        # If both low- and high-output scenarios require the target, and
+        # it could meet that remainder at recently observed output, quantity
+        # evidence is robust to this historical band. Not physical necessity.
+        hours=pd.Series(grid.tz_convert("Europe/Stockholm").hour,index=grid)
+        other_low=hours.map(profile["low"])
+        other_high=hours.map(profile["high"])
+        residual_min=frame["residual"]-other_high
+        residual_max=frame["residual"]-other_low
+        q=frame["valid"] & residual_min.gt(0) & residual_max.le(peak)
+        q |= hard
+        qty[p]=int(q.sum())
+        if known:
+            price_match=prices.between(*bands[p])
+            other_match=pd.Series(False,index=grid)
+            for p2 in targets:
+                if p2!=p:
+                    other_match |= prices.between(*bands[p2])
+            hits[p]=int((q & price_match & ~other_match & local).sum())
+    n=len(grid)
+    def display(counts):
+        return " / ".join(f"{MARGINAL_TARGETS[p]} {count}/{n}" for p,count in counts.items() if count)
+    return {
+        "tech":display(hits) or "Määramata",
+        "cost":display(price_counts) or ("Vaste puudub" if known else "Kuluandmed puuduvad"),
+        "quantity":(display(qty) or "Mudeli vaste puudub") if known else
+                   ((display(qty)+"; ") if display(qty) else "")+"Kulu/ajaloo lünk",
+        "necessary":display(necessity) or "—",
+        "coverage":f"{int(frame['valid'].sum())}/{n} · kohalik {int(local.sum())}/{n}",
+    }
+
+
+def _eu_marginal_screening(df,date_str):
     if df.empty:
         return {}
-    zones = tuple(sorted({z.strip() for value in df["zones"].dropna()
-                          for z in str(value).split(",") if z.strip()}))
-    prices = _load_np_screening_prices(date_str, zones)
-    gas, eua = _load_gas_screening_inputs() if prices else ({}, pd.DataFrame())
-    return {row["iso3"]: _marginal_price_screen(row["zones"], row["price_eur_mwh"],
-             date_str, prices, gas, eua) for _, row in df.iterrows()}
+    token=secret("ENTSOE_API_KEY")
+    result={row["iso3"]:{"tech":"Piloodis katmata","quantity":"—","coverage":"—"}
+            for _,row in df.iterrows()}
+    rows=[row for _,row in df.iterrows() if str(row["zones"]) in MARGINAL_PILOT_ZONES]
+    if not token:
+        for row in rows:
+            result[row["iso3"]]={"tech":"Määramata","quantity":"ENTSO-E võti puudub","coverage":"0%"}
+        return result
+    zones=tuple(sorted(set(MARGINAL_PILOT_ZONES).union(
+        other for neighbours in MARGINAL_NEIGHBOURS.values() for other in neighbours)))
+    prices=_load_np_screening_prices(date_str,zones)
+    if not prices:
+        for row in rows:
+            result[row["iso3"]]={"tech":"Määramata","quantity":"Nord Pool andmed puuduvad","coverage":"0%"}
+        return result
+    gas,eua=_load_gas_screening_inputs()
+    def one(row):
+        zone=str(row["zones"])
+        series=prices.get(zone)
+        if series is None or abs(float(series.mean())-float(row["price_eur_mwh"]))>1.0:
+            return row["iso3"],{"tech":"Määramata","quantity":"Hinnaallikate lahknevus/lünk","coverage":"0%"}
+        try:
+            caps,profiles=_load_marginal_capacity_history(token,zone,date_str)
+            day=_load_marginal_day(token,zone,date_str)
+            return row["iso3"],_marginal_dual_zone(zone,date_str,series,day,caps,profiles,gas,eua,prices)
+        except Exception:
+            return row["iso3"],{"tech":"Määramata","quantity":"Sisendandmete viga","coverage":"0%"}
+    # The data loaders themselves have bounded concurrency and caching.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        result.update(dict(pool.map(one,rows)))
+    return result
 
 
 def _render_eu_price_map(df: pd.DataFrame, title: str, marginal_screening=None):
@@ -938,7 +1250,11 @@ def _render_eu_price_map(df: pd.DataFrame, title: str, marginal_screening=None):
     table = ranking[["Koht", "country", "price_eur_mwh"]].copy()
     table.columns = ["Koht", "Riik", "Hind €/MWh"]
     if marginal_screening is not None:
-        table["Hinda määranud tehnoloogia (hinnang)"] = ranking["iso3"].map(marginal_screening).fillna("Määramata")
+        for key, label in (("tech","Tehnoloogia: kahe testi kooskõla"),
+                           ("quantity","Koguse mudel (perioode)"), ("cost","Kuluvaste (perioode)"),
+                           ("necessary","Vältimatu kogus (perioode)"),
+                           ("coverage","DA andmekate · kohalik")):
+            table[label] = ranking["iso3"].map(lambda iso: marginal_screening.get(iso,{}).get(key,"—"))
     style = table.style.format({"Hind €/MWh": "{:.2f}"})
     if not ee.empty:
         style = style.set_properties(subset=pd.IndexSlice[ee.index.tolist(), :], **{"background-color": "#cfeaff", "color": "#102c48"})
@@ -1429,18 +1745,30 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 else:
                     st.info("Homse päeva hindu pole veel andmeallikas saadaval.")
             st.caption(
-                "Tehnoloogiaindikaator (v1): Gaas? = vähemalt 50% Nord Pooli 15 min "
-                "hinnaperioodidest jääb CCGT hinnangulisse muutuvkulu vahemikku; "
-                "protsent on kuluvaste, mitte tõendatud hinnakujunduse osakaal. "
-                "Mitme hinnapiirkonna puhul on perioodid võrdselt kaalutud. "
-                "Kulu: (EEX NGP + 0,202 × EUA) / kasutegur 45–60% + 2–5 €/MWh. "
-                "Puuduvate või lahknevate andmete korral määramata. "
-                "Nord Pool ei avalda marginaalpakkumise tehnoloogiat; "
-                "tootmisprognoosid ja ülekandevood ei ole v1 mudelis veel arvestatud."
+                "Marginaaltehnoloogia piloot v2 (EE/LV/LT/FI; ZEW kahekordne kontroll). "
+                "Kahe testi kooskõla = perioodid, kus gaas/põlevkivi sobib koguse mudeliga "
+                "ja ainus kontrollitud kuluvaste ning piirkonna hind ei ühti naabri hinnaga. "
+                "Koguse mudel: planeeritud kohalik kogutootmine miinus tuule/päikese prognoos; "
+                "võrreldakse teiste tehnoloogiate 14 päeva sama tunni tegeliku kogutoodangu P10–P90 "
+                "vahemikuga. Mõlema stsenaariumi jääk peab mahtuma sihttehnoloogia P95 toodangu sisse. "
+                "Vältimatu kogus on rangem test: ka teiste installeeritud võimsus +10% ja 25 MW "
+                "puhver ei kata jääki. P95 ei ole jooksvalt kättesaadav võimsus. "
+                "See ei ole tegeliku marginaalpakkumise tõend. Netopositsioon ja sõltumatu "
+                "tarbimisprognoos kontrollivad tootmisplaani. Import üle 50 MW või naabri "
+                "võrdne hind jätab päritolu määramata. Hüdro, salvestus, biomass jm on "
+                "koguselise konkurendina sees, kuid nende pakkumishinda ei hinnata. 14 päeva ajalooline vahemik on piloodi eeldus, mitte valideeritud prognoos. "
+                "Põlevkivi kulu stsenaarium 30–40 €/MWh + 0,7–1,3 tCO₂/MWh × EUA; "
+                "gaas: (EEX NGP + 0,202 × EUA) / 45–60% + 2–5 €/MWh. "
+                "Need on eeldused, mitte turuosaliste pakkumised. DA andmekate = omavahel "
+                "kooskõlaliste prognoosidega 15 min perioodid, kohalik = importimata ja "
+                "naabritega erineva hinnaga perioodid. Ajalooline kalibreerimine ja "
+                "teiste tehnoloogiate kulumudel on veel tegemata."
             )
-            st.markdown("[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices) · "
-                        "[Elering NPS](https://dashboard.elering.ee/) · "
-                        "[Nord Pool hinnakujundus](https://www.nordpoolgroup.com/en/trading/Day-ahead-trading/Price-calculation/)")
+            st.markdown("[ZEW metoodika](https://www.zew.de/fileadmin/FTP/dp/dp19031.pdf) · "
+                        "[ENTSO-E Transparency Platform](https://transparency.entsoe.eu/) · "
+                        "[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices) · "
+                        "[Põlevkivi kulu lähteinfo (ERR)](https://news.err.ee/1609638418/analysis-estonia-s-oil-shale-plants-kept-price-of-electricity-17-lower-in-2024) · "
+                        "[Narva CO₂ intensiivsus (Moody’s)](https://public-docs.enefit.com/ettevottest/investorile/EE-credit-opinion-update-2026-04-13.pdf)")
             if not eu_da_status.get("ok"):
                 st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
             elif eu_da_snapshot.get("updated_at"):
