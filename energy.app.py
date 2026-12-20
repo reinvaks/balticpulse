@@ -1126,7 +1126,7 @@ def _eu_marginal_screening(df,date_str):
     from collections import Counter
     try:
         report=json.loads((Path(__file__).resolve().parent/"data/marginal_response.json").read_text(encoding="utf-8"))
-        day=report.get("days",{}).get(date_str,{}) if report.get("model")=="response-v3" else {}
+        day=report.get("days",{}).get(date_str,{}) if report.get("model") in ("response-v3","response-v4") else {}
     except (OSError,ValueError):
         day={}
     result={}
@@ -1765,9 +1765,9 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 else:
                     st.info("Homse päeva hindu pole veel andmeallikas saadaval.")
             st.caption(
-                "Marginaaltehnoloogia v3: ajaloolise tootmisreaktsiooni hinnang, mitte tuvastatud börsipakkumine. "
+                "Marginaaltehnoloogia: ajaloolise tootmisreaktsiooni hinnang, mitte tuvastatud börsipakkumine. "
                 "Sarnase hinnataseme ja kellaajaga ajaloolistes tundides võrreldakse juhitava tootmise muutust hinnamuutusega. "
-                "Kulu + reaktsioon = kaks kooskõlalist signaali; tootmisreaktsioon = üks statistiline signaal; "
+                "Prognoos + reaktsioon = sarnane prognoositud tarbimine miinus avaldatud tuule/päikese prognoos ja tootmisreaktsioon; kulu lisandudes kolm kooskõlalist signaali. Kulu + reaktsioon = kaks signaali; tootmisreaktsioon = üks statistiline signaal; "
                 "lai võrdlus või ainult kuluvaste = nõrgem tõend. Võrdse hinnaga ühendatud tsoonide puhul jääb päritolu lahtiseks. "
                 "Protsendid on kõigist tarnepäeva 15-minuti perioodidest (mitme hinnatsooni riigis tsooni-perioodidest); kuvatud on kuni kolm suurimat üksikkandidaati ja kaks suurimat konkureerivate kandidaatide kombinatsiooni. "
                 "Tuule, päikese, tarbimise ja importpakkumiste tegelikku marginaalsust selle meetodiga ei tuvastata."
@@ -1781,12 +1781,12 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 if _mr:
                     st.caption(f"Arvutatud {_mr.get('generated_at','')[:16]} UTC · ajalooline periood {_mr.get('history_from')}–{_mr.get('history_to')}")
                     _val=[{"Piirkond":z,"Hinnaperioode":v["price_periods"],"Kandidaadiga":v["candidate_periods"],
-                           "Tegelik toodang teada":v["actual_known"],"Vähemalt üks kandidaat töötas":v["at_least_one_operating"]}
+                           "Tegelik toodang teada":v["actual_known"],"Vähemalt üks kandidaat töötas":v["at_least_one_operating"],"Prognoosiga kontrollitud":v.get("forecast_conditioned"),"Prognoosiga kandidaat töötas":v.get("forecast_operating"),"Prognoosita kandidaat töötas":v.get("baseline_operating"),"Prognoosita tegelik toodang teada":v.get("baseline_actual_known")}
                           for z,v in _mr.get("validation",{}).items()]
                     if _val:st.dataframe(pd.DataFrame(_val),hide_index=True,use_container_width=True)
                     st.caption("Viimase 7 ajaloolise päeva kontroll: kandidaadi töötamine ei tõesta marginaalpakkumist; kuluarvutus kasutab EEX D−2 või kuni 3 päeva vanemat proksit.")
                     _zone_rows=[{"Tarnepäev":d,"Hinnapiirkond":z,"Hinnaperioode":v["price_periods"],
-                                 "Ajaloolisi hinnamuutusi":v["historical_events"],"Kandidaadiga":v["candidate_periods"],
+                                 "Ajaloolisi hinnamuutusi":v["historical_events"],"Tootmisallikas":v.get("production_source","ENTSO-E A75"),"Prognoosiga perioode":v.get("residual_forecast_periods"),"Ajaloolisi hinnaperioode":v.get("historic_price_periods"),"Ajaloolisi tootmisperioode":v.get("historic_production_periods"),"Kandidaadiga":v["candidate_periods"],
                                  "Kokku":v["periods"]} for d,zones in _mr.get("days",{}).items() for z,v in zones.items()]
                     if _zone_rows:st.dataframe(pd.DataFrame(_zone_rows),hide_index=True,use_container_width=True)
                 else:
@@ -1795,7 +1795,8 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
             st.markdown("[IEA marginaalse tootmismuutuse meetod](https://www.iea.org/files/e604f400-037e-43c3-88de-6bcb7af3e064/Real-timeCO2emissionsfromelectricity-documentation.pdf) · "
                         "[ZEW metoodika](https://www.zew.de/fileadmin/FTP/dp/dp19031.pdf) · "
                         "[ENTSO-E Transparency Platform](https://transparency.entsoe.eu/) · "
-                        "[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices)")
+                        "[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices) · "
+                        "[Fraunhofer Energy-Charts (CC BY 4.0)](https://www.energy-charts.info/api.html)")
             if not eu_da_status.get("ok"):
                 st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
             elif eu_da_snapshot.get("updated_at"):
