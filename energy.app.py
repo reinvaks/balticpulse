@@ -1126,7 +1126,7 @@ def _eu_marginal_screening(df,date_str):
     from collections import Counter
     try:
         report=json.loads((Path(__file__).resolve().parent/"data/marginal_response.json").read_text(encoding="utf-8"))
-        day=report.get("days",{}).get(date_str,{}) if report.get("model") in ("response-v3","response-v4") else {}
+        day=report.get("days",{}).get(date_str,{}) if report.get("model") in ("response-v3","response-v4","response-v5") else {}
     except (OSError,ValueError):
         day={}
     result={}
@@ -1142,6 +1142,9 @@ def _eu_marginal_screening(df,date_str):
             continue
         counts=Counter(); alternatives=Counter(); evidence=Counter()
         total=len(zones)*len(_np_expected_intervals(date_str));covered=linked=0
+        umm_applied=sum(v.get("umm",{}).get("applied_periods",0) for v in raw)
+        umm_unresolved=sum(v.get("umm",{}).get("unresolved_periods",0) for v in raw)
+        umm_complete=report.get("umm",{}).get(date_str,{}).get("complete",False)
         for v in raw:
             counts.update(v["candidates"]); alternatives.update(v["alternatives"])
             evidence.update(v["evidence"])
@@ -1154,7 +1157,7 @@ def _eu_marginal_screening(df,date_str):
         if alts:top=(top+" · " if top else "")+"Konkureerivad: "+alts
         result[row["iso3"]]={"tech":top or ("Mittepositiivne hind" if evidence.get("mittepositiivne hind")==total else "Tõendeid vähe"),
            "evidence":" · ".join(f"{k} {pct(v)}" for k,v in evidence.most_common() if v),
-           "coverage":f"{pct(covered)} · seotud hind {pct(linked)}"}
+           "coverage":f"{pct(covered)} · seotud hind {pct(linked)}"+(f" · UMM arvestatud {pct(umm_applied)}; lahendamata {pct(umm_unresolved)}" if umm_complete else " · UMM kontrollimata")}
     return result
 
 
@@ -1770,7 +1773,7 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 "Prognoos + reaktsioon = sarnane prognoositud tarbimine miinus avaldatud tuule/päikese prognoos ja tootmisreaktsioon; kulu lisandudes kolm kooskõlalist signaali. Kulu + reaktsioon = kaks signaali; tootmisreaktsioon = üks statistiline signaal; "
                 "lai võrdlus või ainult kuluvaste = nõrgem tõend. Võrdse hinnaga ühendatud tsoonide puhul jääb päritolu lahtiseks. "
                 "Protsendid on kõigist tarnepäeva 15-minuti perioodidest (mitme hinnatsooni riigis tsooni-perioodidest); kuvatud on kuni kolm suurimat üksikkandidaati ja kaks suurimat konkureerivate kandidaatide kombinatsiooni. "
-                "Tuule, päikese, tarbimise ja importpakkumiste tegelikku marginaalsust selle meetodiga ei tuvastata."
+                "UMM arvestab enne D−1 kell 12 Kesk-Euroopa aja järgi avaldatud tootmiskatkestusi; seadme ajaloo puudumisel piiratakse tehnoloogia nominaalvõimsust. Tuule, päikese, tarbimise ja importpakkumiste tegelikku marginaalsust selle meetodiga ei tuvastata."
             )
             with st.expander("Mudeli andmekate ja ajalooline kontroll"):
                 import json
