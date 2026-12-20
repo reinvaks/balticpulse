@@ -18,6 +18,7 @@ import requests
 from validate_marginal import M, fetch_range, grid_for
 from fetch_entsoe_day_ahead_map import COUNTRIES
 from energy_sources import fetch_elering_prices, fetch_eex_eua_auction
+from umm_availability import prepare as prepare_umm, interval_units, constrain
 
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/"data/marginal_response.json"
@@ -283,7 +284,7 @@ def main():
                     checked=v.combine_first(p).mask(v.notna()&p.notna()&v.sub(p).abs().gt(.10))
                     price[z]=pd.concat([price[z].loc[~price[z].index.isin(grid)],checked]).sort_index()
         except Exception:pass
-    report={"model":"response-v4","generated_at":datetime.now(timezone.utc).isoformat(),
+    report={"model":"response-v5","generated_at":datetime.now(timezone.utc).isoformat(),
             "history_from":str(start.date()),"history_to":str((hist_end-pd.Timedelta(minutes=15)).date()),
             "days":{},"validation":{}}
     # Past-only holdout: train on first 14 days, test final seven. Compare
@@ -317,15 +318,56 @@ def main():
                                  "baseline_candidate_periods":base_matched,"baseline_actual_known":base_known,
                                  "baseline_operating":base_operating,"forecast_conditioned":conditioned,
                                  "forecast_actual_known":cond_known,"forecast_operating":cond_operating}
+    # Reconstruct the UMM knowledge available before each day-ahead auction.
+    # A failure is an explicit coverage gap, not an assertion of no outages.
+    try:
+        notices,umm_meta,umm_caps,unit_hist=prepare_umm(token,days,grid_for,ZONES,train_grid,raw,M,M["_marginal_xml_series"])
+    except Exception as exc:
+        print("UMM integration failed:",type(exc).__name__)
+        notices={d:[] for d in days}
+        umm_meta={d:{"complete":False,"error":type(exc).__name__} for d in days}
+        umm_caps={};unit_hist={}
+    report["umm"]=umm_meta
     for day in days:
         grid=grid_for(day); gas,eua=fuel_inputs(day); result={}
         zone_prices={z:price[z].reindex(grid) for z in ZONES}
-        labels={}
+        labels={}; umm_stats={}
         for z in ZONES:
-            ev,out=profiles[z]
-            bands=cost_bands(z,day,gas,eua)
-            labels[z]=[classify(ev,out,p,t.tz_convert("Europe/Stockholm").hour,bands,residual[z].get(t))
-                       for t,p in zone_prices[z].items()]
+            ev,out=profiles[z]; bands=cost_bands(z,day,gas,eua)
+            baseline=raw.get((z,"actual"),{})
+            cap=umm_caps.get((z,pd.Timestamp(day).year),{})
+            zone_notices=[r for r in notices.get(day,[]) if r["zone"]==z]
+            cache={}; labels[z]=[]; stats=Counter(); details={}
+            for t,p in zone_prices[z].items():
+                rr=interval_units(zone_notices,t)
+                sig=tuple(sorted((r["eic"] or r["name"],r["code"] or "",r["loss"],
+                                  r["available"] if r["available"] is not None else -1) for r in rr))
+                current_ev,current_out=ev,out
+                if rr:
+                    stats["affected_periods"]+=1
+                    if sig not in cache:
+                        adjusted,d=constrain(baseline,rr,cap,unit_hist,train_grid)
+                        # Refit with the affected units removed/limited, rather
+                        # than just deleting the entire technology.
+                        prof=events(price[z].reindex(train_grid),adjusted,residual[z]) if d["exact"] or d["clipped"] or d["blocked"] else (ev,out)
+                        cache[sig]=(*prof,d)
+                    current_ev,current_out,d=cache[sig]
+                    if d["exact"] or d["clipped"] or d["blocked"]:stats["applied_periods"]+=1
+                    if d["exact"]:stats["unit_history_periods"]+=1
+                    if d["clipped"]:stats["capacity_ceiling_periods"]+=1
+                    if d["unresolved"]:stats["unresolved_periods"]+=1
+                    if d["blocked"]:stats["zero_capacity_periods"]+=1
+                    for r in rr:
+                        k=r["eic"] or r["name"]
+                        item=details.setdefault(k,{"name":r["name"],"code":r["code"],"max_unavailable_mw":0,
+                                                   "full_outage_periods":0,"url":r["url"]})
+                        item["max_unavailable_mw"]=max(item["max_unavailable_mw"],r["loss"])
+                        if r["available"]==0:item["full_outage_periods"]+=1
+                label=classify(current_ev,current_out,p,t.tz_convert("Europe/Stockholm").hour,bands,residual[z].get(t))
+                labels[z].append(label)
+            umm_stats[z]={**stats,"units":list(details.values()),"feed_complete":umm_meta[day].get("complete",False),
+                          "capacity_types":len(cap)}
+
         for z in ZONES:
             if not zone_prices[z].notna().any():continue
             zs=[b if a==z else a for a,b in EDGES if z in (a,b)]
@@ -345,6 +387,7 @@ def main():
             result[z]["price_mean"]=round(float(zone_prices[z].mean()),2)
             result[z]["price_periods"]=int(zone_prices[z].notna().sum())
             result[z]["historical_events"]=len(profiles[z][0])
+            result[z]["umm"]=umm_stats[z]
             result[z]["production_source"]=source[z]
             result[z]["residual_forecast_periods"]=int(residual[z].reindex(grid).notna().sum())
             result[z]["historic_price_periods"]=int(price[z].reindex(train_grid).notna().sum())
