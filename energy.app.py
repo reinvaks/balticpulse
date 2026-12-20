@@ -1147,12 +1147,14 @@ def _eu_marginal_screening(df,date_str):
             evidence.update(v["evidence"])
             covered+=v["candidate_periods"];linked+=v["coupled_periods"]
         if len(raw)<len(zones):evidence["töötlemata tsooni-perioodid"]+=(len(zones)-len(raw))*len(_np_expected_intervals(date_str))
-        top=" · ".join(f"{k} {n}" for k,n in counts.most_common(3))
-        alts=" · ".join(f"{k} {n}" for k,n in alternatives.most_common(2))
+        def pct(n):
+            return f"{100*n/total:.1f}%".replace(".",",") if total else "—"
+        top=" · ".join(f"{k} {pct(n)}" for k,n in counts.most_common(3))
+        alts=" · ".join(f"{k} {pct(n)}" for k,n in alternatives.most_common(2))
         if alts:top=(top+" · " if top else "")+"Konkureerivad: "+alts
         result[row["iso3"]]={"tech":top or ("Mittepositiivne hind" if evidence.get("mittepositiivne hind")==total else "Tõendeid vähe"),
-           "evidence":" · ".join(f"{k} {v}" for k,v in evidence.most_common() if v),
-           "coverage":f"{covered}/{total} · seotud hind {linked}/{total}"}
+           "evidence":" · ".join(f"{k} {pct(v)}" for k,v in evidence.most_common() if v),
+           "coverage":f"{pct(covered)} · seotud hind {pct(linked)}"}
     return result
 
 
@@ -1269,9 +1271,9 @@ def _render_eu_price_map(df: pd.DataFrame, title: str, marginal_screening=None):
     table = ranking[["Koht", "country", "price_eur_mwh"]].copy()
     table.columns = ["Koht", "Riik", "Hind €/MWh"]
     if marginal_screening is not None:
-        for key, label in (("tech","Hinnakujunemise kandidaadid (perioode)"),
-                           ("evidence","Tõendi liik (perioode)"),
-                           ("coverage","Kandidaadiga / kõik · seotud hind")):
+        for key, label in (("tech","Hinnakujunemise kandidaadid (%)"),
+                           ("evidence","Tõendi liik (%)"),
+                           ("coverage","Kandidaadiga (%) · seotud hind (%)")):
             table[label] = ranking["iso3"].map(lambda iso: marginal_screening.get(iso,{}).get(key,"—"))
     style = table.style.format({"Hind €/MWh": "{:.2f}"})
     if not ee.empty:
@@ -1767,7 +1769,7 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 "Sarnase hinnataseme ja kellaajaga ajaloolistes tundides võrreldakse juhitava tootmise muutust hinnamuutusega. "
                 "Kulu + reaktsioon = kaks kooskõlalist signaali; tootmisreaktsioon = üks statistiline signaal; "
                 "lai võrdlus või ainult kuluvaste = nõrgem tõend. Võrdse hinnaga ühendatud tsoonide puhul jääb päritolu lahtiseks. "
-                "Mitme hinnatsooni riikides on loend tsooni-perioodides, mitte riigi 15-minutilistes ajavahemikes. "
+                "Protsendid on kõigist tarnepäeva 15-minuti perioodidest (mitme hinnatsooni riigis tsooni-perioodidest); kuvatud on kuni kolm suurimat üksikkandidaati ja kaks suurimat konkureerivate kandidaatide kombinatsiooni. "
                 "Tuule, päikese, tarbimise ja importpakkumiste tegelikku marginaalsust selle meetodiga ei tuvastata."
             )
             with st.expander("Mudeli andmekate ja ajalooline kontroll"):
