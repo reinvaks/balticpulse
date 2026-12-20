@@ -655,7 +655,177 @@ def _eu_map_df(payload: dict, date_str: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _render_eu_price_map(df: pd.DataFrame, title: str):
+
+# v1: Price-based screening only, not a reconstruction of the SDAC order book.
+# Price compatibility is explicitly distinguished from the marginal technology.
+NP_PORTAL_ZONES = {
+    "AT": "AT", "BE": "BE", "BG": "BG", "DE-LU": "GER",
+    "DK1": "DK1", "DK2": "DK2", "EE": "EE", "FI": "FI", "FR": "FR",
+    "LV": "LV", "LT": "LT", "NL": "NL", "PL": "PL", "RO": "TEL",
+    "SI": "ELES", "SE1": "SE1", "SE2": "SE2", "SE3": "SE3", "SE4": "SE4",
+}
+NP_PRICE_URL = "https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices"
+
+def _np_expected_intervals(date_str):
+    # Nord Pool delivery day is CET/CEST, not the Tallinn calendar day.
+    start = pd.Timestamp(date_str, tz="Europe/Stockholm")
+    end = start + pd.DateOffset(days=1)
+    return pd.date_range(start.tz_convert("UTC"), end.tz_convert("UTC"),
+                         freq="15min", inclusive="left")
+
+
+def _np_portal_series(payload, zones, date_str):
+    """Accept only a complete 15-minute delivery day; never fill gaps."""
+    expected = _np_expected_intervals(date_str)
+    result = {}
+    if not isinstance(payload, dict) or str(payload.get("currency", "")).upper() != "EUR":
+        return result
+    entries = payload.get("multiAreaEntries") or []
+    if not isinstance(entries, list):
+        return result
+    rows = {zone: {} for zone in zones}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        start = pd.to_datetime(entry.get("deliveryStart"), utc=True, errors="coerce")
+        end = pd.to_datetime(entry.get("deliveryEnd"), utc=True, errors="coerce")
+        if pd.isna(start) or pd.isna(end) or end - start != pd.Timedelta(minutes=15) or start not in expected:
+            continue
+        values = entry.get("entryPerArea") or {}
+        if not isinstance(values, dict):
+            continue
+        for zone in zones:
+            value = pd.to_numeric(values.get(NP_PORTAL_ZONES[zone]), errors="coerce")
+            if pd.notna(value) and -10000 < value < 10000:
+                # Duplicate conflicting intervals invalidate the entire zone.
+                old = rows[zone].get(start)
+                rows[zone][start] = float(value) if old is None or old == value else float("nan")
+    for zone, data in rows.items():
+        series = pd.Series(data, dtype=float).reindex(expected)
+        if series.notna().all():
+            result[zone] = series
+    return result
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def _load_np_screening_prices(date_str, zones):
+    import requests
+    wanted = [z for z in zones if z in NP_PORTAL_ZONES]
+    result = {}
+    if wanted:
+        try:
+            response = requests.get(NP_PRICE_URL, params={
+                "date": date_str, "market": "DayAhead", "currency": "EUR",
+                "deliveryArea": ",".join(NP_PORTAL_ZONES[z] for z in wanted),
+            }, timeout=(4, 12))
+            response.raise_for_status()
+            result = _np_portal_series(response.json(), wanted, date_str)
+        except (requests.RequestException, ValueError, TypeError):
+            pass
+    # Elering republishes Nord Pool results for these four zones. Its interval
+    # data must pass the same CET-day completeness checks.
+    missing = [z for z in ("EE", "LV", "LT", "FI") if z in wanted and z not in result]
+    if missing:
+        try:
+            expected = _np_expected_intervals(date_str)
+            data, status = fetch_elering_prices(expected[0].to_pydatetime(),
+                (expected[-1] + pd.Timedelta(minutes=15)).to_pydatetime())
+            if status.ok and not data.empty:
+                for zone in missing:
+                    rows = data.loc[data["region"] == zone, ["time_utc", "price"]].copy()
+                    counts = rows.groupby("time_utc")["price"].nunique()
+                    if (counts > 1).any():
+                        continue
+                    series = rows.drop_duplicates("time_utc").set_index("time_utc")["price"].reindex(expected)
+                    if series.notna().all() and series.between(-10000, 10000).all():
+                        result[zone] = series
+        except Exception:
+            pass
+    return result
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def _load_gas_screening_inputs():
+    # Fetch only on the Europe map route. Never carry a stale gas day forward.
+    def get_gas(area):
+        try:
+            df, status = fetch_eex_ngp_current(area)
+            return area, df if status.ok else pd.DataFrame()
+        except Exception:
+            return area, pd.DataFrame()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        gas = dict(pool.map(get_gas, ("TTF", "LVA-EST", "FIN", "LTU")))
+    try:
+        eua, status = fetch_eex_eua_auction()
+        if not status.ok:
+            eua = pd.DataFrame()
+    except Exception:
+        eua = pd.DataFrame()
+    return gas, eua
+
+
+def _gas_cost_range(zone, date_str, gas_frames, eua):
+    # Regional NGP preferred; TTF is a proxy for other European markets.
+    # Assumptions: CCGT fuel efficiency 45–60%, natural gas 0.202 tCO2/MWh
+    # thermal, variable O&M 2–5 EUR/MWh; no start-up costs / opportunity cost.
+    gas_area = {"EE": "LVA-EST", "LV": "LVA-EST", "LT": "LTU", "FI": "FIN"}.get(zone, "TTF")
+    gas = gas_frames.get(gas_area, pd.DataFrame())
+    if gas.empty or eua.empty:
+        return None
+    d = pd.Timestamp(date_str).date()
+    vals = gas.loc[pd.to_datetime(gas["delivery_date"], errors="coerce").dt.date == d, "price_eur_mwh"]
+    # EUA: latest primary auction not after the day-ahead auction date,
+    # no older than seven calendar days. No future information.
+    cutoff = pd.Timestamp(date_str) - pd.Timedelta(days=1)
+    e = eua.copy()
+    e["date"] = pd.to_datetime(e["date"], errors="coerce").dt.normalize()
+    e = e.loc[e["date"].between(cutoff - pd.Timedelta(days=7), cutoff)].sort_values("date")
+    if vals.empty or e.empty:
+        return None
+    g = float(vals.iloc[-1])
+    c = float(e.iloc[-1]["price_eur_tco2"])
+    if not 0 < g < 500 or not 0 < c < 500:
+        return None
+    return (g + 0.202*c)/0.60 + 2, (g + 0.202*c)/0.45 + 5
+
+
+def _marginal_price_screen(zones_text, daily_price, date_str, price_series, gas_frames, eua):
+    zones = [z.strip() for z in str(zones_text).split(",") if z.strip()]
+    if not zones or any(z not in price_series for z in zones):
+        return "Määramata – NP andmed puuduvad"
+    # Country ranking is based on the ENTSO-E snapshot. Check that the
+    # corresponding Nord Pool delivery day and arithmetic zone price agree.
+    means = [float(price_series[z].mean()) for z in zones]
+    if abs(sum(means)/len(means) - float(daily_price)) > 1.0:
+        return "Määramata – hinnaerinevus"
+    hits = total = 0
+    for z in zones:
+        interval_prices = price_series[z]
+        band = _gas_cost_range(z, date_str, gas_frames, eua)
+        if band is None:
+            return "Määramata – kütuseandmed puuduvad"
+        total += len(interval_prices)
+        hits += int(interval_prices.between(*band).sum())
+    if total == 0:
+        return "Määramata"
+    share = 100 * hits / total
+    if share >= 50:
+        return f"Gaas? · {share:.0f}% (kuluvaste)"
+    return f"Määramata · gaasikulu vaste {share:.0f}%"
+
+
+def _eu_marginal_screening(df, date_str):
+    if df.empty:
+        return {}
+    zones = tuple(sorted({z.strip() for value in df["zones"].dropna()
+                          for z in str(value).split(",") if z.strip()}))
+    prices = _load_np_screening_prices(date_str, zones)
+    gas, eua = _load_gas_screening_inputs() if prices else ({}, pd.DataFrame())
+    return {row["iso3"]: _marginal_price_screen(row["zones"], row["price_eur_mwh"],
+             date_str, prices, gas, eua) for _, row in df.iterrows()}
+
+
+def _render_eu_price_map(df: pd.DataFrame, title: str, marginal_screening=None):
     if df.empty:
         st.info(f"{title}: andmed pole snapshot'is saadaval.")
         return
@@ -767,6 +937,8 @@ def _render_eu_price_map(df: pd.DataFrame, title: str):
         st.caption("Eesti hind puudub, kohta ei saa määrata.")
     table = ranking[["Koht", "country", "price_eur_mwh"]].copy()
     table.columns = ["Koht", "Riik", "Hind €/MWh"]
+    if marginal_screening is not None:
+        table["Hinda määranud tehnoloogia (hinnang)"] = ranking["iso3"].map(marginal_screening).fillna("Määramata")
     style = table.style.format({"Hind €/MWh": "{:.2f}"})
     if not ee.empty:
         style = style.set_properties(subset=pd.IndexSlice[ee.index.tolist(), :], **{"background-color": "#cfeaff", "color": "#102c48"})
@@ -1250,12 +1422,25 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
             _map_tomorrow = _eu_map_df(eu_da_snapshot, _tomorrow_str)
             _m1, _m2 = st.columns(2)
             with _m1:
-                _render_eu_price_map(_map_today, f"Täna · {today:%d.%m.%Y}")
+                _render_eu_price_map(_map_today, f"Täna · {today:%d.%m.%Y}", _eu_marginal_screening(_map_today, _today_str))
             with _m2:
                 if not _map_tomorrow.empty:
-                    _render_eu_price_map(_map_tomorrow, f"Homme · {tomorrow:%d.%m.%Y}")
+                    _render_eu_price_map(_map_tomorrow, f"Homme · {tomorrow:%d.%m.%Y}", _eu_marginal_screening(_map_tomorrow, _tomorrow_str))
                 else:
                     st.info("Homse päeva hindu pole veel andmeallikas saadaval.")
+            st.caption(
+                "Tehnoloogiaindikaator (v1): Gaas? = vähemalt 50% Nord Pooli 15 min "
+                "hinnaperioodidest jääb CCGT hinnangulisse muutuvkulu vahemikku; "
+                "protsent on kuluvaste, mitte tõendatud hinnakujunduse osakaal. "
+                "Mitme hinnapiirkonna puhul on perioodid võrdselt kaalutud. "
+                "Kulu: (EEX NGP + 0,202 × EUA) / kasutegur 45–60% + 2–5 €/MWh. "
+                "Puuduvate või lahknevate andmete korral määramata. "
+                "Nord Pool ei avalda marginaalpakkumise tehnoloogiat; "
+                "tootmisprognoosid ja ülekandevood ei ole v1 mudelis veel arvestatud."
+            )
+            st.markdown("[Nord Pool päev-ette hinnad](https://data.nordpoolgroup.com/auction/day-ahead/prices) · "
+                        "[Elering NPS](https://dashboard.elering.ee/) · "
+                        "[Nord Pool hinnakujundus](https://www.nordpoolgroup.com/en/trading/Day-ahead-trading/Price-calculation/)")
             if not eu_da_status.get("ok"):
                 st.warning(f"EL hinnakaardi snapshot: {eu_da_status.get('error')}")
             elif eu_da_snapshot.get("updated_at"):
