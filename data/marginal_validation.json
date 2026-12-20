@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "model": "ZEW-pilot-v2",
+  "generated_at": "2026-12-20T11:37:19.243817+00:00",
+  "from": "2026-11-21",
+  "to": "2026-12-18",
+  "days_requested": 28,
+  "fuel_policy": "EEX final NGP D-2, EUA latest auction <= D-2; retrospective proxy, not contemporaneous gas bids",
+  "validation_scope": "Independent price publication check and actual-generation corroboration, NOT true marginal auction labels. Archived forecasts may have been revised.",
+  "regions": [
+    {
+      "zone": "EE",
+      "periods": 2688,
+      "price_checked": 2688,
+      "forecast_valid": 0,
+      "local": 0,
+      "profile_periods": 768,
+      "fuel_periods": 2688,
+      "targets": {}
+    },
+    {
+      "zone": "LV",
+      "periods": 2688,
+      "price_checked": 2016,
+      "forecast_valid": 0,
+      "local": 0,
+      "profile_periods": 672,
+      "fuel_periods": 2688,
+      "targets": {}
+    },
+    {
+      "zone": "LT",
+      "periods": 2688,
+      "price_checked": 2016,
+      "forecast_valid": 0,
+      "local": 0,
+      "profile_periods": 768,
+      "fuel_periods": 2688,
+      "targets": {}
+    },
+    {
+      "zone": "FI",
+      "periods": 2688,
+      "price_checked": 2016,
+      "forecast_valid": 0,
+      "local": 0,
+      "profile_periods": 192,
+      "fuel_periods": 2688,
+      "targets": {}
+    }
+  ],
+  "inputs": {
+    "EE": {
+      "price": 2688,
+      "load": 2016,
+      "generation": 1920,
+      "renewables": 2496,
+      "position": 0,
+      "actual": 32256,
+      "capacity_types": 21
+    },
+    "LV": {
+      "price": 2016,
+      "load": 1344,
+      "generation": 672,
+      "renewables": 2688,
+      "position": 2016,
+      "actual": 19474,
+      "capacity_types": 0
+    },
+    "LT": {
+      "price": 2016,
+      "load": 2688,
+      "generation": 0,
+      "renewables": 4032,
+      "position": 0,
+      "actual": 30240,
+      "capacity_types": 0
+    },
+    "FI": {
+      "price": 2016,
+      "load": 2016,
+      "generation": 2688,
+      "renewables": 2688,
+      "position": 2688,
+      "actual": 34944,
+      "capacity_types": 13
+    },
+    "elering_rows": 10768,
+    "gas_archive_rows": 241,
+    "eua_rows": 214
+  },
+  "status": "insufficient_inputs_or_no_dual_matches",
+  "total_periods": 10752,
+  "forecast_valid_periods": 0,
+  "dual_matches": 0
+}
