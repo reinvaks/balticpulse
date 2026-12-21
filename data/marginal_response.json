@@ -1,888 +1,9 @@
 {
   "model": "response-v5",
-  "generated_at": "2026-12-21T16:09:31.735414+00:00",
-  "history_from": "2026-11-27",
-  "history_to": "2026-12-18",
+  "generated_at": "2026-12-21T23:26:33.423466+00:00",
+  "history_from": "2026-11-28",
+  "history_to": "2026-12-19",
   "days": {
-    "2026-12-21": {
-      "AT": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 27,
-        "price_mean": 198.65,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "BE": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 25,
-        "price_mean": 190.93,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "COO 3",
-              "code": null,
-              "max_unavailable_mw": 145.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/b0a01245-0070-4c06-87f0-794d10ecc107/7"
-            },
-            {
-              "name": "COO 1",
-              "code": null,
-              "max_unavailable_mw": 175.0,
-              "full_outage_periods": 67,
-              "url": "https://umm.nordpoolgroup.com/#/messages/b2fc5633-14ec-4f69-8ec1-1cfbd3fc5f6a/2"
-            },
-            {
-              "name": "COO 2",
-              "code": null,
-              "max_unavailable_mw": 175.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/64b3d503-6bdc-4bb6-ba97-1c3d660f7b72/4"
-            },
-            {
-              "name": "FLEMALLE TH1",
-              "code": null,
-              "max_unavailable_mw": 870.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/310f0899-c62d-4f20-a110-566f65009ff5/1"
-            },
-            {
-              "name": "RODENHUIZE 4",
-              "code": null,
-              "max_unavailable_mw": 205.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/8db72492-59f0-4e90-8578-0abdba2d5354/9"
-            },
-            {
-              "name": "DOEL 1",
-              "code": null,
-              "max_unavailable_mw": 445.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/a6fd4376-2f85-408c-8de5-a82f0066be59/2"
-            },
-            {
-              "name": "DOEL 3",
-              "code": null,
-              "max_unavailable_mw": 1006.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/f19f18e3-9e4c-4b37-81f4-7bd3c30b7634/2"
-            },
-            {
-              "name": "VILVOORDE 1",
-              "code": null,
-              "max_unavailable_mw": 255.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/937ab00f-4cd1-4aca-9c2d-0ef05594fd28/1"
-            },
-            {
-              "name": "TIHANGE 3",
-              "code": null,
-              "max_unavailable_mw": 1038.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/a305e00b-d7d4-4182-9888-0a29c0ff98c7/1"
-            },
-            {
-              "name": "TIHANGE 1S",
-              "code": null,
-              "max_unavailable_mw": 481.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/bc036df6-2e3c-4ce4-afcf-1e45bedd8218/1"
-            },
-            {
-              "name": "TIHANGE 1N",
-              "code": null,
-              "max_unavailable_mw": 481.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/aa8760ab-59d5-44f3-8ca2-e6324825bf87/1"
-            },
-            {
-              "name": "DOEL 4",
-              "code": null,
-              "max_unavailable_mw": 1039.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/6447f2a0-9455-4a45-b6a3-f1178446258b/1"
-            },
-            {
-              "name": "DOEL 2",
-              "code": null,
-              "max_unavailable_mw": 445.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/91f4ce52-1885-4b94-a694-830364dbd751/1"
-            },
-            {
-              "name": "TIHANGE 2",
-              "code": null,
-              "max_unavailable_mw": 1008.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/d70f9d40-49aa-4a64-9ade-2a72bcd68546/1"
-            },
-            {
-              "name": "Vilvoorde BESS 2",
-              "code": null,
-              "max_unavailable_mw": 100.0,
-              "full_outage_periods": 4,
-              "url": "https://umm.nordpoolgroup.com/#/messages/51f3af4a-f0fc-4bf2-aa79-0ecf6d460935/1"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "BG": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 46,
-        "price_mean": 198.12,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "DE-LU": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 37,
-        "price_mean": 197.83,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "DK1": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 26,
-        "price_mean": 197.29,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "B3",
-              "code": null,
-              "max_unavailable_mw": 192.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/45dbe6ee-f171-4e4c-b9db-c8a5f9bfcd06/20"
-            },
-            {
-              "name": "SKV3",
-              "code": null,
-              "max_unavailable_mw": 269.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/e5e68e2f-d193-4152-a640-1ca5038417d3/12"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "DK2": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 27,
-        "price_mean": 197.7,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "AVV2",
-              "code": null,
-              "max_unavailable_mw": 210.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/faf6f9d5-7e2c-463c-a072-1f99341a8626/1"
-            },
-            {
-              "name": "Blok 4",
-              "code": null,
-              "max_unavailable_mw": 20.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/b81809ae-7e04-48c1-9c41-7a5b3787ed10/9"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "EE": {
-        "periods": 96,
-        "candidates": {
-          "Põlevkivi": 96
-        },
-        "alternatives": {},
-        "evidence": {
-          "kulu + reaktsioon": 29,
-          "lai võrdlus": 67
-        },
-        "candidate_periods": 96,
-        "coupled_periods": 31,
-        "price_mean": 95.97,
-        "price_periods": 96,
-        "historical_events": 200,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "G-1",
-              "code": null,
-              "max_unavailable_mw": 1.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/7cf8091c-0191-465d-b62c-01cbb94744fc/2"
-            },
-            {
-              "name": "G2",
-              "code": null,
-              "max_unavailable_mw": 94.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/68f7745d-1186-492c-9d3d-a93893a2cad8/1"
-            },
-            {
-              "name": "Kirikmae Hybrid",
-              "code": null,
-              "max_unavailable_mw": 63.0,
-              "full_outage_periods": 12,
-              "url": "https://umm.nordpoolgroup.com/#/messages/17023881-c466-4d7b-a975-ebff1dfd938a/3"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "Fraunhofer Energy-Charts (country)",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "FI": {
-        "periods": 96,
-        "candidates": {
-          "Biomass": 72
-        },
-        "alternatives": {
-          "Biomass / Muud juhitavad": 23,
-          "Biomass / Gaas": 1
-        },
-        "evidence": {
-          "tootmisreaktsioon": 61,
-          "lai võrdlus": 35
-        },
-        "candidate_periods": 96,
-        "coupled_periods": 23,
-        "price_mean": 95.89,
-        "price_periods": 96,
-        "historical_events": 117,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "B3",
-              "code": null,
-              "max_unavailable_mw": 130.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/bceb256e-519b-4020-a0c0-dd7dc21f90e8/1"
-            },
-            {
-              "name": "Niinimäki Windfarm",
-              "code": null,
-              "max_unavailable_mw": 130.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/add1dea6-0998-405b-b829-8c3fff041d60/3"
-            },
-            {
-              "name": "Kalistanneva Windfarm",
-              "code": null,
-              "max_unavailable_mw": 82.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/0e62c033-6930-4efb-9f14-1ad528e9684b/1"
-            },
-            {
-              "name": "VuB6",
-              "code": null,
-              "max_unavailable_mw": 80.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/6133a074-3b88-4e8a-b8e1-a425d7be9064/2"
-            },
-            {
-              "name": "VuB4",
-              "code": null,
-              "max_unavailable_mw": 160.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/e9de79d2-d08b-4292-ba47-1277cce83654/2"
-            },
-            {
-              "name": "B2",
-              "code": null,
-              "max_unavailable_mw": 155.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/ec05c86a-2688-4e47-a161-754f8bf67e18/1"
-            },
-            {
-              "name": "Kellosaari",
-              "code": null,
-              "max_unavailable_mw": 120.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/5a91dab9-ebf4-4b75-b327-6f61d22bdeee/2"
-            },
-            {
-              "name": "Salmisaari",
-              "code": null,
-              "max_unavailable_mw": 155.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/418a99a9-cd9c-450d-b360-7b4690148b41/2"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "Fraunhofer Energy-Charts (country)",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "FR": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 25,
-        "price_mean": 179.19,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "SPEM",
-              "code": null,
-              "max_unavailable_mw": 429.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/a66a4323-19c9-4cfd-ba04-d54eaf477d6b/8"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "LV": {
-        "periods": 96,
-        "candidates": {
-          "Gaas (LT)": 7,
-          "Pumphüdro (LT)": 5,
-          "Põlevkivi (EE)": 2
-        },
-        "alternatives": {
-          "Gaas (LT) / Pumphüdro (LT)": 5
-        },
-        "evidence": {
-          "tõendeid vähe": 77,
-          "seotud tsooni kandidaat": 19
-        },
-        "candidate_periods": 19,
-        "coupled_periods": 47,
-        "price_mean": 153.33,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "G02",
-              "code": null,
-              "max_unavailable_mw": 67.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/81c60275-b977-47ce-8005-cca052a2daee/10"
-            },
-            {
-              "name": "G01",
-              "code": null,
-              "max_unavailable_mw": 67.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/5a577a61-bc86-4cb6-84b8-5affea72aae6/2"
-            },
-            {
-              "name": "G03",
-              "code": null,
-              "max_unavailable_mw": 67.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/072fe515-50fa-41b1-885f-cb3205063abe/3"
-            },
-            {
-              "name": "G02",
-              "code": null,
-              "max_unavailable_mw": 89.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/0f0eb767-874a-427c-a88f-2a3f38f2e525/1"
-            },
-            {
-              "name": "G03",
-              "code": null,
-              "max_unavailable_mw": 83.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/9bc2156a-0e73-45c6-8004-78dc48532bc6/9"
-            },
-            {
-              "name": "G04",
-              "code": null,
-              "max_unavailable_mw": 100.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/4667d7e1-8ddf-4860-8c97-3162eb015fe5/4"
-            },
-            {
-              "name": "G05",
-              "code": null,
-              "max_unavailable_mw": 56.0,
-              "full_outage_periods": 36,
-              "url": "https://umm.nordpoolgroup.com/#/messages/60b3259a-8840-4247-b2e7-0167f2e13479/1"
-            },
-            {
-              "name": "G06",
-              "code": null,
-              "max_unavailable_mw": 56.0,
-              "full_outage_periods": 36,
-              "url": "https://umm.nordpoolgroup.com/#/messages/b7013d88-0645-4d53-99bf-890eaab76884/1"
-            },
-            {
-              "name": "G07",
-              "code": null,
-              "max_unavailable_mw": 64.0,
-              "full_outage_periods": 36,
-              "url": "https://umm.nordpoolgroup.com/#/messages/5d0bf6e4-453c-4582-a09a-ff7aaf929159/1"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 0
-      },
-      "LT": {
-        "periods": 96,
-        "candidates": {
-          "Pumphüdro": 59,
-          "Gaas": 24
-        },
-        "alternatives": {
-          "Gaas / Pumphüdro": 12,
-          "Gaas / Muud juhitavad": 1
-        },
-        "evidence": {
-          "lai võrdlus": 47,
-          "kulu + reaktsioon": 11,
-          "tootmisreaktsioon": 38
-        },
-        "candidate_periods": 96,
-        "coupled_periods": 43,
-        "price_mean": 191.92,
-        "price_periods": 96,
-        "historical_events": 79,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "G-9",
-              "code": null,
-              "max_unavailable_mw": 455.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/e00c2908-682d-46df-a9b6-71ea2da14009/6"
-            },
-            {
-              "name": "HA-4G",
-              "code": null,
-              "max_unavailable_mw": 225.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/ed758b33-d609-4232-9513-4029c9f9f9b8/4"
-            },
-            {
-              "name": "G-7",
-              "code": null,
-              "max_unavailable_mw": 300.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/2fc52137-0f98-4b3b-88b2-ea9ff9a52bca/10"
-            },
-            {
-              "name": "Kauno elektrine",
-              "code": null,
-              "max_unavailable_mw": 60.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/1fcb8e3a-3163-4ed9-a8da-11808c6e1d48/8"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "Fraunhofer Energy-Charts (country)",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "NL": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 25,
-        "price_mean": 193.93,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "EEMS 3",
-              "code": null,
-              "max_unavailable_mw": 356.0,
-              "full_outage_periods": 49,
-              "url": "https://umm.nordpoolgroup.com/#/messages/a26a0a0b-aa4c-4402-b02b-1d5f7b4a8825/1"
-            },
-            {
-              "name": "DELESTO 2",
-              "code": null,
-              "max_unavailable_mw": 343.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/ef8c7038-cdc4-4011-a4b1-5a7f0f03ef94/1"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "PL": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 11,
-        "price_mean": 177.98,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "RO": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 46,
-        "price_mean": 198.33,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "SI": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 27,
-        "price_mean": 198.74,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "SE1": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {
-          "Biomass (FI) / Muud juhitavad (FI)": 1
-        },
-        "evidence": {
-          "tõendeid vähe": 95,
-          "seotud tsooni kandidaat": 1
-        },
-        "candidate_periods": 1,
-        "coupled_periods": 1,
-        "price_mean": 89.27,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "SE2": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 0,
-        "price_mean": 93.86,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "SE3": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 0,
-        "price_mean": 151.11,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "Ringhals block 3",
-              "code": null,
-              "max_unavailable_mw": 1081.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/b6cc4473-3c10-4421-88f8-3545a0f94b64/15"
-            },
-            {
-              "name": "Hojum",
-              "code": null,
-              "max_unavailable_mw": 123.0,
-              "full_outage_periods": 0,
-              "url": "https://umm.nordpoolgroup.com/#/messages/1efced16-81e4-4c3b-a5c6-78071939d04a/8"
-            },
-            {
-              "name": "KVV1",
-              "code": null,
-              "max_unavailable_mw": 190.0,
-              "full_outage_periods": 12,
-              "url": "https://umm.nordpoolgroup.com/#/messages/57c6b35b-9d65-4b7b-8a11-bc2a81274084/1"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "SE4": {
-        "periods": 96,
-        "candidates": {
-          "Gaas (LT)": 3
-        },
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 93,
-          "seotud tsooni kandidaat": 3
-        },
-        "candidate_periods": 3,
-        "coupled_periods": 7,
-        "price_mean": 192.86,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "Öresundsverket, Malmö",
-              "code": null,
-              "max_unavailable_mw": 448.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/4cf1eb73-f4e2-4579-8524-48c97588ce37/3"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      },
-      "NO4": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
-        },
-        "candidate_periods": 0,
-        "coupled_periods": 0,
-        "price_mean": 66.97,
-        "price_periods": 96,
-        "historical_events": 0,
-        "umm": {
-          "affected_periods": 96,
-          "unresolved_periods": 96,
-          "units": [
-            {
-              "name": "G4",
-              "code": null,
-              "max_unavailable_mw": 120.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/887e4a2b-6a42-44c8-bd6e-1ded0e9acdeb/12"
-            },
-            {
-              "name": "G2",
-              "code": null,
-              "max_unavailable_mw": 65.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/e70bba4f-a398-4106-834e-4d5d73638563/5"
-            },
-            {
-              "name": "G2",
-              "code": null,
-              "max_unavailable_mw": 150.0,
-              "full_outage_periods": 96,
-              "url": "https://umm.nordpoolgroup.com/#/messages/d57f79c1-a75a-440c-b4a0-0af49de0684f/5"
-            }
-          ],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
-      }
-    },
     "2026-12-22": {
       "AT": {
         "periods": 96,
@@ -1154,19 +275,19 @@
       "EE": {
         "periods": 96,
         "candidates": {
-          "Põlevkivi": 96
+          "Gaas (LV)": 52,
+          "Biomass (FI)": 1
         },
         "alternatives": {},
         "evidence": {
-          "kulu + reaktsioon": 27,
-          "lai võrdlus": 2,
-          "tootmisreaktsioon": 67
+          "tõendeid vähe": 43,
+          "seotud tsooni kandidaat": 53
         },
-        "candidate_periods": 96,
+        "candidate_periods": 53,
         "coupled_periods": 53,
         "price_mean": 165.16,
         "price_periods": 96,
-        "historical_events": 200,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1189,29 +310,30 @@
           "feed_complete": true,
           "capacity_types": 0
         },
-        "production_source": "Fraunhofer Energy-Charts (country)",
+        "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 2016
+        "historic_production_periods": 0
       },
       "FI": {
         "periods": 96,
         "candidates": {
-          "Biomass": 75
+          "Biomass": 56
         },
         "alternatives": {
-          "Biomass / Gaas": 11,
-          "Biomass / Muud juhitavad": 10
+          "Biomass / Muud juhitavad": 15,
+          "Biomass / Gaas": 14,
+          "Biomass / Gaas / Muud juhitavad": 11
         },
         "evidence": {
-          "tootmisreaktsioon": 59,
-          "lai võrdlus": 37
+          "tootmisreaktsioon": 50,
+          "lai võrdlus": 46
         },
         "candidate_periods": 96,
         "coupled_periods": 2,
         "price_mean": 114.82,
         "price_periods": 96,
-        "historical_events": 117,
+        "historical_events": 113,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1309,25 +431,18 @@
       "LV": {
         "periods": 96,
         "candidates": {
-          "Põlevkivi (EE)": 34,
-          "Gaas (LT)": 16,
-          "Pumphüdro (LT)": 9
+          "Gaas": 96
         },
-        "alternatives": {
-          "Pumphüdro (LT) / Põlevkivi (EE)": 13,
-          "Gaas (LT) / Pumphüdro (LT)": 6,
-          "Gaas (LT) / Pumphüdro (LT) / Põlevkivi (EE)": 4,
-          "Gaas (LT) / Põlevkivi (EE)": 1
-        },
+        "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 13,
-          "seotud tsooni kandidaat": 83
+          "tootmisreaktsioon": 48,
+          "kulu + reaktsioon": 48
         },
-        "candidate_periods": 83,
+        "candidate_periods": 96,
         "coupled_periods": 96,
         "price_mean": 185.06,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 127,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1420,30 +535,30 @@
           "feed_complete": true,
           "capacity_types": 0
         },
-        "production_source": "ENTSO-E A75",
+        "production_source": "Fraunhofer Energy-Charts (country)",
         "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 0
+        "historic_production_periods": 2014
       },
       "LT": {
         "periods": 96,
         "candidates": {
-          "Pumphüdro": 53,
-          "Gaas": 29
+          "Pumphüdro": 48,
+          "Gaas": 28
         },
         "alternatives": {
-          "Gaas / Pumphüdro": 14
+          "Gaas / Pumphüdro": 20
         },
         "evidence": {
-          "lai võrdlus": 47,
+          "lai võrdlus": 48,
           "tootmisreaktsioon": 38,
-          "kulu + reaktsioon": 11
+          "kulu + reaktsioon": 10
         },
         "candidate_periods": 96,
         "coupled_periods": 96,
         "price_mean": 185.06,
         "price_periods": 96,
-        "historical_events": 79,
+        "historical_events": 74,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1801,22 +916,11 @@
         "historic_price_periods": 0,
         "historic_production_periods": 0
       }
-    }
+    },
+    "2026-12-23": {}
   },
   "validation": {
     "EE": {
-      "price_periods": 672,
-      "candidate_periods": 672,
-      "actual_known": 672,
-      "at_least_one_operating": 672,
-      "baseline_candidate_periods": 672,
-      "baseline_actual_known": 672,
-      "baseline_operating": 672,
-      "forecast_conditioned": 0,
-      "forecast_actual_known": 0,
-      "forecast_operating": 0
-    },
-    "LV": {
       "price_periods": 672,
       "candidate_periods": 0,
       "actual_known": 0,
@@ -1828,61 +932,48 @@
       "forecast_actual_known": 0,
       "forecast_operating": 0
     },
+    "LV": {
+      "price_periods": 672,
+      "candidate_periods": 671,
+      "actual_known": 671,
+      "at_least_one_operating": 671,
+      "baseline_candidate_periods": 671,
+      "baseline_actual_known": 671,
+      "baseline_operating": 671,
+      "forecast_conditioned": 0,
+      "forecast_actual_known": 0,
+      "forecast_operating": 0
+    },
     "LT": {
       "price_periods": 672,
-      "candidate_periods": 607,
-      "actual_known": 607,
-      "at_least_one_operating": 374,
-      "baseline_candidate_periods": 607,
-      "baseline_actual_known": 607,
-      "baseline_operating": 374,
+      "candidate_periods": 520,
+      "actual_known": 520,
+      "at_least_one_operating": 350,
+      "baseline_candidate_periods": 520,
+      "baseline_actual_known": 520,
+      "baseline_operating": 350,
       "forecast_conditioned": 0,
       "forecast_actual_known": 0,
       "forecast_operating": 0
     },
     "FI": {
       "price_periods": 672,
-      "candidate_periods": 643,
-      "actual_known": 643,
-      "at_least_one_operating": 643,
-      "baseline_candidate_periods": 643,
-      "baseline_actual_known": 643,
-      "baseline_operating": 643,
+      "candidate_periods": 632,
+      "actual_known": 632,
+      "at_least_one_operating": 632,
+      "baseline_candidate_periods": 632,
+      "baseline_actual_known": 632,
+      "baseline_operating": 632,
       "forecast_conditioned": 0,
       "forecast_actual_known": 0,
       "forecast_operating": 0
     }
   },
   "umm": {
-    "2026-12-21": {
-      "messages": 2950,
-      "asof_messages": 903,
-      "after_cutoff": 66,
-      "missing_publication_or_id": 0,
-      "complete": true,
-      "cutoff": "2026-12-20T11:00:00+00:00",
-      "production_segments": 94,
-      "mapped_segments": 0,
-      "unmapped_fuels": {
-        "4": 19,
-        "14": 14,
-        "7": 1,
-        "11": 10,
-        "19": 2,
-        "5": 3,
-        "100": 18,
-        "10": 18,
-        "1": 3,
-        "12": 4,
-        "6": 2
-      },
-      "unit_history_available": 0,
-      "unit_history_query_limit": 32
-    },
     "2026-12-22": {
-      "messages": 2880,
+      "messages": 2885,
       "asof_messages": 896,
-      "after_cutoff": 10,
+      "after_cutoff": 15,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2026-12-21T11:00:00+00:00",
@@ -1900,6 +991,30 @@
         "5": 3,
         "10": 5,
         "100": 20,
+        "6": 2
+      },
+      "unit_history_available": 0,
+      "unit_history_query_limit": 32
+    },
+    "2026-12-23": {
+      "messages": 2851,
+      "asof_messages": 883,
+      "after_cutoff": 0,
+      "missing_publication_or_id": 0,
+      "complete": true,
+      "cutoff": "2026-12-22T11:00:00+00:00",
+      "production_segments": 72,
+      "mapped_segments": 0,
+      "unmapped_fuels": {
+        "7": 1,
+        "11": 10,
+        "5": 3,
+        "10": 5,
+        "100": 21,
+        "4": 11,
+        "12": 4,
+        "1": 2,
+        "14": 13,
         "6": 2
       },
       "unit_history_available": 0,
