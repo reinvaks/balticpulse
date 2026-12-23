@@ -1,17 +1,10 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T10:22:18.717007+00:00",
+  "updated_at": "2026-12-23T17:34:05.451001+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2026-12-23": {
       "countries": [
-        {
-          "country": "Austria",
-          "iso3": "AUT",
-          "price_eur_mwh": 178.86,
-          "zones": "AT",
-          "zone_count": 1
-        },
         {
           "country": "Estonia",
           "iso3": "EST",
@@ -24,6 +17,34 @@
           "iso3": "FIN",
           "price_eur_mwh": 39.81,
           "zones": "FI",
+          "zone_count": 1
+        },
+        {
+          "country": "France",
+          "iso3": "FRA",
+          "price_eur_mwh": 147.05,
+          "zones": "FR",
+          "zone_count": 1
+        },
+        {
+          "country": "Greece",
+          "iso3": "GRC",
+          "price_eur_mwh": 217.2,
+          "zones": "GR",
+          "zone_count": 1
+        },
+        {
+          "country": "Hungary",
+          "iso3": "HUN",
+          "price_eur_mwh": 178.41,
+          "zones": "HU",
+          "zone_count": 1
+        },
+        {
+          "country": "Latvia",
+          "iso3": "LVA",
+          "price_eur_mwh": 151.15,
+          "zones": "LV",
           "zone_count": 1
         },
         {
@@ -48,38 +69,129 @@
           "zone_count": 1
         },
         {
-          "country": "Slovenia",
-          "iso3": "SVN",
-          "price_eur_mwh": 175.45,
-          "zones": "SI",
+          "country": "Romania",
+          "iso3": "ROU",
+          "price_eur_mwh": 226.39,
+          "zones": "RO",
           "zone_count": 1
+        },
+        {
+          "country": "Slovakia",
+          "iso3": "SVK",
+          "price_eur_mwh": 157.6,
+          "zones": "SK",
+          "zone_count": 1
+        },
+        {
+          "country": "Sweden",
+          "iso3": "SWE",
+          "price_eur_mwh": 82.27,
+          "zones": "SE1, SE2, SE3, SE4",
+          "zone_count": 4
         }
       ]
     },
     "2026-12-24": {
-      "countries": []
+      "countries": [
+        {
+          "country": "Estonia",
+          "iso3": "EST",
+          "price_eur_mwh": 110.17,
+          "zones": "EE",
+          "zone_count": 1
+        },
+        {
+          "country": "Finland",
+          "iso3": "FIN",
+          "price_eur_mwh": 69.29,
+          "zones": "FI",
+          "zone_count": 1
+        },
+        {
+          "country": "France",
+          "iso3": "FRA",
+          "price_eur_mwh": 89.38,
+          "zones": "FR",
+          "zone_count": 1
+        },
+        {
+          "country": "Greece",
+          "iso3": "GRC",
+          "price_eur_mwh": 195.01,
+          "zones": "GR",
+          "zone_count": 1
+        },
+        {
+          "country": "Hungary",
+          "iso3": "HUN",
+          "price_eur_mwh": 133.08,
+          "zones": "HU",
+          "zone_count": 1
+        },
+        {
+          "country": "Latvia",
+          "iso3": "LVA",
+          "price_eur_mwh": 110.17,
+          "zones": "LV",
+          "zone_count": 1
+        },
+        {
+          "country": "Lithuania",
+          "iso3": "LTU",
+          "price_eur_mwh": 110.17,
+          "zones": "LT",
+          "zone_count": 1
+        },
+        {
+          "country": "Netherlands",
+          "iso3": "NLD",
+          "price_eur_mwh": 94.57,
+          "zones": "NL",
+          "zone_count": 1
+        },
+        {
+          "country": "Portugal",
+          "iso3": "PRT",
+          "price_eur_mwh": 149.02,
+          "zones": "PT",
+          "zone_count": 1
+        },
+        {
+          "country": "Romania",
+          "iso3": "ROU",
+          "price_eur_mwh": 185.93,
+          "zones": "RO",
+          "zone_count": 1
+        },
+        {
+          "country": "Slovakia",
+          "iso3": "SVK",
+          "price_eur_mwh": 113.95,
+          "zones": "SK",
+          "zone_count": 1
+        },
+        {
+          "country": "Sweden",
+          "iso3": "SWE",
+          "price_eur_mwh": 70.2,
+          "zones": "SE1, SE2, SE3, SE4",
+          "zone_count": 4
+        }
+      ]
     }
   },
   "errors": [
+    "AT: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "BE: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "BG: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "HR: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"7159f25c8a248365dbc695df36990069\",\"timestamp\":\"2026-12-23T10:14:20.899Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "HR: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "CZ: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "DE-LU: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "DE-LU: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"121c3e721114bc1ab29cd06fedea8af8\",\"timestamp\":\"2026-12-23T10:15:16.890Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
-    "DK1: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"1f6788ed68fe9c4d744bf0510fbef2ff\",\"timestamp\":\"2026-12-23T10:15:22.316Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "DE-LU: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "DK1: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "DK2: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "ES: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "FR: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "GR: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "HU: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"de6af11477574cc1d1c3061fcad7b176\",\"timestamp\":\"2026-12-23T10:17:58.821Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
-    "LV: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "PL: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "RO: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"fa3ca36922457b134c820e21fd0f3a93\",\"timestamp\":\"2026-12-23T10:20:07.929Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
-    "SK: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "SE1: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "SE2: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"95a0bb6ca5a4c0ae34de0c410e72ab2e\",\"timestamp\":\"2026-12-23T10:21:28.086Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
-    "SE3: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "SE4: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
+    "SI: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
   ]
 }
