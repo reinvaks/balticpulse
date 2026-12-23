@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-23T02:35:43.268183+00:00",
+  "updated_at": "2026-12-23T10:22:18.717007+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2026-12-23": {
@@ -11,48 +11,6 @@
           "price_eur_mwh": 178.86,
           "zones": "AT",
           "zone_count": 1
-        },
-        {
-          "country": "Belgium",
-          "iso3": "BEL",
-          "price_eur_mwh": 147.91,
-          "zones": "BE",
-          "zone_count": 1
-        },
-        {
-          "country": "Bulgaria",
-          "iso3": "BGR",
-          "price_eur_mwh": 215.41,
-          "zones": "BG",
-          "zone_count": 1
-        },
-        {
-          "country": "Croatia",
-          "iso3": "HRV",
-          "price_eur_mwh": 181.89,
-          "zones": "HR",
-          "zone_count": 1
-        },
-        {
-          "country": "Germany/Luxembourg",
-          "iso3": "DEU",
-          "price_eur_mwh": 147.56,
-          "zones": "DE-LU",
-          "zone_count": 1
-        },
-        {
-          "country": "Luxembourg",
-          "iso3": "LUX",
-          "price_eur_mwh": 147.56,
-          "zones": "DE-LU",
-          "zone_count": 1
-        },
-        {
-          "country": "Denmark",
-          "iso3": "DNK",
-          "price_eur_mwh": 146.72,
-          "zones": "DK1, DK2",
-          "zone_count": 2
         },
         {
           "country": "Estonia",
@@ -69,13 +27,6 @@
           "zone_count": 1
         },
         {
-          "country": "Latvia",
-          "iso3": "LVA",
-          "price_eur_mwh": 151.15,
-          "zones": "LV",
-          "zone_count": 1
-        },
-        {
           "country": "Lithuania",
           "iso3": "LTU",
           "price_eur_mwh": 162.99,
@@ -83,10 +34,10 @@
           "zone_count": 1
         },
         {
-          "country": "Poland",
-          "iso3": "POL",
-          "price_eur_mwh": 162.06,
-          "zones": "PL",
+          "country": "Netherlands",
+          "iso3": "NLD",
+          "price_eur_mwh": 148.3,
+          "zones": "NL",
           "zone_count": 1
         },
         {
@@ -97,32 +48,11 @@
           "zone_count": 1
         },
         {
-          "country": "Romania",
-          "iso3": "ROU",
-          "price_eur_mwh": 226.39,
-          "zones": "RO",
-          "zone_count": 1
-        },
-        {
-          "country": "Slovakia",
-          "iso3": "SVK",
-          "price_eur_mwh": 157.6,
-          "zones": "SK",
-          "zone_count": 1
-        },
-        {
           "country": "Slovenia",
           "iso3": "SVN",
           "price_eur_mwh": 175.45,
           "zones": "SI",
           "zone_count": 1
-        },
-        {
-          "country": "Sweden",
-          "iso3": "SWE",
-          "price_eur_mwh": 82.27,
-          "zones": "SE1, SE2, SE3, SE4",
-          "zone_count": 4
         }
       ]
     },
@@ -131,11 +61,25 @@
     }
   },
   "errors": [
+    "BE: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "BG: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "HR: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"7159f25c8a248365dbc695df36990069\",\"timestamp\":\"2026-12-23T10:14:20.899Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
     "CZ: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "ES: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"dea376343933047f45af6653ba0e199e\",\"timestamp\":\"2026-12-23T02:30:38.363Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
-    "FR: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"c2f51d69666b7c05813ef01d8a7c210e\",\"timestamp\":\"2026-12-23T02:31:00.049Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "DE-LU: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "DE-LU: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"121c3e721114bc1ab29cd06fedea8af8\",\"timestamp\":\"2026-12-23T10:15:16.890Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "DK1: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"1f6788ed68fe9c4d744bf0510fbef2ff\",\"timestamp\":\"2026-12-23T10:15:22.316Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "DK2: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "ES: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "FR: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
     "GR: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
-    "HU: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"8c4b6608588a7aab62db2cbf18f47642\",\"timestamp\":\"2026-12-23T02:31:30.620Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
-    "NL: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
+    "HU: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"de6af11477574cc1d1c3061fcad7b176\",\"timestamp\":\"2026-12-23T10:17:58.821Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "LV: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "PL: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "RO: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"fa3ca36922457b134c820e21fd0f3a93\",\"timestamp\":\"2026-12-23T10:20:07.929Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "SK: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "SE1: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "SE2: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"95a0bb6ca5a4c0ae34de0c410e72ab2e\",\"timestamp\":\"2026-12-23T10:21:28.086Z\",\"type\":\"error\",\"message\":\"Unable to access serv",
+    "SE3: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "SE4: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
   ]
 }
