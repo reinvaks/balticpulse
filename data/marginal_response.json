@@ -1,6 +1,6 @@
 {
   "model": "response-v5",
-  "generated_at": "2026-12-23T14:25:54.675627+00:00",
+  "generated_at": "2026-12-23T21:40:50.774036+00:00",
   "history_from": "2026-11-29",
   "history_to": "2026-12-20",
   "days": {
@@ -274,19 +274,16 @@
       },
       "EE": {
         "periods": 96,
-        "candidates": {
-          "Põlevkivi": 96
-        },
+        "candidates": {},
         "alternatives": {},
         "evidence": {
-          "tootmisreaktsioon": 92,
-          "lai võrdlus": 4
+          "tõendeid vähe": 96
         },
-        "candidate_periods": 96,
+        "candidate_periods": 0,
         "coupled_periods": 64,
         "price_mean": 141.98,
         "price_periods": 96,
-        "historical_events": 199,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -309,10 +306,10 @@
           "feed_complete": true,
           "capacity_types": 0
         },
-        "production_source": "Fraunhofer Energy-Charts (country)",
+        "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 2016
+        "historic_production_periods": 0
       },
       "FI": {
         "periods": 96,
@@ -401,15 +398,12 @@
       },
       "LV": {
         "periods": 96,
-        "candidates": {
-          "Põlevkivi (EE)": 60
-        },
+        "candidates": {},
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 36,
-          "seotud tsooni kandidaat": 60
+          "tõendeid vähe": 96
         },
-        "candidate_periods": 60,
+        "candidate_periods": 0,
         "coupled_periods": 94,
         "price_mean": 151.26,
         "price_periods": 96,
@@ -777,7 +771,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
+        "historic_price_periods": 672,
         "historic_production_periods": 0
       },
       "NO4": {
@@ -1083,20 +1077,16 @@
       },
       "EE": {
         "periods": 96,
-        "candidates": {
-          "Põlevkivi": 92
-        },
+        "candidates": {},
         "alternatives": {},
         "evidence": {
-          "lai võrdlus": 38,
-          "tootmisreaktsioon": 54,
-          "tõendeid vähe": 4
+          "tõendeid vähe": 96
         },
-        "candidate_periods": 92,
+        "candidate_periods": 0,
         "coupled_periods": 96,
         "price_mean": 109.94,
         "price_periods": 96,
-        "historical_events": 199,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1119,10 +1109,10 @@
           "feed_complete": true,
           "capacity_types": 0
         },
-        "production_source": "Fraunhofer Energy-Charts (country)",
+        "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 2016
+        "historic_production_periods": 0
       },
       "FI": {
         "periods": 96,
@@ -1225,15 +1215,12 @@
       },
       "LV": {
         "periods": 96,
-        "candidates": {
-          "Põlevkivi (EE)": 54
-        },
+        "candidates": {},
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 42,
-          "seotud tsooni kandidaat": 54
+          "tõendeid vähe": 96
         },
-        "candidate_periods": 54,
+        "candidate_periods": 0,
         "coupled_periods": 96,
         "price_mean": 109.94,
         "price_periods": 96,
@@ -1595,7 +1582,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
+        "historic_price_periods": 672,
         "historic_production_periods": 0
       },
       "NO4": {
@@ -1649,12 +1636,12 @@
   "validation": {
     "EE": {
       "price_periods": 672,
-      "candidate_periods": 670,
-      "actual_known": 670,
-      "at_least_one_operating": 670,
-      "baseline_candidate_periods": 670,
-      "baseline_actual_known": 670,
-      "baseline_operating": 670,
+      "candidate_periods": 0,
+      "actual_known": 0,
+      "at_least_one_operating": 0,
+      "baseline_candidate_periods": 0,
+      "baseline_actual_known": 0,
+      "baseline_operating": 0,
       "forecast_conditioned": 0,
       "forecast_actual_known": 0,
       "forecast_operating": 0
@@ -1698,9 +1685,9 @@
   },
   "umm": {
     "2026-12-23": {
-      "messages": 2917,
+      "messages": 2925,
       "asof_messages": 897,
-      "after_cutoff": 47,
+      "after_cutoff": 55,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2026-12-22T11:00:00+00:00",
@@ -1724,9 +1711,9 @@
       "unit_history_query_limit": 32
     },
     "2026-12-24": {
-      "messages": 2874,
+      "messages": 2882,
       "asof_messages": 887,
-      "after_cutoff": 7,
+      "after_cutoff": 15,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2026-12-23T11:00:00+00:00",
