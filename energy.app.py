@@ -1650,13 +1650,37 @@ def _price_table(data, daily=False):
     return wide.reset_index()
 
 
+def _quarter_hour_price_table(data, today, regions):
+    """Show every 15-minute start time without inventing unpublished prices."""
+    tomorrow = today + timedelta(days=1)
+    has_tomorrow = not data.empty and data["time_local"].dt.date.eq(tomorrow).any()
+    start = pd.Timestamp(today, tz=TALLINN)
+    end = pd.Timestamp(today + timedelta(days=2 if has_tomorrow else 1), tz=TALLINN)
+    slots = pd.date_range(start, end, freq="15min", inclusive="left")
+    if data.empty:
+        wide = pd.DataFrame(index=slots, columns=regions, dtype=float)
+    else:
+        wide = data.pivot_table(index="time_local", columns="region", values="price", aggfunc="first")
+        wide = wide.reindex(index=slots, columns=regions)
+    wide.index = wide.index.strftime("%d.%m.%Y %H:%M %Z")
+    wide.index.name = "Eesti aeg"
+    wide = wide.rename(columns={r: f"{COUNTRY_FLAGS[r]} {r}" for r in regions})
+    return wide.reset_index()
+
+
 @st.fragment
-def _interactive_prices(fig, table, key, monthly=False):
+def _interactive_prices(fig, table, key, monthly=False, quarter_hour=False):
     label = "Kuude keskmised" if monthly else "Graafiku hinnad"
     fig.update_traces(mode="lines+markers", marker_size=6 if monthly else 4, selector=dict(type="scatter"))
     fig.update_layout(clickmode="event+select", hovermode="closest")
     event = st.plotly_chart(fig, key=key, use_container_width=True,
                             on_select="rerun", selection_mode="points")
+    if quarter_hour:
+        st.markdown("**Elektrihinnad 15 minuti kaupa (€/MWh)**")
+        st.caption("Eesti aeg · homsed hinnad lisanduvad pärast avaldamist. — = selle 15 minuti algusajale vastavat hinda allikas ei avaldanud; väärtusi ei tuletata.")
+        st.dataframe(table.style.format(precision=2, na_rep="—"), hide_index=True,
+                     use_container_width=True, height=400)
+        return
     clicked = bool(event.selection.points)
     st.caption("Tabeli avamiseks vajuta tulbal või graafiku punktil või kasuta lülitit.")
     signature = str(event.selection.points)
@@ -1746,7 +1770,7 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
                 p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
                 fig = px.line(p, x="time_local", y="price", color="flag", labels={"flag": "Piirkond"})
                 fig.update_layout(yaxis_title="€/MWh", xaxis_title="Aeg (Europe/Tallinn)")
-                _interactive_prices(fig, _price_table(p), "region_spot")
+                _interactive_prices(fig, _quarter_hour_price_table(p, today, selected), "region_spot", quarter_hour=True)
                 source_link("elering_prices")
 
         elif route == "kaart":
@@ -2342,7 +2366,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
                           labels={"price":"€/MWh","time_local":"Eesti aeg","region":""})
             fig.add_vline(x=now_local, line_dash="dash")
             fig.update_layout(height=320, margin=dict(t=20,b=10), legend=dict(orientation="h"))
-            _interactive_prices(fig, _price_table(p), "overview_spot")
+            _interactive_prices(fig, _quarter_hour_price_table(p, now_local.date(), REGIONS), "overview_spot", quarter_hour=True)
         source_link("elering_prices")
     with right:
         st.markdown("#### Gaasihinnad · täna")
@@ -3070,7 +3094,7 @@ def render_dashboard(route):
                 xaxis_tickformat="%d.%m %H:%M",
                 yaxis_title="Hind (€/MWh)",
             )
-            _interactive_prices(fig_price, _price_table(ph), "overview_today")
+            _interactive_prices(fig_price, _quarter_hour_price_table(ph, today, REGIONS), "overview_today", quarter_hour=True)
             source_link("elering_prices")
 
             ee = ph[ph["region"] == "EE"].copy()
