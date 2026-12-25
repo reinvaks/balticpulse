@@ -1650,37 +1650,97 @@ def _price_table(data, daily=False):
     return wide.reset_index()
 
 
-def _quarter_hour_price_table(data, today, regions):
-    """Show every 15-minute start time without inventing unpublished prices."""
-    tomorrow = today + timedelta(days=1)
-    has_tomorrow = not data.empty and data["time_local"].dt.date.eq(tomorrow).any()
-    start = pd.Timestamp(today, tz=TALLINN)
-    end = pd.Timestamp(today + timedelta(days=2 if has_tomorrow else 1), tz=TALLINN)
+def _spot_price_grid(data, first_day, days, regions):
+    """Align published observations to real quarter-hour starts in Tallinn time."""
+    start = pd.Timestamp(first_day, tz=TALLINN)
+    end = pd.Timestamp(first_day + timedelta(days=days), tz=TALLINN)
     slots = pd.date_range(start, end, freq="15min", inclusive="left")
     if data.empty:
-        wide = pd.DataFrame(index=slots, columns=regions, dtype=float)
+        return pd.DataFrame(index=slots, columns=regions, dtype=float)
+    wide = data.pivot_table(index="time_local", columns="region", values="price", aggfunc="first")
+    return wide.reindex(index=slots, columns=regions)
+
+
+def _spot_price_figure(wide, region, now_local, height=330):
+    colors = {"EE": "#2786BF", "LV": "#BE5F49", "LT": "#B38A2A", "FI": "#2A9A82"}
+    x = [(t.timestamp() - wide.index[0].timestamp()) / 60 + 7.5 for t in wide.index]
+    labels = [t.strftime("%d.%m %H:%M %Z") for t in wide.index]
+    current = [(t <= now_local < t + pd.Timedelta(minutes=15)) for t in wide.index]
+    fig = go.Figure()
+    if region == "Võrdlus":
+        for r in wide.columns:
+            fig.add_scatter(x=x, y=wide[r].tolist(), name=f"{COUNTRY_FLAGS[r]} {r}",
+                            mode="lines", line=dict(color=colors[r], width=3 if r == "EE" else 1.8),
+                            customdata=labels, connectgaps=False,
+                            hovertemplate="%{customdata}<br>%{y:.2f} €/MWh<extra>%{fullData.name}</extra>")
     else:
-        wide = data.pivot_table(index="time_local", columns="region", values="price", aggfunc="first")
-        wide = wide.reindex(index=slots, columns=regions)
-    wide.index = wide.index.strftime("%d.%m.%Y %H:%M %Z")
-    wide.index.name = "Eesti aeg"
-    wide = wide.rename(columns={r: f"{COUNTRY_FLAGS[r]} {r}" for r in regions})
-    return wide.reset_index()
+        bar_colors = ["#E1A13B" if active else colors[region] for active in current]
+        fig.add_bar(x=x, y=wide[region].tolist(), width=13, marker_color=bar_colors,
+                    name=f"{COUNTRY_FLAGS[region]} {region}", customdata=labels,
+                    hovertemplate="%{customdata}<br>%{y:.2f} €/MWh<extra></extra>")
+    # Use elapsed minutes as coordinates so labels remain in Tallinn time in every browser.
+    two_days = wide.index[0].date() != wide.index[-1].date()
+    ticks = [i for i,t in enumerate(wide.index) if t.minute == 0 and t.hour % (12 if two_days else 3) == 0]
+    ticktext = [wide.index[i].strftime("%d.%m %H:%M" if two_days else "%H:%M") for i in ticks]
+    fig.update_layout(height=height, margin=dict(l=8,r=14,t=15,b=8), bargap=0.1,
+                      yaxis=dict(title="€/MWh", zeroline=True), hovermode="x unified" if region == "Võrdlus" else "closest",
+                      xaxis=dict(title="Eesti aeg", range=[0,len(x)*15], tickmode="array",
+                                 tickvals=[x[i]-7.5 for i in ticks], ticktext=ticktext, tickangle=0),
+                      showlegend=region=="Võrdlus", legend=dict(orientation="h",y=1.05))
+    if region == "Võrdlus" and any(current):
+        fig.add_vline(x=x[current.index(True)], line_dash="dash", line_color="#E1A13B")
+    if two_days:
+        midnight = next(i*15 for i,t in enumerate(wide.index) if t.date()!=wide.index[0].date())
+        fig.add_vline(x=midnight,line_dash="dot",line_color="#8B97A5")
+    return fig
+
+
+def _render_spot_prices(data, now_local, key, height=330):
+    today = now_local.date()
+    tomorrow = today + timedelta(days=1)
+    has_tomorrow = not data.empty and data["time_local"].dt.date.eq(tomorrow).any()
+    left, right = st.columns([3,2])
+    day = left.radio("Tarnepäev", ["Täna", "Homme", "Mõlemad"], horizontal=True, key=key+"_day")
+    region = right.selectbox("Hinnapiirkond", REGIONS+["Võrdlus"], key=key+"_region",
+                             format_func=lambda r: "Kõik piirkonnad" if r=="Võrdlus" else f"{COUNTRY_FLAGS[r]} {r}")
+    if day == "Homme" and not has_tomorrow:
+        st.info("Homse päeva hindu pole veel täielikult avaldatud.")
+        source_link("elering_prices")
+        return
+    first_day = tomorrow if day=="Homme" else today
+    days = 2 if day=="Mõlemad" and has_tomorrow else 1
+    wide = _spot_price_grid(data, first_day, days, REGIONS)
+    if day=="Mõlemad" and not has_tomorrow:
+        st.info("Homse päeva hinnad lisanduvad pärast avaldamist.")
+    fig = _spot_price_figure(wide, region, now_local, height=height)
+    st.plotly_chart(fig, key=key+"_bars", use_container_width=True, config={"displayModeBar":False})
+    st.caption("Iga tulp = üks avaldatud 15 minuti hind · kuldne = käimasolev periood." if region!="Võrdlus" and first_day==today else
+               "Avaldatud hinnad, andmelünki ei täideta.")
+    source_link("elering_prices")
+    summary_region = "EE" if region=="Võrdlus" else region
+    values = wide[summary_region].dropna()
+    st.caption(f"{COUNTRY_FLAGS[summary_region]} {summary_region} · {first_day:%d.%m.%Y}" +
+               (f" – {tomorrow:%d.%m.%Y}" if days==2 else "") + " · €/MWh" +
+               (f" · {len(values)}/{len(wide)} avaldatud perioodi" if len(values)!=len(wide) else ""))
+    a,b,c = st.columns(3)
+    for col,label,value in [(a,"Miinimum",values.min()),(b,"Keskmine",values.mean()),(c,"Maksimum",values.max())]:
+        col.metric(label, f"{value:.2f}" if pd.notna(value) else "—")
+    st.markdown("**15 minuti hinnad (€/MWh)**")
+    table = wide.rename(columns={r:f"{COUNTRY_FLAGS[r]} {r}" for r in REGIONS}).copy()
+    table.index = table.index.strftime("%d.%m.%Y %H:%M %Z")
+    table.index.name = "Eesti aeg"
+    st.dataframe(table.reset_index().style.format(precision=2, na_rep="—"), hide_index=True,
+                 use_container_width=True, height=400)
+    source_link("elering_prices", note="— = selle perioodi hind puudub; väärtusi ei tuletata.")
 
 
 @st.fragment
-def _interactive_prices(fig, table, key, monthly=False, quarter_hour=False):
+def _interactive_prices(fig, table, key, monthly=False):
     label = "Kuude keskmised" if monthly else "Graafiku hinnad"
     fig.update_traces(mode="lines+markers", marker_size=6 if monthly else 4, selector=dict(type="scatter"))
     fig.update_layout(clickmode="event+select", hovermode="closest")
     event = st.plotly_chart(fig, key=key, use_container_width=True,
                             on_select="rerun", selection_mode="points")
-    if quarter_hour:
-        st.markdown("**Elektrihinnad 15 minuti kaupa (€/MWh)**")
-        st.caption("Eesti aeg · homsed hinnad lisanduvad pärast avaldamist. — = selle 15 minuti algusajale vastavat hinda allikas ei avaldanud; väärtusi ei tuletata.")
-        st.dataframe(table.style.format(precision=2, na_rep="—"), hide_index=True,
-                     use_container_width=True, height=400)
-        return
     clicked = bool(event.selection.points)
     st.caption("Tabeli avamiseks vajuta tulbal või graafiku punktil või kasuta lülitit.")
     signature = str(event.selection.points)
@@ -1765,13 +1825,7 @@ def render_price_page(route, futures_snapshot, eu_da_snapshot, eu_da_status):
             if prices.empty:
                 st.error(price_status.error or "Andmed pole saadaval")
             else:
-                selected = st.multiselect("Piirkonnad", REGIONS, default=REGIONS, key="price_live_regions", format_func=flag_label)
-                p = prices[prices["region"].isin(selected)]
-                p = p.assign(flag=p["region"].map(COUNTRY_FLAGS))
-                fig = px.line(p, x="time_local", y="price", color="flag", labels={"flag": "Piirkond"})
-                fig.update_layout(yaxis_title="€/MWh", xaxis_title="Aeg (Europe/Tallinn)")
-                _interactive_prices(fig, _quarter_hour_price_table(p, today, selected), "region_spot", quarter_hour=True)
-                source_link("elering_prices")
+                _render_spot_prices(prices, now_local, "region_spot", height=410)
 
         elif route == "kaart":
             st.markdown("### 🗺️ EL päev-ette hinnakaardid")
@@ -2362,12 +2416,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
         if p.empty:
             st.info("Elektrihinnad puuduvad.")
         else:
-            fig = px.line(p, x="time_local", y="price", color="region",
-                          labels={"price":"€/MWh","time_local":"Eesti aeg","region":""})
-            fig.add_vline(x=now_local, line_dash="dash")
-            fig.update_layout(height=320, margin=dict(t=20,b=10), legend=dict(orientation="h"))
-            _interactive_prices(fig, _quarter_hour_price_table(p, now_local.date(), REGIONS), "overview_spot", quarter_hour=True)
-        source_link("elering_prices")
+            _render_spot_prices(p, now_local, "overview_spot", height=310)
     with right:
         st.markdown("#### Gaasihinnad · täna")
         gas = pd.DataFrame([{"Piirkond": n, "€/MWh": ngp_current.get(k)}
@@ -3054,48 +3103,7 @@ def render_dashboard(route):
         ph = prices.copy()
         ph = ph[(ph["time_local"].dt.date >= today) & (ph["time_local"].dt.date <= tomorrow)]
         if not ph.empty:
-            ph["flag"] = ph["region"].map(COUNTRY_FLAGS)
-            fig_price = px.line(
-                ph,
-                x="time_local",
-                y="price",
-                color="flag",
-                labels={"time_local": "Aeg", "price": "€/MWh", "flag": "Piirkond"},
-                color_discrete_map={"🇪🇪": "#1f77b4", "🇫🇮": "#2ca02c", "🇱🇻": "#d62728", "🇱🇹": "#ff7f0e"},
-            )
-            # Make Estonia visually dominant without changing the underlying data.
-            for trace in fig_price.data:
-                if trace.name == "🇪🇪":
-                    trace.update(line={"width": 4})
-                    trace.update(fill="tozeroy", fillcolor="rgba(31,119,180,0.08)")
-                else:
-                    trace.update(line={"width": 2})
-            fig_price.add_vline(
-                x=pd.Timestamp(now_local),
-                line_dash="dash",
-                line_width=1.5,
-                annotation_text="Praegu",
-                annotation_position="top",
-            )
-            midnight_tomorrow = pd.Timestamp(datetime.combine(tomorrow, datetime.min.time(), tzinfo=TALLINN))
-            fig_price.add_vline(
-                x=midnight_tomorrow,
-                line_dash="dot",
-                line_width=1,
-                annotation_text="Homme",
-                annotation_position="top right",
-            )
-            fig_price.add_hline(y=0, line_width=1, line_dash="dot")
-            fig_price.update_layout(
-                height=450,
-                margin=dict(l=10, r=10, t=25, b=10),
-                hovermode="x unified",
-                legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-                xaxis_tickformat="%d.%m %H:%M",
-                yaxis_title="Hind (€/MWh)",
-            )
-            _interactive_prices(fig_price, _quarter_hour_price_table(ph, today, REGIONS), "overview_today", quarter_hour=True)
-            source_link("elering_prices")
+            _render_spot_prices(ph, now_local, "overview_today", height=410)
 
             ee = ph[ph["region"] == "EE"].copy()
             today_ee = ee[ee["time_local"].dt.date == today]
