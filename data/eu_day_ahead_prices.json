@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-26T00:14:38.253217+00:00",
+  "updated_at": "2026-12-26T06:07:54.477462+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2026-12-26": {
@@ -41,6 +41,13 @@
           "zone_count": 1
         },
         {
+          "country": "Germany/Luxembourg",
+          "iso3": "DEU",
+          "price_eur_mwh": 79.89,
+          "zones": "DE-LU",
+          "zone_count": 1
+        },
+        {
           "country": "Luxembourg",
           "iso3": "LUX",
           "price_eur_mwh": 79.89,
@@ -50,9 +57,9 @@
         {
           "country": "Denmark",
           "iso3": "DNK",
-          "price_eur_mwh": 43.08,
+          "price_eur_mwh": 43.27,
           "zones": "DK1, DK2",
-          "zone_count": 2
+          "zone_count": 1
         },
         {
           "country": "Estonia",
@@ -171,6 +178,13 @@
           "zone_count": 1
         },
         {
+          "country": "Germany/Luxembourg",
+          "iso3": "DEU",
+          "price_eur_mwh": 89.38,
+          "zones": "DE-LU",
+          "zone_count": 1
+        },
+        {
           "country": "Luxembourg",
           "iso3": "LUX",
           "price_eur_mwh": 89.38,
@@ -181,6 +195,6 @@
     }
   },
   "errors": [
-    "DE-LU: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
+    "DK2: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)"
   ]
 }
