@@ -1,6 +1,6 @@
 {
   "model": "response-v5",
-  "generated_at": "2026-12-26T13:50:22.295417+00:00",
+  "generated_at": "2026-12-26T20:30:55.382084+00:00",
   "history_from": "2026-12-02",
   "history_to": "2026-12-23",
   "days": {
@@ -223,7 +223,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
+        "historic_price_periods": 797,
         "historic_production_periods": 0
       },
       "DK2": {
@@ -395,6 +395,28 @@
               "url": "https://umm.nordpoolgroup.com/#/messages/a66a4323-19c9-4cfd-ba04-d54eaf477d6b/8"
             }
           ],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 0,
+        "historic_production_periods": 0
+      },
+      "HU": {
+        "periods": 96,
+        "candidates": {},
+        "alternatives": {},
+        "evidence": {
+          "tõendeid vähe": 96
+        },
+        "candidate_periods": 0,
+        "coupled_periods": 54,
+        "price_mean": 90.15,
+        "price_periods": 96,
+        "historical_events": 0,
+        "umm": {
+          "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
@@ -687,8 +709,8 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
+        "historic_price_periods": 672,
+        "historic_production_periods": 672
       },
       "SE3": {
         "periods": 96,
@@ -727,7 +749,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
+        "historic_price_periods": 672,
         "historic_production_periods": 0
       },
       "SE4": {
@@ -1037,7 +1059,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
+        "historic_price_periods": 797,
         "historic_production_periods": 0
       },
       "DK2": {
@@ -1212,6 +1234,28 @@
               "url": "https://umm.nordpoolgroup.com/#/messages/a66a4323-19c9-4cfd-ba04-d54eaf477d6b/8"
             }
           ],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 0,
+        "historic_production_periods": 0
+      },
+      "HU": {
+        "periods": 96,
+        "candidates": {},
+        "alternatives": {},
+        "evidence": {
+          "tõendeid vähe": 96
+        },
+        "candidate_periods": 0,
+        "coupled_periods": 0,
+        "price_mean": 81.7,
+        "price_periods": 96,
+        "historical_events": 0,
+        "umm": {
+          "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
@@ -1513,8 +1557,8 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
+        "historic_price_periods": 672,
+        "historic_production_periods": 672
       },
       "SE3": {
         "periods": 96,
@@ -1560,7 +1604,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
+        "historic_price_periods": 672,
         "historic_production_periods": 0
       },
       "SE4": {
@@ -1696,9 +1740,9 @@
   },
   "umm": {
     "2026-12-26": {
-      "messages": 2890,
+      "messages": 2894,
       "asof_messages": 890,
-      "after_cutoff": 13,
+      "after_cutoff": 17,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2026-12-25T11:00:00+00:00",
@@ -1722,9 +1766,9 @@
       "unit_history_query_limit": 32
     },
     "2026-12-27": {
-      "messages": 2880,
+      "messages": 2881,
       "asof_messages": 891,
-      "after_cutoff": 1,
+      "after_cutoff": 2,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2026-12-26T11:00:00+00:00",
