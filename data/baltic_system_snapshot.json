@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-27T09:30:13.586753+00:00",
+  "updated_at": "2026-12-27T16:28:47.691397+00:00",
   "source": "ENTSO-E Transparency Platform via GitHub Actions",
   "regions": {
     "EE": {
@@ -18,231 +18,35 @@
         "status_code": 200
       },
       "current": {
-        "production_mw": 442.50000000000006,
-        "generation_time": "2026-12-27T08:45:00+00:00",
-        "renewable_mw": 342.2,
-        "renewable_share": 77.33333333333331,
-        "consumption_mw": 1091.2,
-        "load_time": "2026-12-27T08:45:00+00:00"
+        "production_mw": 665.4,
+        "generation_time": "2026-12-27T15:45:00+00:00",
+        "renewable_mw": 599.6,
+        "renewable_share": 90.1112113014728,
+        "consumption_mw": 1166.9,
+        "load_time": "2026-12-27T15:45:00+00:00"
       },
       "previous_24h": {
-        "production_mw": 525.127,
-        "generation_time": "2026-12-26T09:00:00+00:00",
-        "renewable_mw": 437.12699999999995,
-        "renewable_share": 83.24214904204126,
-        "consumption_mw": 1015.8,
-        "load_time": "2026-12-26T09:00:00+00:00"
+        "production_mw": 456.918,
+        "generation_time": "2026-12-26T16:00:00+00:00",
+        "renewable_mw": 456.918,
+        "renewable_share": 100.0,
+        "consumption_mw": 1086.1,
+        "load_time": "2026-12-26T16:00:00+00:00"
       },
       "history": [
         {
-          "time_utc": "2026-12-25T09:00:00+00:00",
-          "production_mw": 527.2280000000001,
-          "consumption_mw": 936.1,
-          "renewable_mw": 159.628,
-          "renewable_share": 30.276844173678175
-        },
-        {
-          "time_utc": "2026-12-25T09:15:00+00:00",
-          "production_mw": 498.788,
-          "consumption_mw": 972.9,
-          "renewable_mw": 152.388,
-          "renewable_share": 30.551657217094235
-        },
-        {
-          "time_utc": "2026-12-25T09:30:00+00:00",
-          "production_mw": 529.9630000000001,
-          "consumption_mw": 951.4,
-          "renewable_mw": 172.26299999999998,
-          "renewable_share": 32.504722027764196
-        },
-        {
-          "time_utc": "2026-12-25T09:45:00+00:00",
-          "production_mw": 541.209,
-          "consumption_mw": 959.1,
-          "renewable_mw": 172.409,
-          "renewable_share": 31.856269943774034
-        },
-        {
-          "time_utc": "2026-12-25T10:00:00+00:00",
-          "production_mw": 509.509,
-          "consumption_mw": 991.0,
-          "renewable_mw": 158.809,
-          "renewable_share": 31.169027436218006
-        },
-        {
-          "time_utc": "2026-12-25T10:15:00+00:00",
-          "production_mw": 442.932,
-          "consumption_mw": 1003.7,
-          "renewable_mw": 79.432,
-          "renewable_share": 17.933226770700696
-        },
-        {
-          "time_utc": "2026-12-25T10:30:00+00:00",
-          "production_mw": 436.942,
-          "consumption_mw": 1023.2,
-          "renewable_mw": 148.942,
-          "renewable_share": 34.08736170933442
-        },
-        {
-          "time_utc": "2026-12-25T10:45:00+00:00",
-          "production_mw": 494.53999999999996,
-          "consumption_mw": 1046.4,
-          "renewable_mw": 146.64,
-          "renewable_share": 29.651797630120917
-        },
-        {
-          "time_utc": "2026-12-25T11:00:00+00:00",
-          "production_mw": 562.774,
-          "consumption_mw": 1014.5,
-          "renewable_mw": 161.574,
-          "renewable_share": 28.710281569511032
-        },
-        {
-          "time_utc": "2026-12-25T11:15:00+00:00",
-          "production_mw": 499.396,
-          "consumption_mw": 1013.7,
-          "renewable_mw": 133.49599999999998,
-          "renewable_share": 26.731491641903414
-        },
-        {
-          "time_utc": "2026-12-25T11:30:00+00:00",
-          "production_mw": 430.326,
-          "consumption_mw": 1001.7,
-          "renewable_mw": 58.026,
-          "renewable_share": 13.484195702792768
-        },
-        {
-          "time_utc": "2026-12-25T11:45:00+00:00",
-          "production_mw": 524.454,
-          "consumption_mw": 1011.8,
-          "renewable_mw": 145.254,
-          "renewable_share": 27.696232653388098
-        },
-        {
-          "time_utc": "2026-12-25T12:00:00+00:00",
-          "production_mw": 255.04500000000002,
-          "consumption_mw": 1006.0,
-          "renewable_mw": 146.245,
-          "renewable_share": 57.34086141661275
-        },
-        {
-          "time_utc": "2026-12-25T12:15:00+00:00",
-          "production_mw": 550.228,
-          "consumption_mw": 991.9,
-          "renewable_mw": 162.52800000000002,
-          "renewable_share": 29.53830048634385
-        },
-        {
-          "time_utc": "2026-12-25T12:30:00+00:00",
-          "production_mw": 553.3380000000001,
-          "consumption_mw": 1010.6,
-          "renewable_mw": 165.538,
-          "renewable_share": 29.916253718342134
-        },
-        {
-          "time_utc": "2026-12-25T12:45:00+00:00",
-          "production_mw": 564.7980000000001,
-          "consumption_mw": 1018.4,
-          "renewable_mw": 161.69799999999998,
-          "renewable_share": 28.6293506705052
-        },
-        {
-          "time_utc": "2026-12-25T13:00:00+00:00",
-          "production_mw": 594.043,
-          "consumption_mw": 1030.1,
-          "renewable_mw": 168.643,
-          "renewable_share": 28.389022343500386
-        },
-        {
-          "time_utc": "2026-12-25T13:15:00+00:00",
-          "production_mw": 560.557,
-          "consumption_mw": 1034.6,
-          "renewable_mw": 152.35700000000003,
-          "renewable_share": 27.179573174538902
-        },
-        {
-          "time_utc": "2026-12-25T13:30:00+00:00",
-          "production_mw": 528.202,
-          "consumption_mw": 1034.6,
-          "renewable_mw": 133.202,
-          "renewable_share": 25.218003718274446
-        },
-        {
-          "time_utc": "2026-12-25T13:45:00+00:00",
-          "production_mw": 561.348,
-          "consumption_mw": 1044.5,
-          "renewable_mw": 168.348,
-          "renewable_share": 29.989952756578813
-        },
-        {
-          "time_utc": "2026-12-25T14:00:00+00:00",
-          "production_mw": 532.752,
-          "consumption_mw": 1066.1,
-          "renewable_mw": 156.352,
-          "renewable_share": 29.3479893083461
-        },
-        {
-          "time_utc": "2026-12-25T14:15:00+00:00",
-          "production_mw": 528.4799999999999,
-          "consumption_mw": 1040.9,
-          "renewable_mw": 159.68,
-          "renewable_share": 30.21495610051469
-        },
-        {
-          "time_utc": "2026-12-25T14:30:00+00:00",
-          "production_mw": 621.392,
-          "consumption_mw": 1018.6,
-          "renewable_mw": 187.79200000000003,
-          "renewable_share": 30.221180832711074
-        },
-        {
-          "time_utc": "2026-12-25T14:45:00+00:00",
-          "production_mw": 623.558,
-          "consumption_mw": 1020.2,
-          "renewable_mw": 197.858,
-          "renewable_share": 31.730488583259298
-        },
-        {
-          "time_utc": "2026-12-25T15:00:00+00:00",
-          "production_mw": 539.406,
-          "consumption_mw": 1057.1,
-          "renewable_mw": 196.606,
-          "renewable_share": 36.4486119917094
-        },
-        {
-          "time_utc": "2026-12-25T15:15:00+00:00",
-          "production_mw": 584.813,
-          "consumption_mw": 1048.4,
-          "renewable_mw": 193.413,
-          "renewable_share": 33.07262321460023
-        },
-        {
-          "time_utc": "2026-12-25T15:30:00+00:00",
-          "production_mw": 623.163,
-          "consumption_mw": 1022.2,
-          "renewable_mw": 219.663,
-          "renewable_share": 35.24968587672888
-        },
-        {
-          "time_utc": "2026-12-25T15:45:00+00:00",
-          "production_mw": 644.7349999999999,
-          "consumption_mw": 999.7,
-          "renewable_mw": 235.935,
-          "renewable_share": 36.59410455458445
-        },
-        {
           "time_utc": "2026-12-25T16:00:00+00:00",
-          "production_mw": 668.988,
+          "production_mw": 675.0880000000001,
           "consumption_mw": 1005.0,
-          "renewable_mw": 242.488,
-          "renewable_share": 36.24698798782639
+          "renewable_mw": 243.18800000000002,
+          "renewable_share": 36.023155499727444
         },
         {
           "time_utc": "2026-12-25T16:15:00+00:00",
           "production_mw": 636.435,
           "consumption_mw": 1003.2,
-          "renewable_mw": 236.835,
-          "renewable_share": 37.21275542671287
+          "renewable_mw": 236.83499999999998,
+          "renewable_share": 37.21275542671286
         },
         {
           "time_utc": "2026-12-25T16:30:00+00:00",
@@ -253,31 +57,31 @@
         },
         {
           "time_utc": "2026-12-25T16:45:00+00:00",
-          "production_mw": 606.6769999999999,
+          "production_mw": 606.677,
           "consumption_mw": 979.0,
           "renewable_mw": 233.977,
-          "renewable_share": 38.56698045253076
+          "renewable_share": 38.56698045253075
         },
         {
           "time_utc": "2026-12-25T17:00:00+00:00",
-          "production_mw": 604.742,
+          "production_mw": 604.7420000000001,
           "consumption_mw": 982.6,
           "renewable_mw": 183.24200000000002,
-          "renewable_share": 30.300855571466844
+          "renewable_share": 30.30085557146684
         },
         {
           "time_utc": "2026-12-25T17:15:00+00:00",
-          "production_mw": 701.6149999999999,
+          "production_mw": 701.615,
           "consumption_mw": 1001.9,
           "renewable_mw": 265.115,
-          "renewable_share": 37.78639282227434
+          "renewable_share": 37.78639282227432
         },
         {
           "time_utc": "2026-12-25T17:30:00+00:00",
-          "production_mw": 593.88,
+          "production_mw": 593.8800000000001,
           "consumption_mw": 1026.2,
           "renewable_mw": 223.38,
-          "renewable_share": 37.61365932511618
+          "renewable_share": 37.613659325116174
         },
         {
           "time_utc": "2026-12-25T17:45:00+00:00",
@@ -316,10 +120,10 @@
         },
         {
           "time_utc": "2026-12-25T19:00:00+00:00",
-          "production_mw": 601.879,
+          "production_mw": 601.8789999999999,
           "consumption_mw": 950.6,
           "renewable_mw": 275.279,
-          "renewable_share": 45.73660154283502
+          "renewable_share": 45.736601542835025
         },
         {
           "time_utc": "2026-12-25T19:15:00+00:00",
@@ -344,17 +148,17 @@
         },
         {
           "time_utc": "2026-12-25T20:00:00+00:00",
-          "production_mw": 546.8699999999999,
+          "production_mw": 546.87,
           "consumption_mw": 973.5,
           "renewable_mw": 256.77,
-          "renewable_share": 46.9526578528718
+          "renewable_share": 46.952657852871795
         },
         {
           "time_utc": "2026-12-25T20:15:00+00:00",
-          "production_mw": 556.0020000000001,
+          "production_mw": 556.002,
           "consumption_mw": 960.6,
           "renewable_mw": 267.202,
-          "renewable_share": 48.05774079949352
+          "renewable_share": 48.05774079949353
         },
         {
           "time_utc": "2026-12-25T20:30:00+00:00",
@@ -372,10 +176,10 @@
         },
         {
           "time_utc": "2026-12-25T21:00:00+00:00",
-          "production_mw": 402.095,
+          "production_mw": 402.09499999999997,
           "consumption_mw": 952.1,
           "renewable_mw": 242.395,
-          "renewable_share": 60.28301769482336
+          "renewable_share": 60.28301769482337
         },
         {
           "time_utc": "2026-12-25T21:15:00+00:00",
@@ -393,10 +197,10 @@
         },
         {
           "time_utc": "2026-12-25T21:45:00+00:00",
-          "production_mw": 346.219,
+          "production_mw": 346.21899999999994,
           "consumption_mw": 978.7,
           "renewable_mw": 266.919,
-          "renewable_share": 77.09542226163208
+          "renewable_share": 77.0954222616321
         },
         {
           "time_utc": "2026-12-25T22:00:00+00:00",
@@ -428,16 +232,16 @@
         },
         {
           "time_utc": "2026-12-25T23:00:00+00:00",
-          "production_mw": 353.713,
+          "production_mw": 353.71299999999997,
           "consumption_mw": 909.4,
           "renewable_mw": 267.913,
-          "renewable_share": 75.74304591575655
+          "renewable_share": 75.74304591575657
         },
         {
           "time_utc": "2026-12-25T23:15:00+00:00",
           "production_mw": 345.878,
           "consumption_mw": 896.2,
-          "renewable_mw": 321.778,
+          "renewable_mw": 321.77799999999996,
           "renewable_share": 93.03222523548766
         },
         {
@@ -456,17 +260,17 @@
         },
         {
           "time_utc": "2026-12-26T00:00:00+00:00",
-          "production_mw": 379.08900000000006,
+          "production_mw": 379.089,
           "consumption_mw": 892.1,
           "renewable_mw": 314.589,
-          "renewable_share": 82.98552582638904
+          "renewable_share": 82.98552582638905
         },
         {
           "time_utc": "2026-12-26T00:15:00+00:00",
-          "production_mw": 425.36499999999995,
+          "production_mw": 425.365,
           "consumption_mw": 908.4,
           "renewable_mw": 316.265,
-          "renewable_share": 74.35143935208586
+          "renewable_share": 74.35143935208585
         },
         {
           "time_utc": "2026-12-26T00:30:00+00:00",
@@ -486,22 +290,22 @@
           "time_utc": "2026-12-26T01:00:00+00:00",
           "production_mw": 468.775,
           "consumption_mw": 920.4,
-          "renewable_mw": 355.875,
-          "renewable_share": 75.91595114927205
+          "renewable_mw": 355.87499999999994,
+          "renewable_share": 75.91595114927203
         },
         {
           "time_utc": "2026-12-26T01:15:00+00:00",
-          "production_mw": 450.43499999999995,
+          "production_mw": 450.435,
           "consumption_mw": 908.8,
           "renewable_mw": 351.135,
-          "renewable_share": 77.95464384428386
+          "renewable_share": 77.95464384428385
         },
         {
           "time_utc": "2026-12-26T01:30:00+00:00",
-          "production_mw": 397.489,
+          "production_mw": 397.48900000000003,
           "consumption_mw": 927.1,
           "renewable_mw": 316.189,
-          "renewable_share": 79.54660380538834
+          "renewable_share": 79.54660380538833
         },
         {
           "time_utc": "2026-12-26T01:45:00+00:00",
@@ -512,10 +316,10 @@
         },
         {
           "time_utc": "2026-12-26T02:00:00+00:00",
-          "production_mw": 382.008,
+          "production_mw": 382.00800000000004,
           "consumption_mw": 897.5,
           "renewable_mw": 300.208,
-          "renewable_share": 78.58683587778268
+          "renewable_share": 78.58683587778266
         },
         {
           "time_utc": "2026-12-26T02:15:00+00:00",
@@ -526,10 +330,10 @@
         },
         {
           "time_utc": "2026-12-26T02:30:00+00:00",
-          "production_mw": 392.567,
+          "production_mw": 392.56700000000006,
           "consumption_mw": 901.0,
           "renewable_mw": 311.567,
-          "renewable_share": 79.36657946286876
+          "renewable_share": 79.36657946286874
         },
         {
           "time_utc": "2026-12-26T02:45:00+00:00",
@@ -540,14 +344,14 @@
         },
         {
           "time_utc": "2026-12-26T03:00:00+00:00",
-          "production_mw": 385.364,
+          "production_mw": 385.3639999999999,
           "consumption_mw": 921.5,
           "renewable_mw": 298.764,
-          "renewable_share": 77.52774000685068
+          "renewable_share": 77.52774000685069
         },
         {
           "time_utc": "2026-12-26T03:15:00+00:00",
-          "production_mw": 381.999,
+          "production_mw": 381.99899999999997,
           "consumption_mw": 913.1,
           "renewable_mw": 297.299,
           "renewable_share": 77.82716708682483
@@ -575,7 +379,7 @@
         },
         {
           "time_utc": "2026-12-26T04:15:00+00:00",
-          "production_mw": 338.04099999999994,
+          "production_mw": 338.041,
           "consumption_mw": 910.4,
           "renewable_mw": 256.441,
           "renewable_share": 75.86091627938623
@@ -610,28 +414,28 @@
         },
         {
           "time_utc": "2026-12-26T05:30:00+00:00",
-          "production_mw": 430.69100000000003,
+          "production_mw": 430.691,
           "consumption_mw": 929.4,
           "renewable_mw": 316.591,
-          "renewable_share": 73.50768880705655
+          "renewable_share": 73.50768880705657
         },
         {
           "time_utc": "2026-12-26T05:45:00+00:00",
           "production_mw": 429.154,
           "consumption_mw": 943.8,
-          "renewable_mw": 363.45399999999995,
-          "renewable_share": 84.69081029187656
+          "renewable_mw": 363.454,
+          "renewable_share": 84.69081029187659
         },
         {
           "time_utc": "2026-12-26T06:00:00+00:00",
-          "production_mw": 394.144,
+          "production_mw": 394.14399999999995,
           "consumption_mw": 959.2,
-          "renewable_mw": 328.144,
+          "renewable_mw": 328.14399999999995,
           "renewable_share": 83.25485101891694
         },
         {
           "time_utc": "2026-12-26T06:15:00+00:00",
-          "production_mw": 342.23599999999993,
+          "production_mw": 342.236,
           "consumption_mw": 969.9,
           "renewable_mw": 260.83599999999996,
           "renewable_share": 76.2152432824133
@@ -654,8 +458,8 @@
           "time_utc": "2026-12-26T07:00:00+00:00",
           "production_mw": 397.336,
           "consumption_mw": 968.3,
-          "renewable_mw": 362.13599999999997,
-          "renewable_share": 91.14099905369761
+          "renewable_mw": 362.136,
+          "renewable_share": 91.14099905369763
         },
         {
           "time_utc": "2026-12-26T07:15:00+00:00",
@@ -680,21 +484,21 @@
         },
         {
           "time_utc": "2026-12-26T08:00:00+00:00",
-          "production_mw": 431.921,
+          "production_mw": 431.92100000000005,
           "consumption_mw": 1025.0,
-          "renewable_mw": 367.921,
+          "renewable_mw": 367.92100000000005,
           "renewable_share": 85.18247549899172
         },
         {
           "time_utc": "2026-12-26T08:15:00+00:00",
-          "production_mw": 451.756,
+          "production_mw": 451.75600000000003,
           "consumption_mw": 1021.0,
           "renewable_mw": 356.156,
-          "renewable_share": 78.83813385987126
+          "renewable_share": 78.83813385987125
         },
         {
           "time_utc": "2026-12-26T08:30:00+00:00",
-          "production_mw": 447.768,
+          "production_mw": 447.76800000000003,
           "consumption_mw": 1013.1,
           "renewable_mw": 381.068,
           "renewable_share": 85.10389308749173
@@ -715,10 +519,10 @@
         },
         {
           "time_utc": "2026-12-26T09:15:00+00:00",
-          "production_mw": 547.063,
+          "production_mw": 547.0629999999999,
           "consumption_mw": 1027.5,
           "renewable_mw": 436.663,
-          "renewable_share": 79.8195089048245
+          "renewable_share": 79.81950890482452
         },
         {
           "time_utc": "2026-12-26T09:30:00+00:00",
@@ -736,17 +540,17 @@
         },
         {
           "time_utc": "2026-12-26T10:00:00+00:00",
-          "production_mw": 476.271,
+          "production_mw": 476.2710000000001,
           "consumption_mw": 1034.3,
           "renewable_mw": 396.37100000000004,
-          "renewable_share": 83.2238368491888
+          "renewable_share": 83.22383684918879
         },
         {
           "time_utc": "2026-12-26T10:15:00+00:00",
-          "production_mw": 583.176,
+          "production_mw": 583.1759999999999,
           "consumption_mw": 1027.3,
           "renewable_mw": 468.576,
-          "renewable_share": 80.3489855549611
+          "renewable_share": 80.34898555496113
         },
         {
           "time_utc": "2026-12-26T10:30:00+00:00",
@@ -757,7 +561,7 @@
         },
         {
           "time_utc": "2026-12-26T10:45:00+00:00",
-          "production_mw": 445.91900000000004,
+          "production_mw": 445.919,
           "consumption_mw": 1020.0,
           "renewable_mw": 381.819,
           "renewable_share": 85.62519201917837
@@ -785,7 +589,7 @@
         },
         {
           "time_utc": "2026-12-26T11:45:00+00:00",
-          "production_mw": 474.4440000000001,
+          "production_mw": 474.444,
           "consumption_mw": 1036.5,
           "renewable_mw": 385.044,
           "renewable_share": 81.15689101348103
@@ -799,7 +603,7 @@
         },
         {
           "time_utc": "2026-12-26T12:15:00+00:00",
-          "production_mw": 469.71500000000003,
+          "production_mw": 469.715,
           "consumption_mw": 1073.3,
           "renewable_mw": 404.015,
           "renewable_share": 86.01279499270834
@@ -813,10 +617,10 @@
         },
         {
           "time_utc": "2026-12-26T12:45:00+00:00",
-          "production_mw": 583.065,
+          "production_mw": 583.0649999999999,
           "consumption_mw": 1065.7,
           "renewable_mw": 463.165,
-          "renewable_share": 79.43625496299727
+          "renewable_share": 79.43625496299728
         },
         {
           "time_utc": "2026-12-26T13:00:00+00:00",
@@ -841,10 +645,10 @@
         },
         {
           "time_utc": "2026-12-26T13:45:00+00:00",
-          "production_mw": 553.051,
+          "production_mw": 553.0509999999999,
           "consumption_mw": 1107.9,
           "renewable_mw": 449.95099999999996,
-          "renewable_share": 81.3579579460122
+          "renewable_share": 81.35795794601222
         },
         {
           "time_utc": "2026-12-26T14:00:00+00:00",
@@ -855,17 +659,17 @@
         },
         {
           "time_utc": "2026-12-26T14:15:00+00:00",
-          "production_mw": 601.2,
+          "production_mw": 601.1999999999999,
           "consumption_mw": 1106.9,
           "renewable_mw": 478.3,
           "renewable_share": 79.55755156353959
         },
         {
           "time_utc": "2026-12-26T14:30:00+00:00",
-          "production_mw": 605.1890000000001,
+          "production_mw": 605.189,
           "consumption_mw": 1099.6,
           "renewable_mw": 479.089,
-          "renewable_share": 79.16353403647454
+          "renewable_share": 79.16353403647456
         },
         {
           "time_utc": "2026-12-26T14:45:00+00:00",
@@ -883,7 +687,7 @@
         },
         {
           "time_utc": "2026-12-26T15:15:00+00:00",
-          "production_mw": 646.98,
+          "production_mw": 646.9799999999999,
           "consumption_mw": 1081.6,
           "renewable_mw": 531.88,
           "renewable_share": 82.20965099384834
@@ -911,10 +715,10 @@
         },
         {
           "time_utc": "2026-12-26T16:15:00+00:00",
-          "production_mw": 598.612,
+          "production_mw": 598.6119999999999,
           "consumption_mw": 1093.8,
           "renewable_mw": 482.01199999999994,
-          "renewable_share": 80.52160665005044
+          "renewable_share": 80.52160665005046
         },
         {
           "time_utc": "2026-12-26T16:30:00+00:00",
@@ -925,17 +729,17 @@
         },
         {
           "time_utc": "2026-12-26T16:45:00+00:00",
-          "production_mw": 523.5500000000001,
+          "production_mw": 523.55,
           "consumption_mw": 1094.7,
           "renewable_mw": 457.45,
-          "renewable_share": 87.3746538057492
+          "renewable_share": 87.37465380574922
         },
         {
           "time_utc": "2026-12-26T17:00:00+00:00",
           "production_mw": 543.88,
           "consumption_mw": 1086.6,
-          "renewable_mw": 457.28000000000003,
-          "renewable_share": 84.07737000809003
+          "renewable_mw": 457.28,
+          "renewable_share": 84.07737000809001
         },
         {
           "time_utc": "2026-12-26T17:15:00+00:00",
@@ -995,10 +799,10 @@
         },
         {
           "time_utc": "2026-12-26T19:15:00+00:00",
-          "production_mw": 548.6110000000001,
+          "production_mw": 548.611,
           "consumption_mw": 1014.6,
           "renewable_mw": 483.911,
-          "renewable_share": 88.20657988994022
+          "renewable_share": 88.20657988994023
         },
         {
           "time_utc": "2026-12-26T19:30:00+00:00",
@@ -1030,10 +834,10 @@
         },
         {
           "time_utc": "2026-12-26T20:30:00+00:00",
-          "production_mw": 557.2840000000001,
+          "production_mw": 557.284,
           "consumption_mw": 973.2,
           "renewable_mw": 491.584,
-          "renewable_share": 88.21067893569526
+          "renewable_share": 88.21067893569527
         },
         {
           "time_utc": "2026-12-26T20:45:00+00:00",
@@ -1046,8 +850,8 @@
           "time_utc": "2026-12-26T21:00:00+00:00",
           "production_mw": 570.112,
           "consumption_mw": 981.4,
-          "renewable_mw": 504.61199999999997,
-          "renewable_share": 88.51102941176471
+          "renewable_mw": 504.612,
+          "renewable_share": 88.51102941176472
         },
         {
           "time_utc": "2026-12-26T21:15:00+00:00",
@@ -1100,10 +904,10 @@
         },
         {
           "time_utc": "2026-12-26T23:00:00+00:00",
-          "production_mw": 357.70000000000005,
+          "production_mw": 357.7,
           "consumption_mw": 915.2,
           "renewable_mw": 270.0,
-          "renewable_share": 75.48224769359798
+          "renewable_share": 75.482247693598
         },
         {
           "time_utc": "2026-12-26T23:15:00+00:00",
@@ -1135,10 +939,10 @@
         },
         {
           "time_utc": "2026-12-27T00:15:00+00:00",
-          "production_mw": 276.79999999999995,
+          "production_mw": 276.8,
           "consumption_mw": 869.0,
           "renewable_mw": 209.7,
-          "renewable_share": 75.75867052023122
+          "renewable_share": 75.7586705202312
         },
         {
           "time_utc": "2026-12-27T00:30:00+00:00",
@@ -1149,10 +953,10 @@
         },
         {
           "time_utc": "2026-12-27T00:45:00+00:00",
-          "production_mw": 267.20000000000005,
+          "production_mw": 267.2,
           "consumption_mw": 865.2,
           "renewable_mw": 202.60000000000002,
-          "renewable_share": 75.82335329341316
+          "renewable_share": 75.82335329341319
         },
         {
           "time_utc": "2026-12-27T01:00:00+00:00",
@@ -1205,10 +1009,10 @@
         },
         {
           "time_utc": "2026-12-27T02:45:00+00:00",
-          "production_mw": 234.79999999999998,
+          "production_mw": 234.8,
           "consumption_mw": 843.9,
           "renewable_mw": 146.0,
-          "renewable_share": 62.180579216354346
+          "renewable_share": 62.18057921635434
         },
         {
           "time_utc": "2026-12-27T03:00:00+00:00",
@@ -1219,10 +1023,10 @@
         },
         {
           "time_utc": "2026-12-27T03:15:00+00:00",
-          "production_mw": 228.70000000000002,
+          "production_mw": 228.7,
           "consumption_mw": 822.3,
           "renewable_mw": 130.3,
-          "renewable_share": 56.974202011368604
+          "renewable_share": 56.97420201136861
         },
         {
           "time_utc": "2026-12-27T03:30:00+00:00",
@@ -1324,14 +1128,14 @@
         },
         {
           "time_utc": "2026-12-27T07:00:00+00:00",
-          "production_mw": 402.09999999999997,
+          "production_mw": 402.1,
           "consumption_mw": 966.1,
           "renewable_mw": 299.3,
-          "renewable_share": 74.43422034319822
+          "renewable_share": 74.4342203431982
         },
         {
           "time_utc": "2026-12-27T07:15:00+00:00",
-          "production_mw": 390.29999999999995,
+          "production_mw": 390.3,
           "consumption_mw": 984.2,
           "renewable_mw": 291.5,
           "renewable_share": 74.68613886753779
@@ -1373,10 +1177,206 @@
         },
         {
           "time_utc": "2026-12-27T08:45:00+00:00",
-          "production_mw": 442.50000000000006,
+          "production_mw": 442.5,
           "consumption_mw": 1091.2,
           "renewable_mw": 342.2,
-          "renewable_share": 77.33333333333331
+          "renewable_share": 77.33333333333333
+        },
+        {
+          "time_utc": "2026-12-27T09:00:00+00:00",
+          "production_mw": 374.09999999999997,
+          "consumption_mw": 1092.2,
+          "renewable_mw": 294.0,
+          "renewable_share": 78.58861267040899
+        },
+        {
+          "time_utc": "2026-12-27T09:15:00+00:00",
+          "production_mw": 360.40000000000003,
+          "consumption_mw": 1088.8,
+          "renewable_mw": 296.2,
+          "renewable_share": 82.18645948945615
+        },
+        {
+          "time_utc": "2026-12-27T09:30:00+00:00",
+          "production_mw": 399.2,
+          "consumption_mw": 1087.6,
+          "renewable_mw": 334.29999999999995,
+          "renewable_share": 83.74248496993987
+        },
+        {
+          "time_utc": "2026-12-27T09:45:00+00:00",
+          "production_mw": 446.80000000000007,
+          "consumption_mw": 1097.2,
+          "renewable_mw": 347.70000000000005,
+          "renewable_share": 77.82005371530886
+        },
+        {
+          "time_utc": "2026-12-27T10:00:00+00:00",
+          "production_mw": 452.2,
+          "consumption_mw": 1109.1,
+          "renewable_mw": 344.4,
+          "renewable_share": 76.16099071207431
+        },
+        {
+          "time_utc": "2026-12-27T10:15:00+00:00",
+          "production_mw": 407.9,
+          "consumption_mw": 1107.6,
+          "renewable_mw": 343.3,
+          "renewable_share": 84.16278499632264
+        },
+        {
+          "time_utc": "2026-12-27T10:30:00+00:00",
+          "production_mw": 442.4,
+          "consumption_mw": 1126.1,
+          "renewable_mw": 344.6,
+          "renewable_share": 77.89330922242316
+        },
+        {
+          "time_utc": "2026-12-27T10:45:00+00:00",
+          "production_mw": 72.30000000000001,
+          "consumption_mw": 1116.9,
+          "renewable_mw": 7.9,
+          "renewable_share": 10.926694329183954
+        },
+        {
+          "time_utc": "2026-12-27T11:00:00+00:00",
+          "production_mw": 457.50000000000006,
+          "consumption_mw": 1129.3,
+          "renewable_mw": 348.5,
+          "renewable_share": 76.17486338797814
+        },
+        {
+          "time_utc": "2026-12-27T11:15:00+00:00",
+          "production_mw": 373.90000000000003,
+          "consumption_mw": 1117.1,
+          "renewable_mw": 310.40000000000003,
+          "renewable_share": 83.01684942497994
+        },
+        {
+          "time_utc": "2026-12-27T11:30:00+00:00",
+          "production_mw": 443.4,
+          "consumption_mw": 1110.7,
+          "renewable_mw": 353.8,
+          "renewable_share": 79.79251240414976
+        },
+        {
+          "time_utc": "2026-12-27T11:45:00+00:00",
+          "production_mw": 336.5,
+          "consumption_mw": 1114.3,
+          "renewable_mw": 336.5,
+          "renewable_share": 100.0
+        },
+        {
+          "time_utc": "2026-12-27T12:00:00+00:00",
+          "production_mw": 381.7,
+          "consumption_mw": 1127.0,
+          "renewable_mw": 291.5,
+          "renewable_share": 76.36887608069165
+        },
+        {
+          "time_utc": "2026-12-27T12:15:00+00:00",
+          "production_mw": 376.4,
+          "consumption_mw": 1144.4,
+          "renewable_mw": 312.9,
+          "renewable_share": 83.12964930924548
+        },
+        {
+          "time_utc": "2026-12-27T12:30:00+00:00",
+          "production_mw": 524.6,
+          "consumption_mw": 1152.2,
+          "renewable_mw": 414.0,
+          "renewable_share": 78.91727030118186
+        },
+        {
+          "time_utc": "2026-12-27T12:45:00+00:00",
+          "production_mw": 529.5,
+          "consumption_mw": 1136.4,
+          "renewable_mw": 424.7,
+          "renewable_share": 80.20774315391878
+        },
+        {
+          "time_utc": "2026-12-27T13:00:00+00:00",
+          "production_mw": 424.0,
+          "consumption_mw": 1127.4,
+          "renewable_mw": 352.6,
+          "renewable_share": 83.16037735849056
+        },
+        {
+          "time_utc": "2026-12-27T13:15:00+00:00",
+          "production_mw": 565.2,
+          "consumption_mw": 1131.9,
+          "renewable_mw": 429.8,
+          "renewable_share": 76.04387827317764
+        },
+        {
+          "time_utc": "2026-12-27T13:30:00+00:00",
+          "production_mw": 576.8,
+          "consumption_mw": 1152.7,
+          "renewable_mw": 505.1,
+          "renewable_share": 87.56934812760056
+        },
+        {
+          "time_utc": "2026-12-27T13:45:00+00:00",
+          "production_mw": 642.3,
+          "consumption_mw": 1190.4,
+          "renewable_mw": 524.3,
+          "renewable_share": 81.62852249727541
+        },
+        {
+          "time_utc": "2026-12-27T14:00:00+00:00",
+          "production_mw": 582.9,
+          "consumption_mw": 1163.6,
+          "renewable_mw": 509.6,
+          "renewable_share": 87.42494424429577
+        },
+        {
+          "time_utc": "2026-12-27T14:15:00+00:00",
+          "production_mw": 680.6999999999999,
+          "consumption_mw": 1176.8,
+          "renewable_mw": 546.5,
+          "renewable_share": 80.28500073453799
+        },
+        {
+          "time_utc": "2026-12-27T14:30:00+00:00",
+          "production_mw": 695.8,
+          "consumption_mw": 1176.3,
+          "renewable_mw": 569.1999999999999,
+          "renewable_share": 81.80511641276227
+        },
+        {
+          "time_utc": "2026-12-27T14:45:00+00:00",
+          "production_mw": 666.4000000000001,
+          "consumption_mw": 1200.8,
+          "renewable_mw": 571.8000000000001,
+          "renewable_share": 85.80432172869148
+        },
+        {
+          "time_utc": "2026-12-27T15:00:00+00:00",
+          "production_mw": 701.6999999999999,
+          "consumption_mw": 1189.6,
+          "renewable_mw": 566.0,
+          "renewable_share": 80.66125124697164
+        },
+        {
+          "time_utc": "2026-12-27T15:15:00+00:00",
+          "production_mw": 659.6,
+          "consumption_mw": 1181.6,
+          "renewable_mw": 584.9000000000001,
+          "renewable_share": 88.67495451788963
+        },
+        {
+          "time_utc": "2026-12-27T15:30:00+00:00",
+          "production_mw": 693.5,
+          "consumption_mw": 1175.1,
+          "renewable_mw": 600.0,
+          "renewable_share": 86.51766402307138
+        },
+        {
+          "time_utc": "2026-12-27T15:45:00+00:00",
+          "production_mw": 665.4,
+          "consumption_mw": 1166.9,
+          "renewable_mw": 599.6,
+          "renewable_share": 90.1112113014728
         }
       ]
     },
@@ -1395,224 +1395,28 @@
         "status_code": 200
       },
       "current": {
-        "production_mw": 897.0,
-        "generation_time": "2026-12-27T08:30:00+00:00",
-        "renewable_mw": 848.0,
-        "renewable_share": 94.53734671125974,
-        "consumption_mw": 817.0,
-        "load_time": "2026-12-27T08:00:00+00:00"
+        "production_mw": 1100.0,
+        "generation_time": "2026-12-27T15:30:00+00:00",
+        "renewable_mw": 1076.0,
+        "renewable_share": 97.81818181818181,
+        "consumption_mw": 916.0,
+        "load_time": "2026-12-27T15:00:00+00:00"
       },
       "previous_24h": {
-        "production_mw": 793.0,
-        "generation_time": "2026-12-26T09:00:00+00:00",
-        "renewable_mw": 782.0,
-        "renewable_share": 98.61286254728878,
-        "consumption_mw": 829.0,
-        "load_time": "2026-12-26T09:00:00+00:00"
+        "production_mw": 845.0,
+        "generation_time": "2026-12-26T16:00:00+00:00",
+        "renewable_mw": 809.0,
+        "renewable_share": 95.7396449704142,
+        "consumption_mw": 898.0,
+        "load_time": "2026-12-26T16:00:00+00:00"
       },
       "history": [
         {
-          "time_utc": "2026-12-25T09:00:00+00:00",
-          "production_mw": 977.0,
-          "consumption_mw": 825.0,
-          "renewable_mw": 971.0,
-          "renewable_share": 99.38587512794268
-        },
-        {
-          "time_utc": "2026-12-25T09:15:00+00:00",
-          "production_mw": 168.0,
-          "consumption_mw": 825.0,
-          "renewable_mw": 153.0,
-          "renewable_share": 91.07142857142857
-        },
-        {
-          "time_utc": "2026-12-25T09:30:00+00:00",
-          "production_mw": 979.0,
-          "consumption_mw": 825.0,
-          "renewable_mw": 949.0,
-          "renewable_share": 96.93564862104188
-        },
-        {
-          "time_utc": "2026-12-25T09:45:00+00:00",
-          "production_mw": 980.0,
-          "consumption_mw": 827.0,
-          "renewable_mw": 918.0,
-          "renewable_share": 93.6734693877551
-        },
-        {
-          "time_utc": "2026-12-25T10:00:00+00:00",
-          "production_mw": 949.0,
-          "consumption_mw": 827.0,
-          "renewable_mw": 912.0,
-          "renewable_share": 96.10115911485775
-        },
-        {
-          "time_utc": "2026-12-25T10:15:00+00:00",
-          "production_mw": 924.0,
-          "consumption_mw": 827.0,
-          "renewable_mw": 906.0,
-          "renewable_share": 98.05194805194806
-        },
-        {
-          "time_utc": "2026-12-25T10:30:00+00:00",
-          "production_mw": 164.0,
-          "consumption_mw": 827.0,
-          "renewable_mw": 118.0,
-          "renewable_share": 71.95121951219512
-        },
-        {
-          "time_utc": "2026-12-25T10:45:00+00:00",
-          "production_mw": 946.0,
-          "consumption_mw": 883.0,
-          "renewable_mw": 892.0,
-          "renewable_share": 94.29175475687104
-        },
-        {
-          "time_utc": "2026-12-25T11:00:00+00:00",
-          "production_mw": 107.0,
-          "consumption_mw": 883.0,
-          "renewable_mw": 98.0,
-          "renewable_share": 91.58878504672897
-        },
-        {
-          "time_utc": "2026-12-25T11:15:00+00:00",
-          "production_mw": 918.0,
-          "consumption_mw": 883.0,
-          "renewable_mw": 890.0,
-          "renewable_share": 96.94989106753813
-        },
-        {
-          "time_utc": "2026-12-25T11:30:00+00:00",
-          "production_mw": 130.0,
-          "consumption_mw": 883.0,
-          "renewable_mw": 82.0,
-          "renewable_share": 63.07692307692307
-        },
-        {
-          "time_utc": "2026-12-25T11:45:00+00:00",
-          "production_mw": 920.0,
-          "consumption_mw": 879.0,
-          "renewable_mw": 862.0,
-          "renewable_share": 93.69565217391305
-        },
-        {
-          "time_utc": "2026-12-25T12:00:00+00:00",
-          "production_mw": 989.0,
-          "consumption_mw": 879.0,
-          "renewable_mw": 967.0,
-          "renewable_share": 97.77553083923155
-        },
-        {
-          "time_utc": "2026-12-25T12:15:00+00:00",
-          "production_mw": 989.0,
-          "consumption_mw": 879.0,
-          "renewable_mw": 958.0,
-          "renewable_share": 96.8655207280081
-        },
-        {
-          "time_utc": "2026-12-25T12:30:00+00:00",
-          "production_mw": 92.0,
-          "consumption_mw": 879.0,
-          "renewable_mw": 41.0,
-          "renewable_share": 44.565217391304344
-        },
-        {
-          "time_utc": "2026-12-25T12:45:00+00:00",
-          "production_mw": 979.0,
-          "consumption_mw": 889.0,
-          "renewable_mw": 924.0,
-          "renewable_share": 94.3820224719101
-        },
-        {
-          "time_utc": "2026-12-25T13:00:00+00:00",
-          "production_mw": 1001.0,
-          "consumption_mw": 889.0,
-          "renewable_mw": 978.0,
-          "renewable_share": 97.7022977022977
-        },
-        {
-          "time_utc": "2026-12-25T13:15:00+00:00",
-          "production_mw": 1006.0,
-          "consumption_mw": 889.0,
-          "renewable_mw": 988.0,
-          "renewable_share": 98.2107355864811
-        },
-        {
-          "time_utc": "2026-12-25T13:30:00+00:00",
-          "production_mw": 1008.0,
-          "consumption_mw": 889.0,
-          "renewable_mw": 983.0,
-          "renewable_share": 97.51984126984127
-        },
-        {
-          "time_utc": "2026-12-25T13:45:00+00:00",
-          "production_mw": 1000.0,
-          "consumption_mw": 902.0,
-          "renewable_mw": 961.0,
-          "renewable_share": 96.1
-        },
-        {
-          "time_utc": "2026-12-25T14:00:00+00:00",
-          "production_mw": 1026.0,
-          "consumption_mw": 902.0,
-          "renewable_mw": 1020.0,
-          "renewable_share": 99.41520467836257
-        },
-        {
-          "time_utc": "2026-12-25T14:15:00+00:00",
-          "production_mw": 51.0,
-          "consumption_mw": 902.0,
-          "renewable_mw": 18.0,
-          "renewable_share": 35.294117647058826
-        },
-        {
-          "time_utc": "2026-12-25T14:30:00+00:00",
-          "production_mw": 1069.0,
-          "consumption_mw": 902.0,
-          "renewable_mw": 1027.0,
-          "renewable_share": 96.0710944808232
-        },
-        {
-          "time_utc": "2026-12-25T14:45:00+00:00",
-          "production_mw": 92.0,
-          "consumption_mw": 913.0,
-          "renewable_mw": 26.0,
-          "renewable_share": 28.26086956521739
-        },
-        {
-          "time_utc": "2026-12-25T15:00:00+00:00",
-          "production_mw": 1050.0,
-          "consumption_mw": 913.0,
-          "renewable_mw": 1032.0,
-          "renewable_share": 98.28571428571429
-        },
-        {
-          "time_utc": "2026-12-25T15:15:00+00:00",
-          "production_mw": 1083.0,
-          "consumption_mw": 913.0,
-          "renewable_mw": 1035.0,
-          "renewable_share": 95.56786703601108
-        },
-        {
-          "time_utc": "2026-12-25T15:30:00+00:00",
-          "production_mw": 1054.0,
-          "consumption_mw": 913.0,
-          "renewable_mw": 1015.0,
-          "renewable_share": 96.29981024667931
-        },
-        {
-          "time_utc": "2026-12-25T15:45:00+00:00",
-          "production_mw": 1077.0,
-          "consumption_mw": 850.0,
-          "renewable_mw": 1015.0,
-          "renewable_share": 94.24326833797586
-        },
-        {
           "time_utc": "2026-12-25T16:00:00+00:00",
-          "production_mw": 916.0,
+          "production_mw": 937.0,
           "consumption_mw": 850.0,
-          "renewable_mw": 905.0,
-          "renewable_share": 98.7991266375546
+          "renewable_mw": 926.0,
+          "renewable_share": 98.82604055496265
         },
         {
           "time_utc": "2026-12-25T16:15:00+00:00",
@@ -2747,6 +2551,202 @@
           "consumption_mw": 817.0,
           "renewable_mw": 848.0,
           "renewable_share": 94.53734671125974
+        },
+        {
+          "time_utc": "2026-12-27T08:45:00+00:00",
+          "production_mw": 956.0,
+          "consumption_mw": 829.0,
+          "renewable_mw": 911.0,
+          "renewable_share": 95.29288702928869
+        },
+        {
+          "time_utc": "2026-12-27T09:00:00+00:00",
+          "production_mw": 896.0,
+          "consumption_mw": 829.0,
+          "renewable_mw": 875.0,
+          "renewable_share": 97.65625
+        },
+        {
+          "time_utc": "2026-12-27T09:15:00+00:00",
+          "production_mw": 967.0,
+          "consumption_mw": 829.0,
+          "renewable_mw": 927.0,
+          "renewable_share": 95.86349534643226
+        },
+        {
+          "time_utc": "2026-12-27T09:30:00+00:00",
+          "production_mw": 990.0,
+          "consumption_mw": 829.0,
+          "renewable_mw": 940.0,
+          "renewable_share": 94.94949494949495
+        },
+        {
+          "time_utc": "2026-12-27T09:45:00+00:00",
+          "production_mw": 978.0,
+          "consumption_mw": 866.0,
+          "renewable_mw": 939.0,
+          "renewable_share": 96.0122699386503
+        },
+        {
+          "time_utc": "2026-12-27T10:00:00+00:00",
+          "production_mw": 942.0,
+          "consumption_mw": 866.0,
+          "renewable_mw": 931.0,
+          "renewable_share": 98.83227176220807
+        },
+        {
+          "time_utc": "2026-12-27T10:15:00+00:00",
+          "production_mw": 960.0,
+          "consumption_mw": 866.0,
+          "renewable_mw": 942.0,
+          "renewable_share": 98.125
+        },
+        {
+          "time_utc": "2026-12-27T10:30:00+00:00",
+          "production_mw": 971.0,
+          "consumption_mw": 866.0,
+          "renewable_mw": 928.0,
+          "renewable_share": 95.57157569515962
+        },
+        {
+          "time_utc": "2026-12-27T10:45:00+00:00",
+          "production_mw": 978.0,
+          "consumption_mw": 865.0,
+          "renewable_mw": 940.0,
+          "renewable_share": 96.11451942740287
+        },
+        {
+          "time_utc": "2026-12-27T11:00:00+00:00",
+          "production_mw": 720.0,
+          "consumption_mw": 865.0,
+          "renewable_mw": 711.0,
+          "renewable_share": 98.75
+        },
+        {
+          "time_utc": "2026-12-27T11:15:00+00:00",
+          "production_mw": 739.0,
+          "consumption_mw": 865.0,
+          "renewable_mw": 715.0,
+          "renewable_share": 96.75236806495265
+        },
+        {
+          "time_utc": "2026-12-27T11:30:00+00:00",
+          "production_mw": 781.0,
+          "consumption_mw": 865.0,
+          "renewable_mw": 742.0,
+          "renewable_share": 95.00640204865557
+        },
+        {
+          "time_utc": "2026-12-27T11:45:00+00:00",
+          "production_mw": 743.0,
+          "consumption_mw": 846.0,
+          "renewable_mw": 716.0,
+          "renewable_share": 96.36608344549124
+        },
+        {
+          "time_utc": "2026-12-27T12:00:00+00:00",
+          "production_mw": 777.0,
+          "consumption_mw": 846.0,
+          "renewable_mw": 774.0,
+          "renewable_share": 99.61389961389962
+        },
+        {
+          "time_utc": "2026-12-27T12:15:00+00:00",
+          "production_mw": 794.0,
+          "consumption_mw": 846.0,
+          "renewable_mw": 782.0,
+          "renewable_share": 98.48866498740554
+        },
+        {
+          "time_utc": "2026-12-27T12:30:00+00:00",
+          "production_mw": 805.0,
+          "consumption_mw": 846.0,
+          "renewable_mw": 785.0,
+          "renewable_share": 97.51552795031056
+        },
+        {
+          "time_utc": "2026-12-27T12:45:00+00:00",
+          "production_mw": 806.0,
+          "consumption_mw": 839.0,
+          "renewable_mw": 778.0,
+          "renewable_share": 96.52605459057072
+        },
+        {
+          "time_utc": "2026-12-27T13:00:00+00:00",
+          "production_mw": 1000.0,
+          "consumption_mw": 839.0,
+          "renewable_mw": 996.0,
+          "renewable_share": 99.6
+        },
+        {
+          "time_utc": "2026-12-27T13:15:00+00:00",
+          "production_mw": 1039.0,
+          "consumption_mw": 839.0,
+          "renewable_mw": 1027.0,
+          "renewable_share": 98.84504331087585
+        },
+        {
+          "time_utc": "2026-12-27T13:30:00+00:00",
+          "production_mw": 1043.0,
+          "consumption_mw": 839.0,
+          "renewable_mw": 1023.0,
+          "renewable_share": 98.08245445829338
+        },
+        {
+          "time_utc": "2026-12-27T13:45:00+00:00",
+          "production_mw": 1055.0,
+          "consumption_mw": 879.0,
+          "renewable_mw": 1028.0,
+          "renewable_share": 97.44075829383885
+        },
+        {
+          "time_utc": "2026-12-27T14:00:00+00:00",
+          "production_mw": 1042.0,
+          "consumption_mw": 879.0,
+          "renewable_mw": 1015.0,
+          "renewable_share": 97.4088291746641
+        },
+        {
+          "time_utc": "2026-12-27T14:15:00+00:00",
+          "production_mw": 780.0,
+          "consumption_mw": 879.0,
+          "renewable_mw": 768.0,
+          "renewable_share": 98.46153846153847
+        },
+        {
+          "time_utc": "2026-12-27T14:30:00+00:00",
+          "production_mw": 1070.0,
+          "consumption_mw": 879.0,
+          "renewable_mw": 1051.0,
+          "renewable_share": 98.22429906542057
+        },
+        {
+          "time_utc": "2026-12-27T14:45:00+00:00",
+          "production_mw": 1072.0,
+          "consumption_mw": 916.0,
+          "renewable_mw": 1040.0,
+          "renewable_share": 97.01492537313433
+        },
+        {
+          "time_utc": "2026-12-27T15:00:00+00:00",
+          "production_mw": 1126.0,
+          "consumption_mw": 916.0,
+          "renewable_mw": 1119.0,
+          "renewable_share": 99.37833037300177
+        },
+        {
+          "time_utc": "2026-12-27T15:15:00+00:00",
+          "production_mw": 1099.0,
+          "consumption_mw": 916.0,
+          "renewable_mw": 1085.0,
+          "renewable_share": 98.72611464968153
+        },
+        {
+          "time_utc": "2026-12-27T15:30:00+00:00",
+          "production_mw": 1100.0,
+          "consumption_mw": 916.0,
+          "renewable_mw": 1076.0,
+          "renewable_share": 97.81818181818181
         }
       ]
     },
@@ -2765,224 +2765,28 @@
         "status_code": 200
       },
       "current": {
-        "production_mw": 1529.217673,
-        "generation_time": "2026-12-27T08:45:00+00:00",
-        "renewable_mw": 1325.2565740000002,
-        "renewable_share": 86.66238936410723,
-        "consumption_mw": 1580.70136,
-        "load_time": "2026-12-27T08:45:00+00:00"
+        "production_mw": 1429.76561,
+        "generation_time": "2026-12-27T15:45:00+00:00",
+        "renewable_mw": 1150.014572,
+        "renewable_share": 80.43378326885342,
+        "consumption_mw": 1756.95884,
+        "load_time": "2026-12-27T15:45:00+00:00"
       },
       "previous_24h": {
-        "production_mw": 1004.5767799999999,
-        "generation_time": "2026-12-26T09:00:00+00:00",
-        "renewable_mw": 855.9903869999999,
-        "renewable_share": 85.20905559851782,
-        "consumption_mw": 1508.29208,
-        "load_time": "2026-12-26T09:00:00+00:00"
+        "production_mw": 1213.447134,
+        "generation_time": "2026-12-26T16:00:00+00:00",
+        "renewable_mw": 998.7950510000001,
+        "renewable_share": 82.31055338254234,
+        "consumption_mw": 1618.26798,
+        "load_time": "2026-12-26T16:00:00+00:00"
       },
       "history": [
         {
-          "time_utc": "2026-12-25T09:00:00+00:00",
-          "production_mw": 669.598193,
-          "consumption_mw": 1472.23058,
-          "renewable_mw": 138.840669,
-          "renewable_share": 20.734922891286832
-        },
-        {
-          "time_utc": "2026-12-25T09:15:00+00:00",
-          "production_mw": 748.502761,
-          "consumption_mw": 1477.55247,
-          "renewable_mw": 140.85930100000002,
-          "renewable_share": 18.818808471970357
-        },
-        {
-          "time_utc": "2026-12-25T09:30:00+00:00",
-          "production_mw": 742.106481,
-          "consumption_mw": 1477.31809,
-          "renewable_mw": 146.790236,
-          "renewable_share": 19.78021210678525
-        },
-        {
-          "time_utc": "2026-12-25T09:45:00+00:00",
-          "production_mw": 829.8965949999999,
-          "consumption_mw": 1470.99662,
-          "renewable_mw": 200.83388200000002,
-          "renewable_share": 24.199868177552894
-        },
-        {
-          "time_utc": "2026-12-25T10:00:00+00:00",
-          "production_mw": 873.2551920000001,
-          "consumption_mw": 1461.29047,
-          "renewable_mw": 199.75346900000002,
-          "renewable_share": 22.874581317118583
-        },
-        {
-          "time_utc": "2026-12-25T10:15:00+00:00",
-          "production_mw": 877.8550459999999,
-          "consumption_mw": 1468.28331,
-          "renewable_mw": 198.475921,
-          "renewable_share": 22.609190652188836
-        },
-        {
-          "time_utc": "2026-12-25T10:30:00+00:00",
-          "production_mw": 879.848154,
-          "consumption_mw": 1461.30638,
-          "renewable_mw": 196.722969,
-          "renewable_share": 22.358740892465406
-        },
-        {
-          "time_utc": "2026-12-25T10:45:00+00:00",
-          "production_mw": 846.708564,
-          "consumption_mw": 1447.48759,
-          "renewable_mw": 186.855248,
-          "renewable_share": 22.068425423414045
-        },
-        {
-          "time_utc": "2026-12-25T11:00:00+00:00",
-          "production_mw": 681.918871,
-          "consumption_mw": 1436.45884,
-          "renewable_mw": 180.88012199999997,
-          "renewable_share": 26.525167390476863
-        },
-        {
-          "time_utc": "2026-12-25T11:15:00+00:00",
-          "production_mw": 666.0346240000001,
-          "consumption_mw": 1430.22059,
-          "renewable_mw": 174.007352,
-          "renewable_share": 26.125871798520787
-        },
-        {
-          "time_utc": "2026-12-25T11:30:00+00:00",
-          "production_mw": 433.24725300000006,
-          "consumption_mw": 1418.84033,
-          "renewable_mw": 165.669832,
-          "renewable_share": 38.23909577102385
-        },
-        {
-          "time_utc": "2026-12-25T11:45:00+00:00",
-          "production_mw": 449.5363090000001,
-          "consumption_mw": 1431.03849,
-          "renewable_mw": 174.353247,
-          "renewable_share": 38.78513114721507
-        },
-        {
-          "time_utc": "2026-12-25T12:00:00+00:00",
-          "production_mw": 452.23056499999996,
-          "consumption_mw": 1440.49455,
-          "renewable_mw": 174.473811,
-          "renewable_share": 38.58072065518173
-        },
-        {
-          "time_utc": "2026-12-25T12:15:00+00:00",
-          "production_mw": 451.49151299999994,
-          "consumption_mw": 1444.74885,
-          "renewable_mw": 164.677036,
-          "renewable_share": 36.474004772709876
-        },
-        {
-          "time_utc": "2026-12-25T12:30:00+00:00",
-          "production_mw": 448.743931,
-          "consumption_mw": 1437.01455,
-          "renewable_mw": 144.635931,
-          "renewable_share": 32.23128403713164
-        },
-        {
-          "time_utc": "2026-12-25T12:45:00+00:00",
-          "production_mw": 431.27664300000004,
-          "consumption_mw": 1422.85889,
-          "renewable_mw": 135.57219300000003,
-          "renewable_share": 31.435088173787335
-        },
-        {
-          "time_utc": "2026-12-25T13:00:00+00:00",
-          "production_mw": 513.993542,
-          "consumption_mw": 1414.99651,
-          "renewable_mw": 120.221383,
-          "renewable_share": 23.38966799703487
-        },
-        {
-          "time_utc": "2026-12-25T13:15:00+00:00",
-          "production_mw": 534.1442539999999,
-          "consumption_mw": 1423.83487,
-          "renewable_mw": 114.854649,
-          "renewable_share": 21.50255256700749
-        },
-        {
-          "time_utc": "2026-12-25T13:30:00+00:00",
-          "production_mw": 707.5320559999999,
-          "consumption_mw": 1437.32698,
-          "renewable_mw": 110.78329300000001,
-          "renewable_share": 15.65770653930626
-        },
-        {
-          "time_utc": "2026-12-25T13:45:00+00:00",
-          "production_mw": 700.040678,
-          "consumption_mw": 1439.69515,
-          "renewable_mw": 108.293165,
-          "renewable_share": 15.4695531850222
-        },
-        {
-          "time_utc": "2026-12-25T14:00:00+00:00",
-          "production_mw": 634.512501,
-          "consumption_mw": 1470.30128,
-          "renewable_mw": 108.48647199999999,
-          "renewable_share": 17.09760987041609
-        },
-        {
-          "time_utc": "2026-12-25T14:15:00+00:00",
-          "production_mw": 423.409224,
-          "consumption_mw": 1489.36191,
-          "renewable_mw": 108.661094,
-          "renewable_share": 25.663374305704785
-        },
-        {
-          "time_utc": "2026-12-25T14:30:00+00:00",
-          "production_mw": 428.78835300000003,
-          "consumption_mw": 1505.42157,
-          "renewable_mw": 108.28214200000001,
-          "renewable_share": 25.253051124735194
-        },
-        {
-          "time_utc": "2026-12-25T14:45:00+00:00",
-          "production_mw": 667.4599720000001,
-          "consumption_mw": 1506.44054,
-          "renewable_mw": 117.133441,
-          "renewable_share": 17.549133418295828
-        },
-        {
-          "time_utc": "2026-12-25T15:00:00+00:00",
-          "production_mw": 685.8170660000001,
-          "consumption_mw": 1501.16452,
-          "renewable_mw": 117.89862,
-          "renewable_share": 17.190972031016795
-        },
-        {
-          "time_utc": "2026-12-25T15:15:00+00:00",
-          "production_mw": 665.145909,
-          "consumption_mw": 1500.35057,
-          "renewable_mw": 97.121943,
-          "renewable_share": 14.601599692015846
-        },
-        {
-          "time_utc": "2026-12-25T15:30:00+00:00",
-          "production_mw": 500.14993,
-          "consumption_mw": 1480.00363,
-          "renewable_mw": 78.996016,
-          "renewable_share": 15.79446707110406
-        },
-        {
-          "time_utc": "2026-12-25T15:45:00+00:00",
-          "production_mw": 489.663508,
-          "consumption_mw": 1483.01114,
-          "renewable_mw": 58.923193999999995,
-          "renewable_share": 12.033405193020837
-        },
-        {
           "time_utc": "2026-12-25T16:00:00+00:00",
-          "production_mw": 429.48639399999996,
+          "production_mw": 448.876393,
           "consumption_mw": 1480.62582,
-          "renewable_mw": 57.729126,
-          "renewable_share": 13.441433024767719
+          "renewable_mw": 77.119125,
+          "renewable_share": 17.18048135358279
         },
         {
           "time_utc": "2026-12-25T16:15:00+00:00",
@@ -2993,10 +2797,10 @@
         },
         {
           "time_utc": "2026-12-25T16:30:00+00:00",
-          "production_mw": 442.79583399999996,
+          "production_mw": 442.795834,
           "consumption_mw": 1472.78644,
           "renewable_mw": 59.603887,
-          "renewable_share": 13.46080573106747
+          "renewable_share": 13.460805731067468
         },
         {
           "time_utc": "2026-12-25T16:45:00+00:00",
@@ -3007,17 +2811,17 @@
         },
         {
           "time_utc": "2026-12-25T17:00:00+00:00",
-          "production_mw": 558.900323,
+          "production_mw": 558.9003230000001,
           "consumption_mw": 1461.83068,
           "renewable_mw": 70.748727,
           "renewable_share": 12.658558975282611
         },
         {
           "time_utc": "2026-12-25T17:15:00+00:00",
-          "production_mw": 563.333998,
+          "production_mw": 563.3339980000001,
           "consumption_mw": 1467.78635,
           "renewable_mw": 75.029102,
-          "renewable_share": 13.318759788398216
+          "renewable_share": 13.318759788398213
         },
         {
           "time_utc": "2026-12-25T17:30:00+00:00",
@@ -3028,10 +2832,10 @@
         },
         {
           "time_utc": "2026-12-25T17:45:00+00:00",
-          "production_mw": 530.2158880000001,
+          "production_mw": 530.215888,
           "consumption_mw": 1462.13983,
           "renewable_mw": 77.721853,
-          "renewable_share": 14.658529621428467
+          "renewable_share": 14.658529621428471
         },
         {
           "time_utc": "2026-12-25T18:00:00+00:00",
@@ -3070,24 +2874,24 @@
         },
         {
           "time_utc": "2026-12-25T19:15:00+00:00",
-          "production_mw": 376.64062900000005,
+          "production_mw": 376.640629,
           "consumption_mw": 1406.48373,
           "renewable_mw": 134.472965,
-          "renewable_share": 35.703255210950694
+          "renewable_share": 35.7032552109507
         },
         {
           "time_utc": "2026-12-25T19:30:00+00:00",
-          "production_mw": 387.62955400000004,
+          "production_mw": 387.629554,
           "consumption_mw": 1403.5394,
           "renewable_mw": 150.895612,
           "renewable_share": 38.9277882563103
         },
         {
           "time_utc": "2026-12-25T19:45:00+00:00",
-          "production_mw": 402.503199,
+          "production_mw": 402.50319900000005,
           "consumption_mw": 1400.21605,
           "renewable_mw": 144.419033,
-          "renewable_share": 35.880219923419794
+          "renewable_share": 35.88021992341979
         },
         {
           "time_utc": "2026-12-25T20:00:00+00:00",
@@ -3105,10 +2909,10 @@
         },
         {
           "time_utc": "2026-12-25T20:30:00+00:00",
-          "production_mw": 574.2613210000002,
+          "production_mw": 574.2613210000001,
           "consumption_mw": 1358.15863,
           "renewable_mw": 201.22933799999998,
-          "renewable_share": 35.04142289255799
+          "renewable_share": 35.041422892557996
         },
         {
           "time_utc": "2026-12-25T20:45:00+00:00",
@@ -3147,17 +2951,17 @@
         },
         {
           "time_utc": "2026-12-25T22:00:00+00:00",
-          "production_mw": 555.1505549999999,
+          "production_mw": 555.150555,
           "consumption_mw": 1277.36941,
           "renewable_mw": 217.50129900000002,
-          "renewable_share": 39.178795200880245
+          "renewable_share": 39.17879520088023
         },
         {
           "time_utc": "2026-12-25T22:15:00+00:00",
-          "production_mw": 587.487356,
+          "production_mw": 587.4873560000001,
           "consumption_mw": 1259.717,
           "renewable_mw": 247.679698,
-          "renewable_share": 42.15915380483525
+          "renewable_share": 42.15915380483524
         },
         {
           "time_utc": "2026-12-25T22:30:00+00:00",
@@ -3168,17 +2972,17 @@
         },
         {
           "time_utc": "2026-12-25T22:45:00+00:00",
-          "production_mw": 618.6090389999998,
+          "production_mw": 618.609039,
           "consumption_mw": 1233.9606,
           "renewable_mw": 313.717187,
-          "renewable_share": 50.713320889577254
+          "renewable_share": 50.71332088957724
         },
         {
           "time_utc": "2026-12-25T23:00:00+00:00",
-          "production_mw": 464.42379700000004,
+          "production_mw": 464.423797,
           "consumption_mw": 1230.87406,
           "renewable_mw": 293.431482,
-          "renewable_share": 63.18183605048989
+          "renewable_share": 63.181836050489906
         },
         {
           "time_utc": "2026-12-25T23:15:00+00:00",
@@ -3189,24 +2993,24 @@
         },
         {
           "time_utc": "2026-12-25T23:30:00+00:00",
-          "production_mw": 710.9841889999999,
+          "production_mw": 710.984189,
           "consumption_mw": 1211.78643,
           "renewable_mw": 308.384898,
-          "renewable_share": 43.37436792142224
+          "renewable_share": 43.37436792142223
         },
         {
           "time_utc": "2026-12-25T23:45:00+00:00",
-          "production_mw": 729.69323,
+          "production_mw": 729.6932300000001,
           "consumption_mw": 1207.14251,
           "renewable_mw": 317.718172,
-          "renewable_share": 43.54133476063633
+          "renewable_share": 43.541334760636325
         },
         {
           "time_utc": "2026-12-26T00:00:00+00:00",
-          "production_mw": 763.650599,
+          "production_mw": 763.6505989999999,
           "consumption_mw": 1210.44228,
           "renewable_mw": 351.16926,
-          "renewable_share": 45.985593471655214
+          "renewable_share": 45.98559347165523
         },
         {
           "time_utc": "2026-12-26T00:15:00+00:00",
@@ -3238,10 +3042,10 @@
         },
         {
           "time_utc": "2026-12-26T01:15:00+00:00",
-          "production_mw": 777.285353,
+          "production_mw": 777.2853529999999,
           "consumption_mw": 1186.038,
           "renewable_mw": 429.705854,
-          "renewable_share": 55.282896087197976
+          "renewable_share": 55.28289608719798
         },
         {
           "time_utc": "2026-12-26T01:30:00+00:00",
@@ -3266,24 +3070,24 @@
         },
         {
           "time_utc": "2026-12-26T02:15:00+00:00",
-          "production_mw": 550.896865,
+          "production_mw": 550.8968649999999,
           "consumption_mw": 1168.1124,
           "renewable_mw": 420.413372,
-          "renewable_share": 76.31435187056292
+          "renewable_share": 76.31435187056293
         },
         {
           "time_utc": "2026-12-26T02:30:00+00:00",
-          "production_mw": 567.18511,
+          "production_mw": 567.1851099999999,
           "consumption_mw": 1161.7493,
           "renewable_mw": 446.72338,
-          "renewable_share": 78.76147877013203
+          "renewable_share": 78.76147877013204
         },
         {
           "time_utc": "2026-12-26T02:45:00+00:00",
-          "production_mw": 567.300826,
+          "production_mw": 567.3008260000001,
           "consumption_mw": 1162.77613,
           "renewable_mw": 444.10667,
-          "renewable_share": 78.28415712548248
+          "renewable_share": 78.28415712548247
         },
         {
           "time_utc": "2026-12-26T03:00:00+00:00",
@@ -3336,14 +3140,14 @@
         },
         {
           "time_utc": "2026-12-26T04:45:00+00:00",
-          "production_mw": 693.568309,
+          "production_mw": 693.5683089999999,
           "consumption_mw": 1244.84579,
           "renewable_mw": 536.987075,
           "renewable_share": 77.42381940349009
         },
         {
           "time_utc": "2026-12-26T05:00:00+00:00",
-          "production_mw": 671.4644849999999,
+          "production_mw": 671.464485,
           "consumption_mw": 1267.27844,
           "renewable_mw": 535.143638,
           "renewable_share": 79.6979810480967
@@ -3371,10 +3175,10 @@
         },
         {
           "time_utc": "2026-12-26T06:00:00+00:00",
-          "production_mw": 733.991202,
+          "production_mw": 733.9912019999999,
           "consumption_mw": 1340.49692,
           "renewable_mw": 611.648107,
-          "renewable_share": 83.33180361472506
+          "renewable_share": 83.33180361472508
         },
         {
           "time_utc": "2026-12-26T06:15:00+00:00",
@@ -3387,8 +3191,8 @@
           "time_utc": "2026-12-26T06:30:00+00:00",
           "production_mw": 771.757729,
           "consumption_mw": 1361.45446,
-          "renewable_mw": 631.11107,
-          "renewable_share": 81.77580169074018
+          "renewable_mw": 631.1110699999999,
+          "renewable_share": 81.77580169074017
         },
         {
           "time_utc": "2026-12-26T06:45:00+00:00",
@@ -3399,17 +3203,17 @@
         },
         {
           "time_utc": "2026-12-26T07:00:00+00:00",
-          "production_mw": 832.2900030000001,
+          "production_mw": 832.290003,
           "consumption_mw": 1390.94404,
           "renewable_mw": 665.249842,
-          "renewable_share": 79.9300531788317
+          "renewable_share": 79.93005317883171
         },
         {
           "time_utc": "2026-12-26T07:15:00+00:00",
-          "production_mw": 1132.416945,
+          "production_mw": 1132.4169450000002,
           "consumption_mw": 1416.36424,
           "renewable_mw": 745.242683,
-          "renewable_share": 65.80991977296844
+          "renewable_share": 65.80991977296841
         },
         {
           "time_utc": "2026-12-26T07:30:00+00:00",
@@ -3420,17 +3224,17 @@
         },
         {
           "time_utc": "2026-12-26T07:45:00+00:00",
-          "production_mw": 964.1168959999999,
+          "production_mw": 964.116896,
           "consumption_mw": 1446.2915,
           "renewable_mw": 809.07974,
-          "renewable_share": 83.91925744240874
+          "renewable_share": 83.91925744240872
         },
         {
           "time_utc": "2026-12-26T08:00:00+00:00",
           "production_mw": 928.1403929999999,
           "consumption_mw": 1469.33149,
-          "renewable_mw": 792.037645,
-          "renewable_share": 85.3359740588297
+          "renewable_mw": 792.0376449999999,
+          "renewable_share": 85.33597405882969
         },
         {
           "time_utc": "2026-12-26T08:15:00+00:00",
@@ -3441,10 +3245,10 @@
         },
         {
           "time_utc": "2026-12-26T08:30:00+00:00",
-          "production_mw": 920.773832,
+          "production_mw": 920.7738320000001,
           "consumption_mw": 1490.21053,
           "renewable_mw": 774.0599970000001,
-          "renewable_share": 84.06624624840556
+          "renewable_share": 84.06624624840555
         },
         {
           "time_utc": "2026-12-26T08:45:00+00:00",
@@ -3476,10 +3280,10 @@
         },
         {
           "time_utc": "2026-12-26T09:45:00+00:00",
-          "production_mw": 1013.957433,
+          "production_mw": 1013.9574329999998,
           "consumption_mw": 1528.8088,
           "renewable_mw": 869.012262,
-          "renewable_share": 85.70500434410248
+          "renewable_share": 85.70500434410249
         },
         {
           "time_utc": "2026-12-26T10:00:00+00:00",
@@ -3490,10 +3294,10 @@
         },
         {
           "time_utc": "2026-12-26T10:15:00+00:00",
-          "production_mw": 1052.361644,
+          "production_mw": 1052.3616439999998,
           "consumption_mw": 1521.53801,
           "renewable_mw": 883.979848,
-          "renewable_share": 83.9996262729621
+          "renewable_share": 83.99962627296212
         },
         {
           "time_utc": "2026-12-26T10:30:00+00:00",
@@ -3504,31 +3308,31 @@
         },
         {
           "time_utc": "2026-12-26T10:45:00+00:00",
-          "production_mw": 1162.4308190000002,
+          "production_mw": 1162.430819,
           "consumption_mw": 1531.42101,
           "renewable_mw": 985.166122,
-          "renewable_share": 84.75051640901134
+          "renewable_share": 84.75051640901135
         },
         {
           "time_utc": "2026-12-26T11:00:00+00:00",
-          "production_mw": 1136.6845940000003,
+          "production_mw": 1136.684594,
           "consumption_mw": 1526.00973,
-          "renewable_mw": 983.8184150000001,
-          "renewable_share": 86.55157465783334
+          "renewable_mw": 983.818415,
+          "renewable_share": 86.55157465783336
         },
         {
           "time_utc": "2026-12-26T11:15:00+00:00",
-          "production_mw": 1130.4300770000002,
+          "production_mw": 1130.430077,
           "consumption_mw": 1519.49767,
           "renewable_mw": 965.640251,
-          "renewable_share": 85.42237778763558
+          "renewable_share": 85.42237778763561
         },
         {
           "time_utc": "2026-12-26T11:30:00+00:00",
-          "production_mw": 1094.9735710000002,
+          "production_mw": 1094.973571,
           "consumption_mw": 1520.44509,
           "renewable_mw": 940.0881380000001,
-          "renewable_share": 85.85487019028697
+          "renewable_share": 85.854870190287
         },
         {
           "time_utc": "2026-12-26T11:45:00+00:00",
@@ -3541,8 +3345,8 @@
           "time_utc": "2026-12-26T12:00:00+00:00",
           "production_mw": 1052.861326,
           "consumption_mw": 1521.23983,
-          "renewable_mw": 880.2966839999999,
-          "renewable_share": 83.60993630038605
+          "renewable_mw": 880.296684,
+          "renewable_share": 83.60993630038607
         },
         {
           "time_utc": "2026-12-26T12:15:00+00:00",
@@ -3553,28 +3357,28 @@
         },
         {
           "time_utc": "2026-12-26T12:30:00+00:00",
-          "production_mw": 1007.4870619999999,
+          "production_mw": 1007.487062,
           "consumption_mw": 1534.18975,
           "renewable_mw": 860.423804,
           "renewable_share": 85.40296312013584
         },
         {
           "time_utc": "2026-12-26T12:45:00+00:00",
-          "production_mw": 993.3173709999999,
+          "production_mw": 993.3173710000001,
           "consumption_mw": 1540.99164,
           "renewable_mw": 842.960652,
-          "renewable_share": 84.8631743096739
+          "renewable_share": 84.86317430967387
         },
         {
           "time_utc": "2026-12-26T13:00:00+00:00",
-          "production_mw": 1016.4772370000001,
+          "production_mw": 1016.477237,
           "consumption_mw": 1550.25075,
           "renewable_mw": 847.318883,
-          "renewable_share": 83.35837263810758
+          "renewable_share": 83.3583726381076
         },
         {
           "time_utc": "2026-12-26T13:15:00+00:00",
-          "production_mw": 985.8227369999998,
+          "production_mw": 985.822737,
           "consumption_mw": 1559.96675,
           "renewable_mw": 851.0492079999999,
           "renewable_share": 86.32882728895711
@@ -3595,17 +3399,17 @@
         },
         {
           "time_utc": "2026-12-26T14:00:00+00:00",
-          "production_mw": 1052.79885,
+          "production_mw": 1052.7988500000001,
           "consumption_mw": 1607.76986,
           "renewable_mw": 892.583521,
-          "renewable_share": 84.78196200537265
+          "renewable_share": 84.78196200537262
         },
         {
           "time_utc": "2026-12-26T14:15:00+00:00",
-          "production_mw": 1065.575677,
+          "production_mw": 1065.5756770000003,
           "consumption_mw": 1631.9324,
           "renewable_mw": 891.988382,
-          "renewable_share": 83.70952915435211
+          "renewable_share": 83.7095291543521
         },
         {
           "time_utc": "2026-12-26T14:30:00+00:00",
@@ -3623,10 +3427,10 @@
         },
         {
           "time_utc": "2026-12-26T15:00:00+00:00",
-          "production_mw": 1141.023933,
+          "production_mw": 1141.0239330000002,
           "consumption_mw": 1639.90501,
           "renewable_mw": 942.193566,
-          "renewable_share": 82.57439118939148
+          "renewable_share": 82.57439118939146
         },
         {
           "time_utc": "2026-12-26T15:15:00+00:00",
@@ -3658,7 +3462,7 @@
         },
         {
           "time_utc": "2026-12-26T16:15:00+00:00",
-          "production_mw": 1239.172398,
+          "production_mw": 1239.1723980000002,
           "consumption_mw": 1614.28013,
           "renewable_mw": 1027.776699,
           "renewable_share": 82.94057393941404
@@ -3679,10 +3483,10 @@
         },
         {
           "time_utc": "2026-12-26T17:00:00+00:00",
-          "production_mw": 1121.9618429999998,
+          "production_mw": 1121.961843,
           "consumption_mw": 1592.43577,
           "renewable_mw": 964.323169,
-          "renewable_share": 85.94972948647775
+          "renewable_share": 85.94972948647774
         },
         {
           "time_utc": "2026-12-26T17:15:00+00:00",
@@ -3693,10 +3497,10 @@
         },
         {
           "time_utc": "2026-12-26T17:30:00+00:00",
-          "production_mw": 1153.3797500000003,
+          "production_mw": 1153.37975,
           "consumption_mw": 1585.72037,
           "renewable_mw": 976.1672619999999,
-          "renewable_share": 84.63537373532002
+          "renewable_share": 84.63537373532004
         },
         {
           "time_utc": "2026-12-26T17:45:00+00:00",
@@ -3714,10 +3518,10 @@
         },
         {
           "time_utc": "2026-12-26T18:15:00+00:00",
-          "production_mw": 1392.885762,
+          "production_mw": 1392.8857619999999,
           "consumption_mw": 1555.86999,
           "renewable_mw": 973.7004840000001,
-          "renewable_share": 69.90526506652597
+          "renewable_share": 69.90526506652598
         },
         {
           "time_utc": "2026-12-26T18:30:00+00:00",
@@ -3728,7 +3532,7 @@
         },
         {
           "time_utc": "2026-12-26T18:45:00+00:00",
-          "production_mw": 1575.1944349999999,
+          "production_mw": 1575.194435,
           "consumption_mw": 1555.6926,
           "renewable_mw": 968.5331160000001,
           "renewable_share": 61.48657552869021
@@ -3742,17 +3546,17 @@
         },
         {
           "time_utc": "2026-12-26T19:15:00+00:00",
-          "production_mw": 1826.9999719999998,
+          "production_mw": 1826.999972,
           "consumption_mw": 1517.84651,
           "renewable_mw": 1022.6510179999999,
-          "renewable_share": 55.97433134498154
+          "renewable_share": 55.97433134498153
         },
         {
           "time_utc": "2026-12-26T19:30:00+00:00",
-          "production_mw": 1837.9136090000002,
+          "production_mw": 1837.913609,
           "consumption_mw": 1504.23051,
           "renewable_mw": 1043.863388,
-          "renewable_share": 56.79610743880181
+          "renewable_share": 56.796107438801826
         },
         {
           "time_utc": "2026-12-26T19:45:00+00:00",
@@ -3763,10 +3567,10 @@
         },
         {
           "time_utc": "2026-12-26T20:00:00+00:00",
-          "production_mw": 1882.0388600000003,
+          "production_mw": 1882.0388599999999,
           "consumption_mw": 1463.26948,
           "renewable_mw": 1071.6144080000001,
-          "renewable_share": 56.939016020104916
+          "renewable_share": 56.93901602010493
         },
         {
           "time_utc": "2026-12-26T20:15:00+00:00",
@@ -3798,17 +3602,17 @@
         },
         {
           "time_utc": "2026-12-26T21:15:00+00:00",
-          "production_mw": 1819.76208,
+          "production_mw": 1819.7620799999997,
           "consumption_mw": 1372.88781,
           "renewable_mw": 1031.714471,
-          "renewable_share": 56.69501976873812
+          "renewable_share": 56.69501976873813
         },
         {
           "time_utc": "2026-12-26T21:30:00+00:00",
-          "production_mw": 1757.6309740000002,
+          "production_mw": 1757.6309740000004,
           "consumption_mw": 1353.09545,
           "renewable_mw": 984.6387490000001,
-          "renewable_share": 56.020789549422226
+          "renewable_share": 56.02078954942221
         },
         {
           "time_utc": "2026-12-26T21:45:00+00:00",
@@ -3826,28 +3630,28 @@
         },
         {
           "time_utc": "2026-12-26T22:15:00+00:00",
-          "production_mw": 1717.623677,
+          "production_mw": 1717.6236769999998,
           "consumption_mw": 1319.72435,
           "renewable_mw": 900.3058940000001,
-          "renewable_share": 52.41578269184514
+          "renewable_share": 52.415782691845145
         },
         {
           "time_utc": "2026-12-26T22:30:00+00:00",
-          "production_mw": 1767.1693329999996,
+          "production_mw": 1767.1693329999998,
           "consumption_mw": 1296.17927,
           "renewable_mw": 893.772593,
-          "renewable_share": 50.57651105130401
+          "renewable_share": 50.576511051303996
         },
         {
           "time_utc": "2026-12-26T22:45:00+00:00",
-          "production_mw": 1719.736315,
+          "production_mw": 1719.7363149999999,
           "consumption_mw": 1272.1261,
-          "renewable_mw": 900.479649,
+          "renewable_mw": 900.4796489999999,
           "renewable_share": 52.36149525632364
         },
         {
           "time_utc": "2026-12-26T23:00:00+00:00",
-          "production_mw": 1205.8908720000002,
+          "production_mw": 1205.890872,
           "consumption_mw": 1260.73238,
           "renewable_mw": 823.745883,
           "renewable_share": 68.31015161710255
@@ -3861,31 +3665,31 @@
         },
         {
           "time_utc": "2026-12-26T23:30:00+00:00",
-          "production_mw": 1261.237567,
+          "production_mw": 1261.2375670000001,
           "consumption_mw": 1231.00958,
           "renewable_mw": 714.6601909999999,
-          "renewable_share": 56.663408203095486
+          "renewable_share": 56.66340820309548
         },
         {
           "time_utc": "2026-12-26T23:45:00+00:00",
-          "production_mw": 1373.3334550000002,
+          "production_mw": 1373.333455,
           "consumption_mw": 1222.83506,
           "renewable_mw": 788.8906609999999,
-          "renewable_share": 57.44348964396268
+          "renewable_share": 57.443489643962685
         },
         {
           "time_utc": "2026-12-27T00:00:00+00:00",
           "production_mw": 1458.494153,
           "consumption_mw": 1222.12285,
-          "renewable_mw": 862.903777,
-          "renewable_share": 59.164020316782164
+          "renewable_mw": 862.9037770000001,
+          "renewable_share": 59.16402031678217
         },
         {
           "time_utc": "2026-12-27T00:15:00+00:00",
-          "production_mw": 1472.8730839999998,
+          "production_mw": 1472.873084,
           "consumption_mw": 1210.61953,
           "renewable_mw": 894.818985,
-          "renewable_share": 60.75329875469434
+          "renewable_share": 60.75329875469433
         },
         {
           "time_utc": "2026-12-27T00:30:00+00:00",
@@ -3903,31 +3707,31 @@
         },
         {
           "time_utc": "2026-12-27T01:00:00+00:00",
-          "production_mw": 1449.7534179999998,
+          "production_mw": 1449.753418,
           "consumption_mw": 1181.30223,
           "renewable_mw": 871.589709,
-          "renewable_share": 60.119858879339446
+          "renewable_share": 60.11985887933944
         },
         {
           "time_utc": "2026-12-27T01:15:00+00:00",
-          "production_mw": 1463.416813,
+          "production_mw": 1463.4168129999998,
           "consumption_mw": 1173.33603,
           "renewable_mw": 864.734335,
           "renewable_share": 59.090091580080816
         },
         {
           "time_utc": "2026-12-27T01:30:00+00:00",
-          "production_mw": 1440.7096889999998,
+          "production_mw": 1440.709689,
           "consumption_mw": 1171.34659,
           "renewable_mw": 838.905611,
-          "renewable_share": 58.228636720162996
+          "renewable_share": 58.22863672016298
         },
         {
           "time_utc": "2026-12-27T01:45:00+00:00",
-          "production_mw": 1452.4140180000002,
+          "production_mw": 1452.414018,
           "consumption_mw": 1175.72147,
           "renewable_mw": 860.8877610000001,
-          "renewable_share": 59.27288984620637
+          "renewable_share": 59.272889846206375
         },
         {
           "time_utc": "2026-12-27T02:00:00+00:00",
@@ -3945,10 +3749,10 @@
         },
         {
           "time_utc": "2026-12-27T02:30:00+00:00",
-          "production_mw": 1497.391965,
+          "production_mw": 1497.3919649999998,
           "consumption_mw": 1162.90841,
           "renewable_mw": 868.386686,
-          "renewable_share": 57.99327806597386
+          "renewable_share": 57.993278065973875
         },
         {
           "time_utc": "2026-12-27T02:45:00+00:00",
@@ -3959,10 +3763,10 @@
         },
         {
           "time_utc": "2026-12-27T03:00:00+00:00",
-          "production_mw": 1279.021221,
+          "production_mw": 1279.0212209999997,
           "consumption_mw": 1181.30276,
           "renewable_mw": 882.4612199999999,
-          "renewable_share": 68.99504132621423
+          "renewable_share": 68.99504132621425
         },
         {
           "time_utc": "2026-12-27T03:15:00+00:00",
@@ -3987,14 +3791,14 @@
         },
         {
           "time_utc": "2026-12-27T04:00:00+00:00",
-          "production_mw": 1305.839014,
+          "production_mw": 1305.8390140000001,
           "consumption_mw": 1238.76556,
           "renewable_mw": 918.302925,
           "renewable_share": 70.32282809403027
         },
         {
           "time_utc": "2026-12-27T04:15:00+00:00",
-          "production_mw": 1313.697983,
+          "production_mw": 1313.6979829999998,
           "consumption_mw": 1252.21208,
           "renewable_mw": 912.499386,
           "renewable_share": 69.46036286941609
@@ -4015,10 +3819,10 @@
         },
         {
           "time_utc": "2026-12-27T05:00:00+00:00",
-          "production_mw": 1142.4010489999998,
+          "production_mw": 1142.401049,
           "consumption_mw": 1305.71423,
           "renewable_mw": 948.910248,
-          "renewable_share": 83.0627955769673
+          "renewable_share": 83.06279557696729
         },
         {
           "time_utc": "2026-12-27T05:15:00+00:00",
@@ -4029,10 +3833,10 @@
         },
         {
           "time_utc": "2026-12-27T05:30:00+00:00",
-          "production_mw": 1098.073101,
+          "production_mw": 1098.0731009999997,
           "consumption_mw": 1335.92002,
           "renewable_mw": 955.062566,
-          "renewable_share": 86.97622818829072
+          "renewable_share": 86.97622818829073
         },
         {
           "time_utc": "2026-12-27T05:45:00+00:00",
@@ -4050,17 +3854,17 @@
         },
         {
           "time_utc": "2026-12-27T06:15:00+00:00",
-          "production_mw": 1157.4823,
+          "production_mw": 1157.4823000000001,
           "consumption_mw": 1395.70171,
           "renewable_mw": 994.4651329999999,
-          "renewable_share": 85.91622809264557
+          "renewable_share": 85.91622809264555
         },
         {
           "time_utc": "2026-12-27T06:30:00+00:00",
-          "production_mw": 1138.9356409999998,
+          "production_mw": 1138.935641,
           "consumption_mw": 1407.63996,
           "renewable_mw": 983.6936460000001,
-          "renewable_share": 86.3695550993825
+          "renewable_share": 86.36955509938248
         },
         {
           "time_utc": "2026-12-27T06:45:00+00:00",
@@ -4071,9 +3875,9 @@
         },
         {
           "time_utc": "2026-12-27T07:00:00+00:00",
-          "production_mw": 1267.5327730000001,
+          "production_mw": 1267.532773,
           "consumption_mw": 1443.792,
-          "renewable_mw": 1068.0659030000002,
+          "renewable_mw": 1068.065903,
           "renewable_share": 84.26337572890512
         },
         {
@@ -4085,7 +3889,7 @@
         },
         {
           "time_utc": "2026-12-27T07:30:00+00:00",
-          "production_mw": 1500.3200839999997,
+          "production_mw": 1500.320084,
           "consumption_mw": 1491.78973,
           "renewable_mw": 1306.8963379999998,
           "renewable_share": 87.10783465056913
@@ -4094,15 +3898,15 @@
           "time_utc": "2026-12-27T07:45:00+00:00",
           "production_mw": 1529.224957,
           "consumption_mw": 1516.42408,
-          "renewable_mw": 1323.9996139999998,
-          "renewable_share": 86.57978068821171
+          "renewable_mw": 1323.999614,
+          "renewable_share": 86.57978068821173
         },
         {
           "time_utc": "2026-12-27T08:00:00+00:00",
-          "production_mw": 1500.982394,
+          "production_mw": 1500.9823939999999,
           "consumption_mw": 1542.08605,
           "renewable_mw": 1304.2174969999999,
-          "renewable_share": 86.89092571728058
+          "renewable_share": 86.8909257172806
         },
         {
           "time_utc": "2026-12-27T08:15:00+00:00",
@@ -4120,10 +3924,206 @@
         },
         {
           "time_utc": "2026-12-27T08:45:00+00:00",
-          "production_mw": 1529.217673,
+          "production_mw": 1529.2176730000003,
           "consumption_mw": 1580.70136,
           "renewable_mw": 1325.2565740000002,
-          "renewable_share": 86.66238936410723
+          "renewable_share": 86.66238936410721
+        },
+        {
+          "time_utc": "2026-12-27T09:00:00+00:00",
+          "production_mw": 1497.5566079999999,
+          "consumption_mw": 1592.9484,
+          "renewable_mw": 1322.435326,
+          "renewable_share": 88.30619950761822
+        },
+        {
+          "time_utc": "2026-12-27T09:15:00+00:00",
+          "production_mw": 1513.085137,
+          "consumption_mw": 1599.98605,
+          "renewable_mw": 1325.7633219999998,
+          "renewable_share": 87.61987607839411
+        },
+        {
+          "time_utc": "2026-12-27T09:30:00+00:00",
+          "production_mw": 1558.9745819999998,
+          "consumption_mw": 1609.45511,
+          "renewable_mw": 1364.842734,
+          "renewable_share": 87.54746547881818
+        },
+        {
+          "time_utc": "2026-12-27T09:45:00+00:00",
+          "production_mw": 1559.7200839999998,
+          "consumption_mw": 1625.11221,
+          "renewable_mw": 1381.753638,
+          "renewable_share": 88.58984712541536
+        },
+        {
+          "time_utc": "2026-12-27T10:00:00+00:00",
+          "production_mw": 1526.8410219999998,
+          "consumption_mw": 1627.0857,
+          "renewable_mw": 1367.523659,
+          "renewable_share": 89.56555655078542
+        },
+        {
+          "time_utc": "2026-12-27T10:15:00+00:00",
+          "production_mw": 1526.6577719999996,
+          "consumption_mw": 1635.22797,
+          "renewable_mw": 1357.2380309999999,
+          "renewable_share": 88.90257239655936
+        },
+        {
+          "time_utc": "2026-12-27T10:30:00+00:00",
+          "production_mw": 1551.158096,
+          "consumption_mw": 1647.47124,
+          "renewable_mw": 1366.701811,
+          "renewable_share": 88.10847936933955
+        },
+        {
+          "time_utc": "2026-12-27T10:45:00+00:00",
+          "production_mw": 1508.7013209999998,
+          "consumption_mw": 1653.08679,
+          "renewable_mw": 1325.921545,
+          "renewable_share": 87.88495950418805
+        },
+        {
+          "time_utc": "2026-12-27T11:00:00+00:00",
+          "production_mw": 1439.839405,
+          "consumption_mw": 1661.88149,
+          "renewable_mw": 1296.305733,
+          "renewable_share": 90.03127213343629
+        },
+        {
+          "time_utc": "2026-12-27T11:15:00+00:00",
+          "production_mw": 1435.144779,
+          "consumption_mw": 1671.77725,
+          "renewable_mw": 1288.240439,
+          "renewable_share": 89.76379650683313
+        },
+        {
+          "time_utc": "2026-12-27T11:30:00+00:00",
+          "production_mw": 1434.6670899999997,
+          "consumption_mw": 1676.16068,
+          "renewable_mw": 1275.998407,
+          "renewable_share": 88.94038316582562
+        },
+        {
+          "time_utc": "2026-12-27T11:45:00+00:00",
+          "production_mw": 1417.5432070000002,
+          "consumption_mw": 1679.22874,
+          "renewable_mw": 1241.5190630000002,
+          "renewable_share": 87.58244947097404
+        },
+        {
+          "time_utc": "2026-12-27T12:00:00+00:00",
+          "production_mw": 1445.907572,
+          "consumption_mw": 1684.07627,
+          "renewable_mw": 1219.763074,
+          "renewable_share": 84.35968506014572
+        },
+        {
+          "time_utc": "2026-12-27T12:15:00+00:00",
+          "production_mw": 1456.3526610000001,
+          "consumption_mw": 1690.49858,
+          "renewable_mw": 1218.333694,
+          "renewable_share": 83.65650207027704
+        },
+        {
+          "time_utc": "2026-12-27T12:30:00+00:00",
+          "production_mw": 1373.3363330000002,
+          "consumption_mw": 1698.48191,
+          "renewable_mw": 1150.1689430000001,
+          "renewable_share": 83.74998282376325
+        },
+        {
+          "time_utc": "2026-12-27T12:45:00+00:00",
+          "production_mw": 1351.6950579999998,
+          "consumption_mw": 1704.25707,
+          "renewable_mw": 1109.6356289999999,
+          "renewable_share": 82.0921569870828
+        },
+        {
+          "time_utc": "2026-12-27T13:00:00+00:00",
+          "production_mw": 1392.041699,
+          "consumption_mw": 1704.18497,
+          "renewable_mw": 1101.272778,
+          "renewable_share": 79.11205381211788
+        },
+        {
+          "time_utc": "2026-12-27T13:15:00+00:00",
+          "production_mw": 1361.5437220000001,
+          "consumption_mw": 1717.50577,
+          "renewable_mw": 1115.212913,
+          "renewable_share": 81.9079765842437
+        },
+        {
+          "time_utc": "2026-12-27T13:30:00+00:00",
+          "production_mw": 1393.601905,
+          "consumption_mw": 1723.83736,
+          "renewable_mw": 1153.3752749999999,
+          "renewable_share": 82.76217697908498
+        },
+        {
+          "time_utc": "2026-12-27T13:45:00+00:00",
+          "production_mw": 1428.781094,
+          "consumption_mw": 1733.0222,
+          "renewable_mw": 1209.7609080000002,
+          "renewable_share": 84.6708367769038
+        },
+        {
+          "time_utc": "2026-12-27T14:00:00+00:00",
+          "production_mw": 1426.587049,
+          "consumption_mw": 1750.49244,
+          "renewable_mw": 1168.946567,
+          "renewable_share": 81.94007984436708
+        },
+        {
+          "time_utc": "2026-12-27T14:15:00+00:00",
+          "production_mw": 1429.8498,
+          "consumption_mw": 1776.80143,
+          "renewable_mw": 1191.699645,
+          "renewable_share": 83.34439358595567
+        },
+        {
+          "time_utc": "2026-12-27T14:30:00+00:00",
+          "production_mw": 1475.469761,
+          "consumption_mw": 1787.01182,
+          "renewable_mw": 1237.607539,
+          "renewable_share": 83.87888194748302
+        },
+        {
+          "time_utc": "2026-12-27T14:45:00+00:00",
+          "production_mw": 1597.4712260000001,
+          "consumption_mw": 1790.16532,
+          "renewable_mw": 1188.124556,
+          "renewable_share": 74.37533375640282
+        },
+        {
+          "time_utc": "2026-12-27T15:00:00+00:00",
+          "production_mw": 1525.2590309999998,
+          "consumption_mw": 1776.94885,
+          "renewable_mw": 1124.9300839999999,
+          "renewable_share": 73.75337966446696
+        },
+        {
+          "time_utc": "2026-12-27T15:15:00+00:00",
+          "production_mw": 1520.4223430000002,
+          "consumption_mw": 1770.44183,
+          "renewable_mw": 1101.853232,
+          "renewable_share": 72.47020783882283
+        },
+        {
+          "time_utc": "2026-12-27T15:30:00+00:00",
+          "production_mw": 1439.340861,
+          "consumption_mw": 1766.04313,
+          "renewable_mw": 1184.388063,
+          "renewable_share": 82.28683664112279
+        },
+        {
+          "time_utc": "2026-12-27T15:45:00+00:00",
+          "production_mw": 1429.76561,
+          "consumption_mw": 1756.95884,
+          "renewable_mw": 1150.014572,
+          "renewable_share": 80.43378326885342
         }
       ]
     },
@@ -4142,231 +4142,35 @@
         "status_code": 200
       },
       "current": {
-        "production_mw": 13370.989,
-        "generation_time": "2026-12-27T08:45:00+00:00",
-        "renewable_mw": 8779.32,
-        "renewable_share": 65.65946617710927,
-        "consumption_mw": 10257.0,
-        "load_time": "2026-12-27T08:45:00+00:00"
+        "production_mw": 13623.569,
+        "generation_time": "2026-12-27T15:45:00+00:00",
+        "renewable_mw": 9039.689999999999,
+        "renewable_share": 66.35331754843389,
+        "consumption_mw": 11523.0,
+        "load_time": "2026-12-27T15:45:00+00:00"
       },
       "previous_24h": {
-        "production_mw": 9608.8666,
-        "generation_time": "2026-12-26T09:00:00+00:00",
-        "renewable_mw": 5027.4286,
-        "renewable_share": 52.32072427772076,
-        "consumption_mw": 10203.0,
-        "load_time": "2026-12-26T09:00:00+00:00"
+        "production_mw": 10350.903,
+        "generation_time": "2026-12-26T16:00:00+00:00",
+        "renewable_mw": 5782.43,
+        "renewable_share": 55.86401495598983,
+        "consumption_mw": 10952.0,
+        "load_time": "2026-12-26T16:00:00+00:00"
       },
       "history": [
         {
-          "time_utc": "2026-12-25T09:00:00+00:00",
-          "production_mw": 10965.923999999999,
-          "consumption_mw": 10866.0,
-          "renewable_mw": 6405.792,
-          "renewable_share": 58.41543311808473
-        },
-        {
-          "time_utc": "2026-12-25T09:15:00+00:00",
-          "production_mw": 10975.046000000002,
-          "consumption_mw": 10890.0,
-          "renewable_mw": 6411.4169999999995,
-          "renewable_share": 58.41813328162815
-        },
-        {
-          "time_utc": "2026-12-25T09:30:00+00:00",
-          "production_mw": 11095.970999999998,
-          "consumption_mw": 11001.0,
-          "renewable_mw": 6516.563,
-          "renewable_share": 58.72909184784281
-        },
-        {
-          "time_utc": "2026-12-25T09:45:00+00:00",
-          "production_mw": 11093.264000000001,
-          "consumption_mw": 11074.0,
-          "renewable_mw": 6574.307,
-          "renewable_share": 59.263955135296506
-        },
-        {
-          "time_utc": "2026-12-25T10:00:00+00:00",
-          "production_mw": 10941.369,
-          "consumption_mw": 11079.0,
-          "renewable_mw": 6376.407,
-          "renewable_share": 58.27796320551843
-        },
-        {
-          "time_utc": "2026-12-25T10:15:00+00:00",
-          "production_mw": 11119.939,
-          "consumption_mw": 11073.0,
-          "renewable_mw": 6560.7429999999995,
-          "renewable_share": 58.999811060114624
-        },
-        {
-          "time_utc": "2026-12-25T10:30:00+00:00",
-          "production_mw": 10999.812,
-          "consumption_mw": 11152.0,
-          "renewable_mw": 6488.77,
-          "renewable_share": 58.98982637157799
-        },
-        {
-          "time_utc": "2026-12-25T10:45:00+00:00",
-          "production_mw": 11133.44,
-          "consumption_mw": 11074.0,
-          "renewable_mw": 6626.263999999999,
-          "renewable_share": 59.51677109680386
-        },
-        {
-          "time_utc": "2026-12-25T11:00:00+00:00",
-          "production_mw": 11238.449999999999,
-          "consumption_mw": 11116.0,
-          "renewable_mw": 6747.654,
-          "renewable_share": 60.04078854290405
-        },
-        {
-          "time_utc": "2026-12-25T11:15:00+00:00",
-          "production_mw": 11305.844,
-          "consumption_mw": 11127.0,
-          "renewable_mw": 6765.027,
-          "renewable_share": 59.83655001784918
-        },
-        {
-          "time_utc": "2026-12-25T11:30:00+00:00",
-          "production_mw": 7355.7802,
-          "consumption_mw": 11141.0,
-          "renewable_mw": 6955.8402,
-          "renewable_share": 94.56291529755062
-        },
-        {
-          "time_utc": "2026-12-25T11:45:00+00:00",
-          "production_mw": 11634.156600000002,
-          "consumption_mw": 11095.0,
-          "renewable_mw": 7077.6736,
-          "renewable_share": 60.83529595948536
-        },
-        {
-          "time_utc": "2026-12-25T12:00:00+00:00",
-          "production_mw": 11735.0814,
-          "consumption_mw": 11122.0,
-          "renewable_mw": 7200.795400000001,
-          "renewable_share": 61.3612735570799
-        },
-        {
-          "time_utc": "2026-12-25T12:15:00+00:00",
-          "production_mw": 11938.226999999999,
-          "consumption_mw": 11132.0,
-          "renewable_mw": 7401.6900000000005,
-          "renewable_share": 61.99991003689242
-        },
-        {
-          "time_utc": "2026-12-25T12:30:00+00:00",
-          "production_mw": 12162.590999999999,
-          "consumption_mw": 11210.0,
-          "renewable_mw": 7642.35,
-          "renewable_share": 62.83488444197458
-        },
-        {
-          "time_utc": "2026-12-25T12:45:00+00:00",
-          "production_mw": 12282.041999999998,
-          "consumption_mw": 11259.0,
-          "renewable_mw": 7688.82,
-          "renewable_share": 62.60213081831182
-        },
-        {
-          "time_utc": "2026-12-25T13:00:00+00:00",
-          "production_mw": 12422.296000000002,
-          "consumption_mw": 11203.0,
-          "renewable_mw": 7929.99,
-          "renewable_share": 63.836749663669245
-        },
-        {
-          "time_utc": "2026-12-25T13:15:00+00:00",
-          "production_mw": 12535.349000000002,
-          "consumption_mw": 11299.0,
-          "renewable_mw": 8103.27,
-          "renewable_share": 64.64335376701517
-        },
-        {
-          "time_utc": "2026-12-25T13:30:00+00:00",
-          "production_mw": 12533.482999999998,
-          "consumption_mw": 11300.0,
-          "renewable_mw": 7965.68,
-          "renewable_share": 63.55519850308171
-        },
-        {
-          "time_utc": "2026-12-25T13:45:00+00:00",
-          "production_mw": 12632.585,
-          "consumption_mw": 11389.0,
-          "renewable_mw": 8038.799999999999,
-          "renewable_share": 63.63543170301249
-        },
-        {
-          "time_utc": "2026-12-25T14:00:00+00:00",
-          "production_mw": 12669.523,
-          "consumption_mw": 11418.0,
-          "renewable_mw": 8051.2,
-          "renewable_share": 63.54777523984131
-        },
-        {
-          "time_utc": "2026-12-25T14:15:00+00:00",
-          "production_mw": 12451.002,
-          "consumption_mw": 11435.0,
-          "renewable_mw": 7891.780000000001,
-          "renewable_share": 63.382690003583654
-        },
-        {
-          "time_utc": "2026-12-25T14:30:00+00:00",
-          "production_mw": 8441.809,
-          "consumption_mw": 11325.0,
-          "renewable_mw": 8043.7,
-          "renewable_share": 95.28407951423682
-        },
-        {
-          "time_utc": "2026-12-25T14:45:00+00:00",
-          "production_mw": 12764.686000000002,
-          "consumption_mw": 11347.0,
-          "renewable_mw": 8195.0,
-          "renewable_share": 64.20056082852331
-        },
-        {
-          "time_utc": "2026-12-25T15:00:00+00:00",
-          "production_mw": 12915.795,
-          "consumption_mw": 11471.0,
-          "renewable_mw": 8299.76,
-          "renewable_share": 64.26054300180516
-        },
-        {
-          "time_utc": "2026-12-25T15:15:00+00:00",
-          "production_mw": 13103.254999999997,
-          "consumption_mw": 11458.0,
-          "renewable_mw": 8525.21,
-          "renewable_share": 65.06177281904382
-        },
-        {
-          "time_utc": "2026-12-25T15:30:00+00:00",
-          "production_mw": 13371.707,
-          "consumption_mw": 11452.0,
-          "renewable_mw": 8696.71,
-          "renewable_share": 65.03814359677489
-        },
-        {
-          "time_utc": "2026-12-25T15:45:00+00:00",
-          "production_mw": 13415.494,
-          "consumption_mw": 11422.0,
-          "renewable_mw": 8785.47,
-          "renewable_share": 65.48748782564398
-        },
-        {
           "time_utc": "2026-12-25T16:00:00+00:00",
-          "production_mw": 13520.458999999999,
+          "production_mw": 13587.659,
           "consumption_mw": 11280.0,
-          "renewable_mw": 8941.26,
-          "renewable_share": 66.13133474240779
+          "renewable_mw": 8949.960000000001,
+          "renewable_share": 65.86830005080347
         },
         {
           "time_utc": "2026-12-25T16:15:00+00:00",
-          "production_mw": 9311.391000000001,
+          "production_mw": 9311.391,
           "consumption_mw": 11342.0,
           "renewable_mw": 8943.310000000001,
-          "renewable_share": 96.04698159490886
+          "renewable_share": 96.04698159490887
         },
         {
           "time_utc": "2026-12-25T16:30:00+00:00",
@@ -4377,24 +4181,24 @@
         },
         {
           "time_utc": "2026-12-25T16:45:00+00:00",
-          "production_mw": 13415.721999999998,
+          "production_mw": 13415.722000000002,
           "consumption_mw": 11176.0,
           "renewable_mw": 8859.58,
-          "renewable_share": 66.0387864328137
+          "renewable_share": 66.03878643281367
         },
         {
           "time_utc": "2026-12-25T17:00:00+00:00",
           "production_mw": 13642.42,
           "consumption_mw": 11211.0,
-          "renewable_mw": 9023.810000000001,
-          "renewable_share": 66.1452293654645
+          "renewable_mw": 9023.81,
+          "renewable_share": 66.14522936546449
         },
         {
           "time_utc": "2026-12-25T17:15:00+00:00",
-          "production_mw": 13588.887999999999,
+          "production_mw": 13588.888,
           "consumption_mw": 11249.0,
           "renewable_mw": 9097.59,
-          "renewable_share": 66.94874518062112
+          "renewable_share": 66.9487451806211
         },
         {
           "time_utc": "2026-12-25T17:30:00+00:00",
@@ -4440,10 +4244,10 @@
         },
         {
           "time_utc": "2026-12-25T19:00:00+00:00",
-          "production_mw": 13261.585999999998,
+          "production_mw": 13261.586,
           "consumption_mw": 11083.0,
           "renewable_mw": 8690.539999999999,
-          "renewable_share": 65.53167924258834
+          "renewable_share": 65.53167924258832
         },
         {
           "time_utc": "2026-12-25T19:15:00+00:00",
@@ -4454,17 +4258,17 @@
         },
         {
           "time_utc": "2026-12-25T19:30:00+00:00",
-          "production_mw": 13098.975,
+          "production_mw": 13098.974999999999,
           "consumption_mw": 10853.0,
           "renewable_mw": 8492.45,
-          "renewable_share": 64.83293540143409
+          "renewable_share": 64.8329354014341
         },
         {
           "time_utc": "2026-12-25T19:45:00+00:00",
-          "production_mw": 13065.088,
+          "production_mw": 13065.087999999998,
           "consumption_mw": 10826.0,
           "renewable_mw": 8518.72,
-          "renewable_share": 65.2021632001254
+          "renewable_share": 65.20216320012541
         },
         {
           "time_utc": "2026-12-25T20:00:00+00:00",
@@ -4475,7 +4279,7 @@
         },
         {
           "time_utc": "2026-12-25T20:15:00+00:00",
-          "production_mw": 12933.811,
+          "production_mw": 12933.811000000002,
           "consumption_mw": 11045.0,
           "renewable_mw": 8279.15,
           "renewable_share": 64.01168224895198
@@ -4484,8 +4288,8 @@
           "time_utc": "2026-12-25T20:30:00+00:00",
           "production_mw": 13184.431,
           "consumption_mw": 11011.0,
-          "renewable_mw": 8614.1,
-          "renewable_share": 65.33539445122813
+          "renewable_mw": 8614.099999999999,
+          "renewable_share": 65.3353944512281
         },
         {
           "time_utc": "2026-12-25T20:45:00+00:00",
@@ -4496,10 +4300,10 @@
         },
         {
           "time_utc": "2026-12-25T21:00:00+00:00",
-          "production_mw": 12939.281,
+          "production_mw": 12939.281000000003,
           "consumption_mw": 11017.0,
           "renewable_mw": 8384.19,
-          "renewable_share": 64.796413340123
+          "renewable_share": 64.79641334012298
         },
         {
           "time_utc": "2026-12-25T21:15:00+00:00",
@@ -4510,10 +4314,10 @@
         },
         {
           "time_utc": "2026-12-25T21:30:00+00:00",
-          "production_mw": 12312.981399999999,
+          "production_mw": 12312.9814,
           "consumption_mw": 10643.0,
           "renewable_mw": 7788.929999999999,
-          "renewable_share": 63.257871891205816
+          "renewable_share": 63.25787189120581
         },
         {
           "time_utc": "2026-12-25T21:45:00+00:00",
@@ -4540,8 +4344,8 @@
           "time_utc": "2026-12-25T22:30:00+00:00",
           "production_mw": 11575.7717,
           "consumption_mw": 10340.0,
-          "renewable_mw": 7044.379999999999,
-          "renewable_share": 60.85451737096715
+          "renewable_mw": 7044.38,
+          "renewable_share": 60.854517370967166
         },
         {
           "time_utc": "2026-12-25T22:45:00+00:00",
@@ -4554,15 +4358,15 @@
           "time_utc": "2026-12-25T23:00:00+00:00",
           "production_mw": 11325.84,
           "consumption_mw": 10378.0,
-          "renewable_mw": 6706.69,
+          "renewable_mw": 6706.6900000000005,
           "renewable_share": 59.21582858313379
         },
         {
           "time_utc": "2026-12-25T23:15:00+00:00",
-          "production_mw": 11287.45,
+          "production_mw": 11287.449999999999,
           "consumption_mw": 10230.0,
           "renewable_mw": 6705.280000000001,
-          "renewable_share": 59.40473711954427
+          "renewable_share": 59.40473711954428
         },
         {
           "time_utc": "2026-12-25T23:30:00+00:00",
@@ -4573,10 +4377,10 @@
         },
         {
           "time_utc": "2026-12-25T23:45:00+00:00",
-          "production_mw": 10942.002000000002,
+          "production_mw": 10942.001999999999,
           "consumption_mw": 10039.0,
           "renewable_mw": 6400.92,
-          "renewable_share": 58.49861844295038
+          "renewable_share": 58.49861844295039
         },
         {
           "time_utc": "2026-12-26T00:00:00+00:00",
@@ -4601,24 +4405,24 @@
         },
         {
           "time_utc": "2026-12-26T00:45:00+00:00",
-          "production_mw": 10396.841,
+          "production_mw": 10396.840999999999,
           "consumption_mw": 9808.1,
           "renewable_mw": 5794.16,
-          "renewable_share": 55.730004912068964
+          "renewable_share": 55.73000491206898
         },
         {
           "time_utc": "2026-12-26T01:00:00+00:00",
-          "production_mw": 10146.701000000001,
+          "production_mw": 10146.701,
           "consumption_mw": 9807.2,
           "renewable_mw": 5611.43,
           "renewable_share": 55.30299946751166
         },
         {
           "time_utc": "2026-12-26T01:15:00+00:00",
-          "production_mw": 10031.914999999999,
+          "production_mw": 10031.915,
           "consumption_mw": 9775.6,
-          "renewable_mw": 5475.150000000001,
-          "renewable_share": 54.57731649440811
+          "renewable_mw": 5475.15,
+          "renewable_share": 54.57731649440809
         },
         {
           "time_utc": "2026-12-26T01:30:00+00:00",
@@ -4636,10 +4440,10 @@
         },
         {
           "time_utc": "2026-12-26T02:00:00+00:00",
-          "production_mw": 5543.739,
+          "production_mw": 5543.7390000000005,
           "consumption_mw": 9612.1,
           "renewable_mw": 5168.54,
-          "renewable_share": 93.23202264753085
+          "renewable_share": 93.23202264753083
         },
         {
           "time_utc": "2026-12-26T02:15:00+00:00",
@@ -4650,17 +4454,17 @@
         },
         {
           "time_utc": "2026-12-26T02:30:00+00:00",
-          "production_mw": 9639.010159999998,
+          "production_mw": 9639.010160000002,
           "consumption_mw": 9544.1,
           "renewable_mw": 5059.1009,
-          "renewable_share": 52.48568904921667
+          "renewable_share": 52.485689049216646
         },
         {
           "time_utc": "2026-12-26T02:45:00+00:00",
-          "production_mw": 9619.934299999999,
+          "production_mw": 9619.9343,
           "consumption_mw": 9553.8,
           "renewable_mw": 5020.82,
-          "renewable_share": 52.191832536735724
+          "renewable_share": 52.19183253673572
         },
         {
           "time_utc": "2026-12-26T03:00:00+00:00",
@@ -4680,19 +4484,19 @@
           "time_utc": "2026-12-26T03:30:00+00:00",
           "production_mw": 4972.2578,
           "consumption_mw": 9587.7,
-          "renewable_mw": 4579.26,
-          "renewable_share": 92.09619018547268
+          "renewable_mw": 4579.259999999999,
+          "renewable_share": 92.09619018547266
         },
         {
           "time_utc": "2026-12-26T03:45:00+00:00",
-          "production_mw": 9149.3898,
+          "production_mw": 9149.389799999999,
           "consumption_mw": 9641.4,
           "renewable_mw": 4604.29,
-          "renewable_share": 50.323465287269755
+          "renewable_share": 50.32346528726976
         },
         {
           "time_utc": "2026-12-26T04:00:00+00:00",
-          "production_mw": 9229.357000000002,
+          "production_mw": 9229.357,
           "consumption_mw": 9666.9,
           "renewable_mw": 4721.889999999999,
           "renewable_share": 51.16163563723886
@@ -4708,7 +4512,7 @@
           "time_utc": "2026-12-26T04:30:00+00:00",
           "production_mw": 9160.207,
           "consumption_mw": 9840.8,
-          "renewable_mw": 4678.849999999999,
+          "renewable_mw": 4678.85,
           "renewable_share": 51.077994198166046
         },
         {
@@ -4729,29 +4533,29 @@
           "time_utc": "2026-12-26T05:15:00+00:00",
           "production_mw": 9212.69,
           "consumption_mw": 9883.0,
-          "renewable_mw": 4686.2699999999995,
-          "renewable_share": 50.867553342183434
+          "renewable_mw": 4686.27,
+          "renewable_share": 50.86755334218345
         },
         {
           "time_utc": "2026-12-26T05:30:00+00:00",
-          "production_mw": 9118.391999999998,
+          "production_mw": 9118.392000000002,
           "consumption_mw": 10011.0,
-          "renewable_mw": 4543.040000000001,
-          "renewable_share": 49.8228196374975
+          "renewable_mw": 4543.04,
+          "renewable_share": 49.82281963749748
         },
         {
           "time_utc": "2026-12-26T05:45:00+00:00",
-          "production_mw": 9147.150000000001,
+          "production_mw": 9147.149999999998,
           "consumption_mw": 10003.0,
           "renewable_mw": 4514.04,
-          "renewable_share": 49.34914153588822
+          "renewable_share": 49.34914153588824
         },
         {
           "time_utc": "2026-12-26T06:00:00+00:00",
-          "production_mw": 8939.755,
+          "production_mw": 8939.755000000001,
           "consumption_mw": 10038.0,
           "renewable_mw": 4357.99,
-          "renewable_share": 48.74842766943837
+          "renewable_share": 48.74842766943836
         },
         {
           "time_utc": "2026-12-26T06:15:00+00:00",
@@ -4762,10 +4566,10 @@
         },
         {
           "time_utc": "2026-12-26T06:30:00+00:00",
-          "production_mw": 8853.937800000002,
+          "production_mw": 8853.9378,
           "consumption_mw": 10024.0,
-          "renewable_mw": 4317.28,
-          "renewable_share": 48.7611286358935
+          "renewable_mw": 4317.280000000001,
+          "renewable_share": 48.76112863589352
         },
         {
           "time_utc": "2026-12-26T06:45:00+00:00",
@@ -4790,10 +4594,10 @@
         },
         {
           "time_utc": "2026-12-26T07:30:00+00:00",
-          "production_mw": 8864.782,
+          "production_mw": 8864.782000000001,
           "consumption_mw": 10150.0,
           "renewable_mw": 4373.61,
-          "renewable_share": 49.336915448118184
+          "renewable_share": 49.33691544811818
         },
         {
           "time_utc": "2026-12-26T07:45:00+00:00",
@@ -4820,8 +4624,8 @@
           "time_utc": "2026-12-26T08:30:00+00:00",
           "production_mw": 9246.6736,
           "consumption_mw": 10223.0,
-          "renewable_mw": 4707.280000000001,
-          "renewable_share": 50.90782051612594
+          "renewable_mw": 4707.28,
+          "renewable_share": 50.90782051612592
         },
         {
           "time_utc": "2026-12-26T08:45:00+00:00",
@@ -4848,8 +4652,8 @@
           "time_utc": "2026-12-26T09:30:00+00:00",
           "production_mw": 9674.399000000001,
           "consumption_mw": 10293.0,
-          "renewable_mw": 5131.65,
-          "renewable_share": 53.043605085959335
+          "renewable_mw": 5131.650000000001,
+          "renewable_share": 53.04360508595934
         },
         {
           "time_utc": "2026-12-26T09:45:00+00:00",
@@ -4860,10 +4664,10 @@
         },
         {
           "time_utc": "2026-12-26T10:00:00+00:00",
-          "production_mw": 9734.304699999999,
+          "production_mw": 9734.3047,
           "consumption_mw": 10243.0,
           "renewable_mw": 5192.4477,
-          "renewable_share": 53.34174201471215
+          "renewable_share": 53.341742014712146
         },
         {
           "time_utc": "2026-12-26T10:15:00+00:00",
@@ -4874,10 +4678,10 @@
         },
         {
           "time_utc": "2026-12-26T10:30:00+00:00",
-          "production_mw": 9822.399900000002,
+          "production_mw": 9822.3999,
           "consumption_mw": 10350.0,
           "renewable_mw": 5323.3169,
-          "renewable_share": 54.19568490588536
+          "renewable_share": 54.195684905885365
         },
         {
           "time_utc": "2026-12-26T10:45:00+00:00",
@@ -4895,45 +4699,45 @@
         },
         {
           "time_utc": "2026-12-26T11:15:00+00:00",
-          "production_mw": 9965.4541,
+          "production_mw": 9965.454099999999,
           "consumption_mw": 10416.0,
           "renewable_mw": 5335.2,
-          "renewable_share": 53.536948205902625
+          "renewable_share": 53.53694820590263
         },
         {
           "time_utc": "2026-12-26T11:30:00+00:00",
-          "production_mw": 9839.601,
+          "production_mw": 9839.600999999999,
           "consumption_mw": 10410.0,
           "renewable_mw": 5270.29,
-          "renewable_share": 53.562029598557906
+          "renewable_share": 53.56202959855791
         },
         {
           "time_utc": "2026-12-26T11:45:00+00:00",
-          "production_mw": 9834.298999999999,
+          "production_mw": 9834.299,
           "consumption_mw": 10430.0,
           "renewable_mw": 5312.32,
-          "renewable_share": 54.01828844130121
+          "renewable_share": 54.0182884413012
         },
         {
           "time_utc": "2026-12-26T12:00:00+00:00",
           "production_mw": 9991.9392,
           "consumption_mw": 10460.0,
-          "renewable_mw": 5415.474200000001,
+          "renewable_mw": 5415.4742,
           "renewable_share": 54.19843027067258
         },
         {
           "time_utc": "2026-12-26T12:15:00+00:00",
-          "production_mw": 10120.021,
+          "production_mw": 10120.020999999999,
           "consumption_mw": 10422.0,
           "renewable_mw": 5559.01,
-          "renewable_share": 54.930814866886145
+          "renewable_share": 54.93081486688616
         },
         {
           "time_utc": "2026-12-26T12:30:00+00:00",
-          "production_mw": 10178.738,
+          "production_mw": 10178.738000000001,
           "consumption_mw": 10490.0,
           "renewable_mw": 5572.540000000001,
-          "renewable_share": 54.74686547585763
+          "renewable_share": 54.74686547585762
         },
         {
           "time_utc": "2026-12-26T12:45:00+00:00",
@@ -4946,12 +4750,12 @@
           "time_utc": "2026-12-26T13:00:00+00:00",
           "production_mw": 10281.001,
           "consumption_mw": 10604.0,
-          "renewable_mw": 5676.96,
-          "renewable_share": 55.217969534289516
+          "renewable_mw": 5676.959999999999,
+          "renewable_share": 55.2179695342895
         },
         {
           "time_utc": "2026-12-26T13:15:00+00:00",
-          "production_mw": 10394.266,
+          "production_mw": 10394.266000000001,
           "consumption_mw": 10665.0,
           "renewable_mw": 5705.700000000001,
           "renewable_share": 54.89276491480977
@@ -4993,10 +4797,10 @@
         },
         {
           "time_utc": "2026-12-26T14:45:00+00:00",
-          "production_mw": 10469.235999999999,
+          "production_mw": 10469.236,
           "consumption_mw": 10771.0,
           "renewable_mw": 5701.280000000001,
-          "renewable_share": 54.45745993308395
+          "renewable_share": 54.45745993308394
         },
         {
           "time_utc": "2026-12-26T15:00:00+00:00",
@@ -5014,59 +4818,59 @@
         },
         {
           "time_utc": "2026-12-26T15:30:00+00:00",
-          "production_mw": 10229.850000000002,
+          "production_mw": 10229.85,
           "consumption_mw": 10908.0,
           "renewable_mw": 5687.57,
-          "renewable_share": 55.59778491375727
+          "renewable_share": 55.59778491375729
         },
         {
           "time_utc": "2026-12-26T15:45:00+00:00",
-          "production_mw": 10292.562,
+          "production_mw": 10292.561999999998,
           "consumption_mw": 10897.0,
           "renewable_mw": 5727.87,
-          "renewable_share": 55.65057562927481
+          "renewable_share": 55.650575629274826
         },
         {
           "time_utc": "2026-12-26T16:00:00+00:00",
-          "production_mw": 10350.903000000002,
+          "production_mw": 10350.903,
           "consumption_mw": 10952.0,
           "renewable_mw": 5782.43,
           "renewable_share": 55.86401495598983
         },
         {
           "time_utc": "2026-12-26T16:15:00+00:00",
-          "production_mw": 10529.256000000001,
+          "production_mw": 10529.256,
           "consumption_mw": 10976.0,
           "renewable_mw": 5869.15,
-          "renewable_share": 55.74135532463072
+          "renewable_share": 55.741355324630725
         },
         {
           "time_utc": "2026-12-26T16:30:00+00:00",
           "production_mw": 10619.439,
           "consumption_mw": 11116.0,
-          "renewable_mw": 5936.870000000001,
-          "renewable_share": 55.90568390665459
+          "renewable_mw": 5936.87,
+          "renewable_share": 55.90568390665458
         },
         {
           "time_utc": "2026-12-26T16:45:00+00:00",
-          "production_mw": 10469.104000000001,
+          "production_mw": 10469.104,
           "consumption_mw": 11119.0,
           "renewable_mw": 5830.16,
-          "renewable_share": 55.68919747095835
+          "renewable_share": 55.68919747095836
         },
         {
           "time_utc": "2026-12-26T17:00:00+00:00",
-          "production_mw": 10417.926,
+          "production_mw": 10417.926000000001,
           "consumption_mw": 11001.0,
           "renewable_mw": 5890.09,
-          "renewable_share": 56.53802877847281
+          "renewable_share": 56.53802877847279
         },
         {
           "time_utc": "2026-12-26T17:15:00+00:00",
           "production_mw": 10538.710000000001,
           "consumption_mw": 10949.0,
-          "renewable_mw": 5993.379999999999,
-          "renewable_share": 56.87014824395015
+          "renewable_mw": 5993.38,
+          "renewable_share": 56.870148243950155
         },
         {
           "time_utc": "2026-12-26T17:30:00+00:00",
@@ -5086,15 +4890,15 @@
           "time_utc": "2026-12-26T18:00:00+00:00",
           "production_mw": 10645.908000000001,
           "consumption_mw": 10982.0,
-          "renewable_mw": 6110.339999999999,
-          "renewable_share": 57.39613755820545
+          "renewable_mw": 6110.34,
+          "renewable_share": 57.39613755820546
         },
         {
           "time_utc": "2026-12-26T18:15:00+00:00",
-          "production_mw": 10779.572,
+          "production_mw": 10779.572000000002,
           "consumption_mw": 10889.0,
           "renewable_mw": 6171.01,
-          "renewable_share": 57.24726362048512
+          "renewable_share": 57.247263620485114
         },
         {
           "time_utc": "2026-12-26T18:30:00+00:00",
@@ -5133,10 +4937,10 @@
         },
         {
           "time_utc": "2026-12-26T19:45:00+00:00",
-          "production_mw": 11300.025000000001,
+          "production_mw": 11300.025,
           "consumption_mw": 10638.0,
           "renewable_mw": 6670.530000000001,
-          "renewable_share": 59.03110833825589
+          "renewable_share": 59.0311083382559
         },
         {
           "time_utc": "2026-12-26T20:00:00+00:00",
@@ -5177,22 +4981,22 @@
           "time_utc": "2026-12-26T21:15:00+00:00",
           "production_mw": 11743.971,
           "consumption_mw": 10857.0,
-          "renewable_mw": 7014.73,
+          "renewable_mw": 7014.7300000000005,
           "renewable_share": 59.73047787669095
         },
         {
           "time_utc": "2026-12-26T21:30:00+00:00",
-          "production_mw": 11761.301999999998,
+          "production_mw": 11761.302,
           "consumption_mw": 10764.0,
           "renewable_mw": 7020.18,
-          "renewable_share": 59.6887997604347
+          "renewable_share": 59.688799760434684
         },
         {
           "time_utc": "2026-12-26T21:45:00+00:00",
-          "production_mw": 11683.485000000002,
+          "production_mw": 11683.485,
           "consumption_mw": 10722.0,
           "renewable_mw": 7015.02,
-          "renewable_share": 60.04218775476665
+          "renewable_share": 60.042187754766665
         },
         {
           "time_utc": "2026-12-26T22:00:00+00:00",
@@ -5203,17 +5007,17 @@
         },
         {
           "time_utc": "2026-12-26T22:15:00+00:00",
-          "production_mw": 11745.092999999999,
+          "production_mw": 11745.093,
           "consumption_mw": 10526.0,
           "renewable_mw": 7061.1900000000005,
-          "renewable_share": 60.12034132041356
+          "renewable_share": 60.12034132041355
         },
         {
           "time_utc": "2026-12-26T22:30:00+00:00",
           "production_mw": 11765.122,
           "consumption_mw": 10417.0,
-          "renewable_mw": 7043.52,
-          "renewable_share": 59.86780247582644
+          "renewable_mw": 7043.5199999999995,
+          "renewable_share": 59.86780247582642
         },
         {
           "time_utc": "2026-12-26T22:45:00+00:00",
@@ -5224,10 +5028,10 @@
         },
         {
           "time_utc": "2026-12-26T23:00:00+00:00",
-          "production_mw": 11700.737999999998,
+          "production_mw": 11700.738,
           "consumption_mw": 10150.0,
           "renewable_mw": 7223.0199999999995,
-          "renewable_share": 61.73131985349984
+          "renewable_share": 61.73131985349983
         },
         {
           "time_utc": "2026-12-26T23:15:00+00:00",
@@ -5259,17 +5063,17 @@
         },
         {
           "time_utc": "2026-12-27T00:15:00+00:00",
-          "production_mw": 11931.615,
+          "production_mw": 11931.615000000002,
           "consumption_mw": 9920.6,
           "renewable_mw": 7477.0,
-          "renewable_share": 62.66544805543926
+          "renewable_share": 62.665448055439256
         },
         {
           "time_utc": "2026-12-27T00:30:00+00:00",
-          "production_mw": 11766.293999999998,
+          "production_mw": 11766.294,
           "consumption_mw": 9832.1,
           "renewable_mw": 7360.68,
-          "renewable_share": 62.557335385296355
+          "renewable_share": 62.55733538529634
         },
         {
           "time_utc": "2026-12-27T00:45:00+00:00",
@@ -5280,31 +5084,31 @@
         },
         {
           "time_utc": "2026-12-27T01:00:00+00:00",
-          "production_mw": 7617.7570000000005,
+          "production_mw": 7617.757,
           "consumption_mw": 9729.1,
           "renewable_mw": 7213.96,
-          "renewable_share": 94.69926646386855
+          "renewable_share": 94.69926646386857
         },
         {
           "time_utc": "2026-12-27T01:15:00+00:00",
-          "production_mw": 11536.136999999999,
+          "production_mw": 11536.137,
           "consumption_mw": 9675.7,
           "renewable_mw": 7148.73,
-          "renewable_share": 61.96814410231085
+          "renewable_share": 61.96814410231084
         },
         {
           "time_utc": "2026-12-27T01:30:00+00:00",
-          "production_mw": 11581.188999999998,
+          "production_mw": 11581.189,
           "consumption_mw": 9643.6,
-          "renewable_mw": 7184.52,
-          "renewable_share": 62.036117362388275
+          "renewable_mw": 7184.5199999999995,
+          "renewable_share": 62.03611736238827
         },
         {
           "time_utc": "2026-12-27T01:45:00+00:00",
-          "production_mw": 11605.303,
+          "production_mw": 11605.303000000002,
           "consumption_mw": 9627.8,
           "renewable_mw": 7167.9400000000005,
-          "renewable_share": 61.764350314679426
+          "renewable_share": 61.76435031467942
         },
         {
           "time_utc": "2026-12-27T02:00:00+00:00",
@@ -5315,31 +5119,31 @@
         },
         {
           "time_utc": "2026-12-27T02:15:00+00:00",
-          "production_mw": 11734.115,
+          "production_mw": 11734.115000000002,
           "consumption_mw": 9706.5,
           "renewable_mw": 7311.18,
-          "renewable_share": 62.307042329140295
+          "renewable_share": 62.30704232914028
         },
         {
           "time_utc": "2026-12-27T02:30:00+00:00",
-          "production_mw": 11854.71,
+          "production_mw": 11854.710000000001,
           "consumption_mw": 9645.7,
-          "renewable_mw": 7289.530000000001,
-          "renewable_share": 61.490580537187334
+          "renewable_mw": 7289.53,
+          "renewable_share": 61.49058053718732
         },
         {
           "time_utc": "2026-12-27T02:45:00+00:00",
-          "production_mw": 11684.885000000002,
+          "production_mw": 11684.885,
           "consumption_mw": 9593.2,
-          "renewable_mw": 7150.2699999999995,
-          "renewable_share": 61.19247215526724
+          "renewable_mw": 7150.27,
+          "renewable_share": 61.192472155267254
         },
         {
           "time_utc": "2026-12-27T03:00:00+00:00",
           "production_mw": 11509.994,
           "consumption_mw": 9518.2,
-          "renewable_mw": 7097.54,
-          "renewable_share": 61.66415030277166
+          "renewable_mw": 7097.540000000001,
+          "renewable_share": 61.66415030277167
         },
         {
           "time_utc": "2026-12-27T03:15:00+00:00",
@@ -5350,7 +5154,7 @@
         },
         {
           "time_utc": "2026-12-27T03:30:00+00:00",
-          "production_mw": 11628.726000000002,
+          "production_mw": 11628.726,
           "consumption_mw": 9472.3,
           "renewable_mw": 7123.75,
           "renewable_share": 61.259935095211624
@@ -5371,38 +5175,38 @@
         },
         {
           "time_utc": "2026-12-27T04:15:00+00:00",
-          "production_mw": 11582.557999999997,
+          "production_mw": 11582.557999999999,
           "consumption_mw": 9535.7,
-          "renewable_mw": 7247.97,
-          "renewable_share": 62.57659145760377
+          "renewable_mw": 7247.969999999999,
+          "renewable_share": 62.57659145760375
         },
         {
           "time_utc": "2026-12-27T04:30:00+00:00",
-          "production_mw": 12032.414,
+          "production_mw": 12032.413999999999,
           "consumption_mw": 9633.1,
           "renewable_mw": 7599.61,
-          "renewable_share": 63.159479053829095
+          "renewable_share": 63.1594790538291
         },
         {
           "time_utc": "2026-12-27T04:45:00+00:00",
-          "production_mw": 11921.908,
+          "production_mw": 11921.907999999998,
           "consumption_mw": 9697.9,
-          "renewable_mw": 7488.2,
+          "renewable_mw": 7488.199999999999,
           "renewable_share": 62.8104159166469
         },
         {
           "time_utc": "2026-12-27T05:00:00+00:00",
-          "production_mw": 11999.107000000002,
+          "production_mw": 11999.107,
           "consumption_mw": 9494.2,
           "renewable_mw": 7664.219999999999,
-          "renewable_share": 63.87325323459486
+          "renewable_share": 63.87325323459487
         },
         {
           "time_utc": "2026-12-27T05:15:00+00:00",
-          "production_mw": 12075.277,
+          "production_mw": 12075.277000000002,
           "consumption_mw": 9569.8,
           "renewable_mw": 7692.12,
-          "renewable_share": 63.701395835474415
+          "renewable_share": 63.70139583547441
         },
         {
           "time_utc": "2026-12-27T05:30:00+00:00",
@@ -5415,7 +5219,7 @@
           "time_utc": "2026-12-27T05:45:00+00:00",
           "production_mw": 11977.217,
           "consumption_mw": 9606.5,
-          "renewable_mw": 7731.55,
+          "renewable_mw": 7731.549999999999,
           "renewable_share": 64.5521409522763
         },
         {
@@ -5427,14 +5231,14 @@
         },
         {
           "time_utc": "2026-12-27T06:15:00+00:00",
-          "production_mw": 12719.232,
+          "production_mw": 12719.232000000002,
           "consumption_mw": 9883.9,
           "renewable_mw": 8220.67,
-          "renewable_share": 64.63181110306031
+          "renewable_share": 64.6318111030603
         },
         {
           "time_utc": "2026-12-27T06:30:00+00:00",
-          "production_mw": 12674.352,
+          "production_mw": 12674.351999999999,
           "consumption_mw": 9836.6,
           "renewable_mw": 8255.26,
           "renewable_share": 65.13358631668112
@@ -5469,10 +5273,10 @@
         },
         {
           "time_utc": "2026-12-27T07:45:00+00:00",
-          "production_mw": 13059.341,
+          "production_mw": 13059.340999999999,
           "consumption_mw": 10024.0,
           "renewable_mw": 8535.28,
-          "renewable_share": 65.35766238127943
+          "renewable_share": 65.35766238127944
         },
         {
           "time_utc": "2026-12-27T08:00:00+00:00",
@@ -5490,10 +5294,10 @@
         },
         {
           "time_utc": "2026-12-27T08:30:00+00:00",
-          "production_mw": 13194.565499999999,
+          "production_mw": 13194.5655,
           "consumption_mw": 10231.0,
           "renewable_mw": 8630.34,
-          "renewable_share": 65.40829252770773
+          "renewable_share": 65.40829252770772
         },
         {
           "time_utc": "2026-12-27T08:45:00+00:00",
@@ -5501,553 +5305,209 @@
           "consumption_mw": 10257.0,
           "renewable_mw": 8779.32,
           "renewable_share": 65.65946617710927
+        },
+        {
+          "time_utc": "2026-12-27T09:00:00+00:00",
+          "production_mw": 13404.426099999999,
+          "consumption_mw": 10324.0,
+          "renewable_mw": 8825.66,
+          "renewable_share": 65.841386525306
+        },
+        {
+          "time_utc": "2026-12-27T09:15:00+00:00",
+          "production_mw": 13449.256999999998,
+          "consumption_mw": 10353.0,
+          "renewable_mw": 8857.44,
+          "renewable_share": 65.85821060598369
+        },
+        {
+          "time_utc": "2026-12-27T09:30:00+00:00",
+          "production_mw": 13469.574499999999,
+          "consumption_mw": 10366.0,
+          "renewable_mw": 8891.29,
+          "renewable_share": 66.01017723314126
+        },
+        {
+          "time_utc": "2026-12-27T09:45:00+00:00",
+          "production_mw": 13568.491799999998,
+          "consumption_mw": 10434.0,
+          "renewable_mw": 9003.16,
+          "renewable_share": 66.35343214785301
+        },
+        {
+          "time_utc": "2026-12-27T10:00:00+00:00",
+          "production_mw": 13724.6253,
+          "consumption_mw": 10477.0,
+          "renewable_mw": 9194.95,
+          "renewable_share": 66.99600024781734
+        },
+        {
+          "time_utc": "2026-12-27T10:15:00+00:00",
+          "production_mw": 14007.494999999999,
+          "consumption_mw": 10537.0,
+          "renewable_mw": 9495.18,
+          "renewable_share": 67.78642433925552
+        },
+        {
+          "time_utc": "2026-12-27T10:30:00+00:00",
+          "production_mw": 14173.434000000001,
+          "consumption_mw": 10619.0,
+          "renewable_mw": 9681.66,
+          "renewable_share": 68.30849884368178
+        },
+        {
+          "time_utc": "2026-12-27T10:45:00+00:00",
+          "production_mw": 14322.4331,
+          "consumption_mw": 10619.0,
+          "renewable_mw": 9818.83,
+          "renewable_share": 68.55560037491117
+        },
+        {
+          "time_utc": "2026-12-27T11:00:00+00:00",
+          "production_mw": 14496.210500000001,
+          "consumption_mw": 10662.0,
+          "renewable_mw": 9978.86,
+          "renewable_share": 68.83771451856332
+        },
+        {
+          "time_utc": "2026-12-27T11:15:00+00:00",
+          "production_mw": 14489.4742,
+          "consumption_mw": 10666.0,
+          "renewable_mw": 9811.08,
+          "renewable_share": 67.71177383372545
+        },
+        {
+          "time_utc": "2026-12-27T11:30:00+00:00",
+          "production_mw": 14034.104900000002,
+          "consumption_mw": 10673.0,
+          "renewable_mw": 9390.24,
+          "renewable_share": 66.9101454414809
+        },
+        {
+          "time_utc": "2026-12-27T11:45:00+00:00",
+          "production_mw": 14079.1045,
+          "consumption_mw": 10720.0,
+          "renewable_mw": 9566.49,
+          "renewable_share": 67.94814258250587
+        },
+        {
+          "time_utc": "2026-12-27T12:00:00+00:00",
+          "production_mw": 14019.9202,
+          "consumption_mw": 10795.0,
+          "renewable_mw": 9475.84,
+          "renewable_share": 67.58840182271508
+        },
+        {
+          "time_utc": "2026-12-27T12:15:00+00:00",
+          "production_mw": 14105.839,
+          "consumption_mw": 10786.0,
+          "renewable_mw": 9603.0,
+          "renewable_share": 68.07819088251327
+        },
+        {
+          "time_utc": "2026-12-27T12:30:00+00:00",
+          "production_mw": 14275.752,
+          "consumption_mw": 10870.0,
+          "renewable_mw": 9705.720000000001,
+          "renewable_share": 67.98745172933798
+        },
+        {
+          "time_utc": "2026-12-27T12:45:00+00:00",
+          "production_mw": 13324.3646,
+          "consumption_mw": 10950.0,
+          "renewable_mw": 8727.8,
+          "renewable_share": 65.50256062491714
+        },
+        {
+          "time_utc": "2026-12-27T13:00:00+00:00",
+          "production_mw": 14161.448799999998,
+          "consumption_mw": 11148.0,
+          "renewable_mw": 9542.79,
+          "renewable_share": 67.38569008560764
+        },
+        {
+          "time_utc": "2026-12-27T13:15:00+00:00",
+          "production_mw": 14035.02407,
+          "consumption_mw": 11132.0,
+          "renewable_mw": 9443.32,
+          "renewable_share": 67.28396013360025
+        },
+        {
+          "time_utc": "2026-12-27T13:30:00+00:00",
+          "production_mw": 14084.451299999999,
+          "consumption_mw": 11160.0,
+          "renewable_mw": 9466.939999999999,
+          "renewable_share": 67.21554001894273
+        },
+        {
+          "time_utc": "2026-12-27T13:45:00+00:00",
+          "production_mw": 14303.829000000002,
+          "consumption_mw": 11220.0,
+          "renewable_mw": 9741.29,
+          "renewable_share": 68.10267376658375
+        },
+        {
+          "time_utc": "2026-12-27T14:00:00+00:00",
+          "production_mw": 13779.539,
+          "consumption_mw": 11195.0,
+          "renewable_mw": 9300.480000000001,
+          "renewable_share": 67.49485595998532
+        },
+        {
+          "time_utc": "2026-12-27T14:15:00+00:00",
+          "production_mw": 9327.012999999999,
+          "consumption_mw": 11236.0,
+          "renewable_mw": 8968.23,
+          "renewable_share": 96.15329152001826
+        },
+        {
+          "time_utc": "2026-12-27T14:30:00+00:00",
+          "production_mw": 13717.956,
+          "consumption_mw": 11186.0,
+          "renewable_mw": 9195.13,
+          "renewable_share": 67.0298840439494
+        },
+        {
+          "time_utc": "2026-12-27T14:45:00+00:00",
+          "production_mw": 13918.635000000002,
+          "consumption_mw": 11210.0,
+          "renewable_mw": 9296.619999999999,
+          "renewable_share": 66.79261292504616
+        },
+        {
+          "time_utc": "2026-12-27T15:00:00+00:00",
+          "production_mw": 13742.594000000001,
+          "consumption_mw": 11371.0,
+          "renewable_mw": 9137.55,
+          "renewable_share": 66.49072220280974
+        },
+        {
+          "time_utc": "2026-12-27T15:15:00+00:00",
+          "production_mw": 13687.538999999999,
+          "consumption_mw": 11409.0,
+          "renewable_mw": 9068.27,
+          "renewable_share": 66.2520121403855
+        },
+        {
+          "time_utc": "2026-12-27T15:30:00+00:00",
+          "production_mw": 13775.489999999998,
+          "consumption_mw": 11516.0,
+          "renewable_mw": 9134.68,
+          "renewable_share": 66.31110762666157
+        },
+        {
+          "time_utc": "2026-12-27T15:45:00+00:00",
+          "production_mw": 13623.569,
+          "consumption_mw": 11523.0,
+          "renewable_mw": 9039.689999999999,
+          "renewable_share": 66.35331754843389
         }
       ]
     }
   },
   "elering_day_ahead": {
-    "fetched_at": "2026-12-27T09:30:14.509099+00:00",
+    "fetched_at": "2026-12-27T16:28:48.494834+00:00",
     "prices": [
-      {
-        "timestamp": 1798278300,
-        "price": 18.68,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798278300,
-        "price": 18.69,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798278300,
-        "price": 18.68,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798278300,
-        "price": 18.68,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798279200,
-        "price": 18.73,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798279200,
-        "price": 18.73,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798279200,
-        "price": 18.73,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798279200,
-        "price": 18.73,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798280100,
-        "price": 18.8,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798280100,
-        "price": 18.81,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798280100,
-        "price": 18.8,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798280100,
-        "price": 18.8,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798281000,
-        "price": 18.98,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798281000,
-        "price": 18.99,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798281000,
-        "price": 18.98,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798281000,
-        "price": 18.98,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798281900,
-        "price": 19.49,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798281900,
-        "price": 19.5,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798281900,
-        "price": 19.49,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798281900,
-        "price": 19.49,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798282800,
-        "price": 18.6,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798282800,
-        "price": 18.6,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798282800,
-        "price": 18.6,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798282800,
-        "price": 18.6,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798283700,
-        "price": 18.71,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798283700,
-        "price": 18.71,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798283700,
-        "price": 18.71,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798283700,
-        "price": 18.71,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798284600,
-        "price": 18.94,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798284600,
-        "price": 18.95,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798284600,
-        "price": 18.94,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798284600,
-        "price": 18.94,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798285500,
-        "price": 19.49,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798285500,
-        "price": 19.5,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798285500,
-        "price": 19.49,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798285500,
-        "price": 19.49,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798286400,
-        "price": 18.81,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798286400,
-        "price": 18.82,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798286400,
-        "price": 18.81,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798286400,
-        "price": 18.81,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798287300,
-        "price": 18.96,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798287300,
-        "price": 18.97,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798287300,
-        "price": 18.96,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798287300,
-        "price": 18.96,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798288200,
-        "price": 19.27,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798288200,
-        "price": 19.28,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798288200,
-        "price": 19.27,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798288200,
-        "price": 19.27,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798289100,
-        "price": 20.38,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798289100,
-        "price": 20.39,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798289100,
-        "price": 20.38,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798289100,
-        "price": 20.38,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798290000,
-        "price": 19.14,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798290000,
-        "price": 19.15,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798290000,
-        "price": 19.14,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798290000,
-        "price": 19.14,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798290900,
-        "price": 19.61,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798290900,
-        "price": 19.62,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798290900,
-        "price": 19.61,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798290900,
-        "price": 19.61,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798291800,
-        "price": 20.01,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798291800,
-        "price": 20.01,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798291800,
-        "price": 20.01,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798291800,
-        "price": 20.01,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798292700,
-        "price": 21.99,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798292700,
-        "price": 22.0,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798292700,
-        "price": 21.99,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798292700,
-        "price": 21.99,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798293600,
-        "price": 20.26,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798293600,
-        "price": 20.27,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798293600,
-        "price": 20.26,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798293600,
-        "price": 20.26,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798294500,
-        "price": 20.22,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798294500,
-        "price": 20.23,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798294500,
-        "price": 20.22,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798294500,
-        "price": 20.22,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798295400,
-        "price": 20.01,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798295400,
-        "price": 20.02,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798295400,
-        "price": 20.01,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798295400,
-        "price": 20.01,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798296300,
-        "price": 19.48,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798296300,
-        "price": 19.49,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798296300,
-        "price": 19.48,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798296300,
-        "price": 19.48,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798297200,
-        "price": 19.75,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798297200,
-        "price": 19.77,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798297200,
-        "price": 19.75,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798297200,
-        "price": 19.75,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798298100,
-        "price": 19.48,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798298100,
-        "price": 19.49,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798298100,
-        "price": 19.48,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798298100,
-        "price": 19.48,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798299000,
-        "price": 19.44,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798299000,
-        "price": 19.45,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798299000,
-        "price": 19.44,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798299000,
-        "price": 19.44,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798299900,
-        "price": 17.51,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798299900,
-        "price": 17.52,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798299900,
-        "price": 17.51,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798299900,
-        "price": 17.51,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798300800,
-        "price": 19.67,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798300800,
-        "price": 19.68,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798300800,
-        "price": 19.67,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798300800,
-        "price": 19.67,
-        "region": "LV"
-      },
-      {
-        "timestamp": 1798301700,
-        "price": 18.65,
-        "region": "EE"
-      },
-      {
-        "timestamp": 1798301700,
-        "price": 18.66,
-        "region": "FI"
-      },
-      {
-        "timestamp": 1798301700,
-        "price": 18.65,
-        "region": "LT"
-      },
-      {
-        "timestamp": 1798301700,
-        "price": 18.65,
-        "region": "LV"
-      },
       {
         "timestamp": 1798302600,
         "price": 16.56,
@@ -8486,6 +7946,1926 @@
       {
         "timestamp": 1798411500,
         "price": 5.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798412400,
+        "price": 3.4,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798412400,
+        "price": 5.28,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798412400,
+        "price": 3.4,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798412400,
+        "price": 3.4,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798413300,
+        "price": 4.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798413300,
+        "price": 4.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798413300,
+        "price": 4.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798413300,
+        "price": 4.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798414200,
+        "price": 4.67,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798414200,
+        "price": 4.68,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798414200,
+        "price": 4.67,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798414200,
+        "price": 4.67,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798415100,
+        "price": 4.03,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798415100,
+        "price": 4.04,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798415100,
+        "price": 4.03,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798415100,
+        "price": 4.03,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798416000,
+        "price": 5.37,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798416000,
+        "price": 5.38,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798416000,
+        "price": 5.37,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798416000,
+        "price": 5.37,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798416900,
+        "price": 4.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798416900,
+        "price": 5.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798416900,
+        "price": 4.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798416900,
+        "price": 4.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798417800,
+        "price": 4.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798417800,
+        "price": 4.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798417800,
+        "price": 4.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798417800,
+        "price": 4.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798418700,
+        "price": 4.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798418700,
+        "price": 4.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798418700,
+        "price": 4.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798418700,
+        "price": 4.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798419600,
+        "price": 4.69,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798419600,
+        "price": 4.7,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798419600,
+        "price": 4.69,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798419600,
+        "price": 4.69,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798420500,
+        "price": 4.68,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798420500,
+        "price": 4.7,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798420500,
+        "price": 4.68,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798420500,
+        "price": 4.68,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798421400,
+        "price": 4.27,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798421400,
+        "price": 4.28,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798421400,
+        "price": 4.27,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798421400,
+        "price": 4.27,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798422300,
+        "price": 4.22,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798422300,
+        "price": 4.23,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798422300,
+        "price": 4.22,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798422300,
+        "price": 4.22,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798423200,
+        "price": 4.96,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798423200,
+        "price": 4.97,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798423200,
+        "price": 4.96,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798423200,
+        "price": 4.96,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798424100,
+        "price": 4.45,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798424100,
+        "price": 4.46,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798424100,
+        "price": 4.45,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798424100,
+        "price": 4.45,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798425000,
+        "price": 4.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798425000,
+        "price": 4.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798425000,
+        "price": 4.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798425000,
+        "price": 4.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798425900,
+        "price": 4.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798425900,
+        "price": 5.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798425900,
+        "price": 4.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798425900,
+        "price": 4.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798426800,
+        "price": 4.48,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798426800,
+        "price": 4.48,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798426800,
+        "price": 4.48,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798426800,
+        "price": 4.48,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798427700,
+        "price": 4.68,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798427700,
+        "price": 4.69,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798427700,
+        "price": 4.68,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798427700,
+        "price": 4.68,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798428600,
+        "price": 4.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798428600,
+        "price": 5.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798428600,
+        "price": 4.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798428600,
+        "price": 4.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798429500,
+        "price": 5.54,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798429500,
+        "price": 5.54,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798429500,
+        "price": 5.54,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798429500,
+        "price": 5.54,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798430400,
+        "price": 4.9,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798430400,
+        "price": 4.91,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798430400,
+        "price": 4.9,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798430400,
+        "price": 4.9,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798431300,
+        "price": 4.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798431300,
+        "price": 4.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798431300,
+        "price": 4.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798431300,
+        "price": 4.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798432200,
+        "price": 6.91,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798432200,
+        "price": 6.92,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798432200,
+        "price": 6.91,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798432200,
+        "price": 6.91,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798433100,
+        "price": 7.28,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798433100,
+        "price": 7.29,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798433100,
+        "price": 7.28,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798433100,
+        "price": 7.28,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798434000,
+        "price": 5.28,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798434000,
+        "price": 5.29,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798434000,
+        "price": 5.28,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798434000,
+        "price": 5.28,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798434900,
+        "price": 6.69,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798434900,
+        "price": 6.7,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798434900,
+        "price": 6.69,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798434900,
+        "price": 6.69,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798435800,
+        "price": 9.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798435800,
+        "price": 9.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798435800,
+        "price": 9.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798435800,
+        "price": 9.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798436700,
+        "price": 14.63,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798436700,
+        "price": 14.64,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798436700,
+        "price": 14.63,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798436700,
+        "price": 14.63,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798437600,
+        "price": 9.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798437600,
+        "price": 9.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798437600,
+        "price": 9.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798437600,
+        "price": 9.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798438500,
+        "price": 11.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798438500,
+        "price": 11.01,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798438500,
+        "price": 11.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798438500,
+        "price": 11.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798439400,
+        "price": 18.74,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798439400,
+        "price": 18.75,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798439400,
+        "price": 18.74,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798439400,
+        "price": 18.74,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798440300,
+        "price": 20.73,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798440300,
+        "price": 20.73,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798440300,
+        "price": 20.73,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798440300,
+        "price": 20.73,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798441200,
+        "price": 29.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798441200,
+        "price": 19.75,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798441200,
+        "price": 29.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798441200,
+        "price": 29.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798442100,
+        "price": 26.93,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798442100,
+        "price": 22.23,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798442100,
+        "price": 26.93,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798442100,
+        "price": 26.93,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798443000,
+        "price": 24.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798443000,
+        "price": 24.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798443000,
+        "price": 24.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798443000,
+        "price": 24.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798443900,
+        "price": 26.79,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798443900,
+        "price": 26.8,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798443900,
+        "price": 26.79,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798443900,
+        "price": 26.79,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798444800,
+        "price": 28.72,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798444800,
+        "price": 21.69,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798444800,
+        "price": 28.72,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798444800,
+        "price": 28.72,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798445700,
+        "price": 26.92,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798445700,
+        "price": 25.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798445700,
+        "price": 26.92,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798445700,
+        "price": 26.92,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798446600,
+        "price": 24.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798446600,
+        "price": 25.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798446600,
+        "price": 24.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798446600,
+        "price": 24.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798447500,
+        "price": 26.79,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798447500,
+        "price": 26.79,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798447500,
+        "price": 26.79,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798447500,
+        "price": 26.79,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798448400,
+        "price": 29.35,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798448400,
+        "price": 26.09,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798448400,
+        "price": 29.35,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798448400,
+        "price": 29.35,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798449300,
+        "price": 22.61,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798449300,
+        "price": 22.61,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798449300,
+        "price": 22.61,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798449300,
+        "price": 22.61,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798450200,
+        "price": 24.98,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798450200,
+        "price": 24.98,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798450200,
+        "price": 24.98,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798450200,
+        "price": 24.98,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798451100,
+        "price": 24.62,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798451100,
+        "price": 24.62,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798451100,
+        "price": 24.62,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798451100,
+        "price": 24.62,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798452000,
+        "price": 19.74,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798452000,
+        "price": 19.75,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798452000,
+        "price": 19.74,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798452000,
+        "price": 19.74,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798452900,
+        "price": 24.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798452900,
+        "price": 24.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798452900,
+        "price": 24.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798452900,
+        "price": 24.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798453800,
+        "price": 25.41,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798453800,
+        "price": 25.41,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798453800,
+        "price": 25.41,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798453800,
+        "price": 25.41,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798454700,
+        "price": 29.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798454700,
+        "price": 30.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798454700,
+        "price": 29.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798454700,
+        "price": 29.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798455600,
+        "price": 22.8,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798455600,
+        "price": 22.8,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798455600,
+        "price": 22.8,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798455600,
+        "price": 22.8,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798456500,
+        "price": 24.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798456500,
+        "price": 24.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798456500,
+        "price": 24.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798456500,
+        "price": 24.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798457400,
+        "price": 25.77,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798457400,
+        "price": 25.77,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798457400,
+        "price": 25.77,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798457400,
+        "price": 25.77,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798458300,
+        "price": 27.72,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798458300,
+        "price": 27.72,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798458300,
+        "price": 27.72,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798458300,
+        "price": 27.72,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798459200,
+        "price": 22.48,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798459200,
+        "price": 22.48,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798459200,
+        "price": 22.48,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798459200,
+        "price": 22.48,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798460100,
+        "price": 22.78,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798460100,
+        "price": 22.78,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798460100,
+        "price": 22.78,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798460100,
+        "price": 22.78,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798461000,
+        "price": 25.67,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798461000,
+        "price": 25.67,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798461000,
+        "price": 25.67,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798461000,
+        "price": 25.67,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798461900,
+        "price": 25.48,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798461900,
+        "price": 25.49,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798461900,
+        "price": 25.48,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798461900,
+        "price": 25.48,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798462800,
+        "price": 22.2,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798462800,
+        "price": 22.21,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798462800,
+        "price": 22.2,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798462800,
+        "price": 22.2,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798463700,
+        "price": 24.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798463700,
+        "price": 25.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798463700,
+        "price": 24.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798463700,
+        "price": 24.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798464600,
+        "price": 29.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798464600,
+        "price": 29.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798464600,
+        "price": 29.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798464600,
+        "price": 29.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798465500,
+        "price": 37.2,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798465500,
+        "price": 37.19,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798465500,
+        "price": 37.2,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798465500,
+        "price": 37.2,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798466400,
+        "price": 26.19,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798466400,
+        "price": 26.2,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798466400,
+        "price": 26.19,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798466400,
+        "price": 26.19,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798467300,
+        "price": 30.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798467300,
+        "price": 30.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798467300,
+        "price": 30.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798467300,
+        "price": 30.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798468200,
+        "price": 32.26,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798468200,
+        "price": 32.26,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798468200,
+        "price": 32.26,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798468200,
+        "price": 32.26,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798469100,
+        "price": 34.31,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798469100,
+        "price": 34.31,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798469100,
+        "price": 34.31,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798469100,
+        "price": 34.31,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798470000,
+        "price": 30.34,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798470000,
+        "price": 30.34,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798470000,
+        "price": 30.34,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798470000,
+        "price": 30.34,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798470900,
+        "price": 30.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798470900,
+        "price": 30.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798470900,
+        "price": 30.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798470900,
+        "price": 30.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798471800,
+        "price": 31.06,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798471800,
+        "price": 31.06,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798471800,
+        "price": 31.06,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798471800,
+        "price": 31.06,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798472700,
+        "price": 31.06,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798472700,
+        "price": 31.06,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798472700,
+        "price": 31.06,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798472700,
+        "price": 31.06,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798473600,
+        "price": 31.03,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798473600,
+        "price": 31.03,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798473600,
+        "price": 31.03,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798473600,
+        "price": 31.03,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798474500,
+        "price": 30.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798474500,
+        "price": 30.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798474500,
+        "price": 30.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798474500,
+        "price": 30.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798475400,
+        "price": 30.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798475400,
+        "price": 30.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798475400,
+        "price": 30.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798475400,
+        "price": 30.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798476300,
+        "price": 29.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798476300,
+        "price": 30.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798476300,
+        "price": 29.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798476300,
+        "price": 29.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798477200,
+        "price": 33.48,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798477200,
+        "price": 33.48,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798477200,
+        "price": 33.48,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798477200,
+        "price": 33.48,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798478100,
+        "price": 31.05,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798478100,
+        "price": 31.04,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798478100,
+        "price": 31.05,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798478100,
+        "price": 31.05,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798479000,
+        "price": 29.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798479000,
+        "price": 29.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798479000,
+        "price": 29.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798479000,
+        "price": 29.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798479900,
+        "price": 26.12,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798479900,
+        "price": 26.13,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798479900,
+        "price": 26.12,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798479900,
+        "price": 26.12,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798480800,
+        "price": 29.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798480800,
+        "price": 29.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798480800,
+        "price": 29.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798480800,
+        "price": 29.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798481700,
+        "price": 29.12,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798481700,
+        "price": 29.12,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798481700,
+        "price": 29.12,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798481700,
+        "price": 29.12,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798482600,
+        "price": 26.29,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798482600,
+        "price": 26.29,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798482600,
+        "price": 26.29,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798482600,
+        "price": 26.29,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798483500,
+        "price": 23.74,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798483500,
+        "price": 23.75,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798483500,
+        "price": 23.74,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798483500,
+        "price": 23.74,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798484400,
+        "price": 30.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798484400,
+        "price": 29.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798484400,
+        "price": 30.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798484400,
+        "price": 30.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798485300,
+        "price": 26.26,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798485300,
+        "price": 26.26,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798485300,
+        "price": 26.26,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798485300,
+        "price": 26.26,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798486200,
+        "price": 24.67,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798486200,
+        "price": 24.68,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798486200,
+        "price": 24.67,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798486200,
+        "price": 24.67,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798487100,
+        "price": 20.0,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798487100,
+        "price": 20.01,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798487100,
+        "price": 20.0,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798487100,
+        "price": 20.0,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798488000,
+        "price": 28.74,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798488000,
+        "price": 28.74,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798488000,
+        "price": 28.74,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798488000,
+        "price": 28.74,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798488900,
+        "price": 28.02,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798488900,
+        "price": 28.02,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798488900,
+        "price": 28.02,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798488900,
+        "price": 28.02,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798489800,
+        "price": 24.78,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798489800,
+        "price": 24.79,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798489800,
+        "price": 24.78,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798489800,
+        "price": 24.78,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798490700,
+        "price": 20.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798490700,
+        "price": 21.0,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798490700,
+        "price": 20.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798490700,
+        "price": 20.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798491600,
+        "price": 30.58,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798491600,
+        "price": 30.58,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798491600,
+        "price": 30.58,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798491600,
+        "price": 30.58,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798492500,
+        "price": 24.99,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798492500,
+        "price": 24.99,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798492500,
+        "price": 24.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798492500,
+        "price": 24.99,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798493400,
+        "price": 20.87,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798493400,
+        "price": 20.88,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798493400,
+        "price": 20.87,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798493400,
+        "price": 20.87,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798494300,
+        "price": 18.88,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798494300,
+        "price": 18.89,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798494300,
+        "price": 18.88,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798494300,
+        "price": 18.88,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798495200,
+        "price": 22.1,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798495200,
+        "price": 22.1,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798495200,
+        "price": 22.1,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798495200,
+        "price": 22.1,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798496100,
+        "price": 18.94,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798496100,
+        "price": 18.95,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798496100,
+        "price": 10.48,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798496100,
+        "price": 10.48,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798497000,
+        "price": 18.53,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798497000,
+        "price": 18.54,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798497000,
+        "price": 7.81,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798497000,
+        "price": 7.81,
+        "region": "LV"
+      },
+      {
+        "timestamp": 1798497900,
+        "price": 17.45,
+        "region": "EE"
+      },
+      {
+        "timestamp": 1798497900,
+        "price": 17.46,
+        "region": "FI"
+      },
+      {
+        "timestamp": 1798497900,
+        "price": 6.99,
+        "region": "LT"
+      },
+      {
+        "timestamp": 1798497900,
+        "price": 6.99,
         "region": "LV"
       }
     ]
