@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T08:22:35.556429+00:00",
+  "updated_at": "2026-12-28T19:13:44.702841+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2026-12-28": {
@@ -34,6 +34,13 @@
           "zone_count": 1
         },
         {
+          "country": "Czechia",
+          "iso3": "CZE",
+          "price_eur_mwh": 87.42,
+          "zones": "CZ",
+          "zone_count": 1
+        },
+        {
           "country": "Germany/Luxembourg",
           "iso3": "DEU",
           "price_eur_mwh": 50.96,
@@ -64,7 +71,7 @@
         {
           "country": "Spain",
           "iso3": "ESP",
-          "price_eur_mwh": 73.67,
+          "price_eur_mwh": 74.95,
           "zones": "ES",
           "zone_count": 1
         },
@@ -162,10 +169,170 @@
       ]
     },
     "2026-12-29": {
-      "countries": []
+      "countries": [
+        {
+          "country": "Austria",
+          "iso3": "AUT",
+          "price_eur_mwh": 86.6,
+          "zones": "AT",
+          "zone_count": 1
+        },
+        {
+          "country": "Belgium",
+          "iso3": "BEL",
+          "price_eur_mwh": 67.42,
+          "zones": "BE",
+          "zone_count": 1
+        },
+        {
+          "country": "Bulgaria",
+          "iso3": "BGR",
+          "price_eur_mwh": 156.9,
+          "zones": "BG",
+          "zone_count": 1
+        },
+        {
+          "country": "Croatia",
+          "iso3": "HRV",
+          "price_eur_mwh": 96.86,
+          "zones": "HR",
+          "zone_count": 1
+        },
+        {
+          "country": "Czechia",
+          "iso3": "CZE",
+          "price_eur_mwh": 71.15,
+          "zones": "CZ",
+          "zone_count": 1
+        },
+        {
+          "country": "Germany/Luxembourg",
+          "iso3": "DEU",
+          "price_eur_mwh": 46.06,
+          "zones": "DE-LU",
+          "zone_count": 1
+        },
+        {
+          "country": "Luxembourg",
+          "iso3": "LUX",
+          "price_eur_mwh": 46.06,
+          "zones": "DE-LU",
+          "zone_count": 1
+        },
+        {
+          "country": "Denmark",
+          "iso3": "DNK",
+          "price_eur_mwh": 39.56,
+          "zones": "DK1, DK2",
+          "zone_count": 2
+        },
+        {
+          "country": "Estonia",
+          "iso3": "EST",
+          "price_eur_mwh": 38.12,
+          "zones": "EE",
+          "zone_count": 1
+        },
+        {
+          "country": "Spain",
+          "iso3": "ESP",
+          "price_eur_mwh": 133.17,
+          "zones": "ES",
+          "zone_count": 1
+        },
+        {
+          "country": "Finland",
+          "iso3": "FIN",
+          "price_eur_mwh": 38.11,
+          "zones": "FI",
+          "zone_count": 1
+        },
+        {
+          "country": "France",
+          "iso3": "FRA",
+          "price_eur_mwh": 64.55,
+          "zones": "FR",
+          "zone_count": 1
+        },
+        {
+          "country": "Greece",
+          "iso3": "GRC",
+          "price_eur_mwh": 162.24,
+          "zones": "GR",
+          "zone_count": 1
+        },
+        {
+          "country": "Hungary",
+          "iso3": "HUN",
+          "price_eur_mwh": 93.61,
+          "zones": "HU",
+          "zone_count": 1
+        },
+        {
+          "country": "Latvia",
+          "iso3": "LVA",
+          "price_eur_mwh": 36.81,
+          "zones": "LV",
+          "zone_count": 1
+        },
+        {
+          "country": "Lithuania",
+          "iso3": "LTU",
+          "price_eur_mwh": 36.13,
+          "zones": "LT",
+          "zone_count": 1
+        },
+        {
+          "country": "Netherlands",
+          "iso3": "NLD",
+          "price_eur_mwh": 81.06,
+          "zones": "NL",
+          "zone_count": 1
+        },
+        {
+          "country": "Poland",
+          "iso3": "POL",
+          "price_eur_mwh": 70.91,
+          "zones": "PL",
+          "zone_count": 1
+        },
+        {
+          "country": "Portugal",
+          "iso3": "PRT",
+          "price_eur_mwh": 132.3,
+          "zones": "PT",
+          "zone_count": 1
+        },
+        {
+          "country": "Romania",
+          "iso3": "ROU",
+          "price_eur_mwh": 156.37,
+          "zones": "RO",
+          "zone_count": 1
+        },
+        {
+          "country": "Slovakia",
+          "iso3": "SVK",
+          "price_eur_mwh": 54.97,
+          "zones": "SK",
+          "zone_count": 1
+        },
+        {
+          "country": "Slovenia",
+          "iso3": "SVN",
+          "price_eur_mwh": 85.67,
+          "zones": "SI",
+          "zone_count": 1
+        },
+        {
+          "country": "Sweden",
+          "iso3": "SWE",
+          "price_eur_mwh": 36.39,
+          "zones": "SE1, SE2, SE3, SE4",
+          "zone_count": 4
+        }
+      ]
     }
   },
-  "errors": [
-    "CZ: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"cc229c1d80b74da4a985c7d1a8ea15c8\",\"timestamp\":\"2026-12-28T08:15:43.888Z\",\"type\":\"error\",\"message\":\"Unable to access serv"
-  ]
+  "errors": []
 }
