@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-28T01:19:38.912704+00:00",
+  "updated_at": "2026-12-28T08:22:35.556429+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2026-12-28": {
@@ -31,13 +31,6 @@
           "iso3": "HRV",
           "price_eur_mwh": 119.45,
           "zones": "HR",
-          "zone_count": 1
-        },
-        {
-          "country": "Czechia",
-          "iso3": "CZE",
-          "price_eur_mwh": 87.45,
-          "zones": "CZ",
           "zone_count": 1
         },
         {
@@ -172,5 +165,7 @@
       "countries": []
     }
   },
-  "errors": []
+  "errors": [
+    "CZ: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"cc229c1d80b74da4a985c7d1a8ea15c8\",\"timestamp\":\"2026-12-28T08:15:43.888Z\",\"type\":\"error\",\"message\":\"Unable to access serv"
+  ]
 }
