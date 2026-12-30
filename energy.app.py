@@ -2364,15 +2364,20 @@ def overview_power(snapshots, previous_file, system, generation, loads, now, dir
 def overview_price_means(history, prices, now_local):
     day = pd.Timestamp(now_local).normalize()
     end = day + pd.DateOffset(days=1)
-    starts = (day, day.replace(day=1), day.replace(month=1, day=1))
+    periods = {
+        "day": (day, end),
+        "tomorrow": (end, end + pd.DateOffset(days=1)),
+        "month": (day.replace(day=1), end),
+        "year": (day.replace(month=1, day=1), end),
+    }
     raw = pd.concat([history, prices], ignore_index=True)
     if raw.empty:
         return {}
     raw = raw.dropna(subset=["price"]).drop_duplicates(["time_utc", "region"], keep="last")
     wide = raw.pivot(index="time_utc", columns="region", values="price")
     means = {}
-    for label, start in zip(("day", "month", "year"), starts):
-        slots = pd.date_range(start, end, freq="15min", inclusive="left").tz_convert("UTC")
+    for label, (start, stop) in periods.items():
+        slots = pd.date_range(start, stop, freq="15min", inclusive="left").tz_convert("UTC")
         means[label] = wide.reindex(slots).mean(skipna=False).to_dict()
     return means
 
@@ -2401,10 +2406,6 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
         <section class="bp-country">
           <div class="bp-name">{flag} {name}</div>
           <div class="bp-price"><span>Elekter praegu</span><strong>{number(current_prices.get(r),2)}</strong></div>
-          <div class="bp-unit">Keskmine börsihind · €/MWh</div>
-          {row("Täna", number(means.get("day", {}).get(r), 2))}
-          {row("Kuu algusest", number(means.get("month", {}).get(r), 2))}
-          {row("Aasta algusest", number(means.get("year", {}).get(r), 2))}
           <div class="bp-price"><span>Gaas</span><strong>{number(ngp_current.get(zones[r]),2)}</strong></div>
           <div class="bp-unit">€/MWh</div>
           {row("Tootmine",number(snap.get("production_mw")))}
@@ -2429,7 +2430,27 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
     .bp-unit{border-bottom:1px solid #8797aa55;padding:5px 0;margin-bottom:5px}
     .bp-age{margin:0 0 7px;font-size:.73rem}
     </style><div class="bp-grid">""" + "".join(cards) + "</div>")
-    st.caption("Elekter · käimasolev turuperiood. Keskmised hõlmavad kõiki veerandtunde kuni tänase päeva lõpuni Eesti aja järgi. Puudulike andmete korral kuvatakse kriips. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. Kõik võimsused on megavattides. Näitaja all on mõõtmise vanus, Eesti kellaaeg ja allikas. Üle 30 min viibega, üle 3 h vana, üle 24 h näitu ei kuvata.")
+    st.caption("Elekter · käimasolev turuperiood. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. Kõik võimsused on megavattides. Näitaja all on mõõtmise vanus, Eesti kellaaeg ja allikas. Üle 30 min viibega, üle 3 h vana, üle 24 h näitu ei kuvata.")
+    st.markdown("#### Keskmine elektri börsihind · €/MWh")
+    rows = []
+    for region in DASHBOARD_REGIONS:
+        flag, name = country_meta[region]
+        cells = "".join(
+            f"<td>{number(means.get(period, {}).get(region), 2)}</td>"
+            for period in ("day", "tomorrow", "month", "year")
+        )
+        rows.append(f'<tr><th scope="row">{flag} {name}</th>{cells}</tr>')
+    st.html("""<style>
+    .bp-means{overflow-x:auto}
+    .bp-means table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+    .bp-means th,.bp-means td{text-align:right;padding:.55rem .65rem;border-bottom:1px solid #8797aa55}
+    .bp-means th:first-child{text-align:left;white-space:nowrap}
+    .bp-means thead,.bp-means tbody tr:first-child{background:#2188bc0b}
+    @media(max-width:600px){.bp-means th,.bp-means td{font-size:.77rem;padding:.45rem .18rem}}
+    </style><div class="bp-means"><table aria-label="Keskmine elektri börsihind eurodes megavatt-tunni kohta">
+    <thead><tr><th>Riik</th><th>Täna</th><th>Homme</th><th>Kuu algusest</th><th>Aasta algusest</th></tr></thead>
+    <tbody>""" + "".join(rows) + "</tbody></table></div>")
+    st.caption("Homne keskmine ilmub pärast kogu päeva hindade avaldamist. Kuu ja aasta keskmised hõlmavad tänast päeva. Kriips tähistab puuduvaid või mittetäielikke andmeid. Allikas Elering · Eesti aeg.")
     left, right = st.columns(2)
     with left:
         st.markdown("#### Elektrihinnad · täna ja homme")
