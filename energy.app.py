@@ -2361,8 +2361,25 @@ def overview_power(snapshots, previous_file, system, generation, loads, now, dir
     return result
 
 
+def overview_price_means(history, prices, now_local):
+    day = pd.Timestamp(now_local).normalize()
+    end = day + pd.DateOffset(days=1)
+    starts = (day, day.replace(day=1), day.replace(month=1, day=1))
+    raw = pd.concat([history, prices], ignore_index=True)
+    if raw.empty:
+        return {}
+    raw = raw.dropna(subset=["price"]).drop_duplicates(["time_utc", "region"], keep="last")
+    wide = raw.pivot(index="time_utc", columns="region", values="price")
+    means = {}
+    for label, start in zip(("day", "month", "year"), starts):
+        slots = pd.date_range(start, end, freq="15min", inclusive="left").tz_convert("UTC")
+        means[label] = wide.reindex(slots).mean(skipna=False).to_dict()
+    return means
+
+
 def render_quick_overview(now_local, country_meta, snapshots, capacities, generation,
-                          current_prices, ngp_current, prices):
+                          current_prices, ngp_current, prices, history):
+    means = overview_price_means(history, prices, now_local)
     def number(value, decimals=0):
         if pd.isna(value):
             return "—"
@@ -2383,7 +2400,11 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
         cards.append(f"""
         <section class="bp-country">
           <div class="bp-name">{flag} {name}</div>
-          <div class="bp-price"><span>Elekter</span><strong>{number(current_prices.get(r),2)}</strong></div>
+          <div class="bp-price"><span>Elekter praegu</span><strong>{number(current_prices.get(r),2)}</strong></div>
+          <div class="bp-unit">Keskmine börsihind · €/MWh</div>
+          {row("Täna", number(means.get("day", {}).get(r), 2))}
+          {row("Kuu algusest", number(means.get("month", {}).get(r), 2))}
+          {row("Aasta algusest", number(means.get("year", {}).get(r), 2))}
           <div class="bp-price"><span>Gaas</span><strong>{number(ngp_current.get(zones[r]),2)}</strong></div>
           <div class="bp-unit">€/MWh</div>
           {row("Tootmine",number(snap.get("production_mw")))}
@@ -2408,7 +2429,7 @@ def render_quick_overview(now_local, country_meta, snapshots, capacities, genera
     .bp-unit{border-bottom:1px solid #8797aa55;padding:5px 0;margin-bottom:5px}
     .bp-age{margin:0 0 7px;font-size:.73rem}
     </style><div class="bp-grid">""" + "".join(cards) + "</div>")
-    st.caption("Elekter · käimasolev turuperiood. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. Kõik võimsused on megavattides. Näitaja all on mõõtmise vanus, Eesti kellaaeg ja allikas. Üle 30 min viibega, üle 3 h vana, üle 24 h näitu ei kuvata.")
+    st.caption("Elekter · käimasolev turuperiood. Keskmised hõlmavad kõiki veerandtunde kuni tänase päeva lõpuni Eesti aja järgi. Puudulike andmete korral kuvatakse kriips. Gaas · tänase gaasipäeva EEX NGP, Eestil ja Lätil ühine. Kõik võimsused on megavattides. Näitaja all on mõõtmise vanus, Eesti kellaaeg ja allikas. Üle 30 min viibega, üle 3 h vana, üle 24 h näitu ei kuvata.")
     left, right = st.columns(2)
     with left:
         st.markdown("#### Elektrihinnad · täna ja homme")
@@ -2532,6 +2553,11 @@ def render_dashboard(route):
         else:
             price_from_snapshot = False
     prices = published_day_ahead_prices(prices, now_local)
+    overview_history, _ = refresh.read(
+        "Elering aasta hinnad", load_electricity_price_history,
+        (today.timetuple().tm_yday + 1, today.isoformat()),
+        lambda _: (pd.DataFrame(), []), pending, interval=3600,
+    )
     system_df, system_status = source("Elering süsteem", load_system, interval=120)
     storage_df, storage_status = source("GIE AGSI+", load_storage, agsi_key)
     entsoe_generation_results = {r: source(f"ENTSO-E A75 {r}", load_entsoe_generation, entsoe_key, r, interval=180) for r in DASHBOARD_REGIONS}
@@ -2941,7 +2967,7 @@ def render_dashboard(route):
                                    entsoe_generation_results, entsoe_load_results, now_local,
                                    [data for data, _ in direct_power.values()])
         render_quick_overview(now_local, country_meta, live_rows, caps,
-                              entsoe_generation_results, current_prices, ngp_current, prices)
+                              entsoe_generation_results, current_prices, ngp_current, prices, overview_history)
         with st.expander("Otseühendused · Statnett, Fingrid ja AST"):
             for provider, (data, error) in direct_power.items():
                 st.write(provider + " · " + (error or ", ".join(sorted(data))))
