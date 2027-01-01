@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2027-01-01T00:48:42.399848+00:00",
+  "updated_at": "2027-01-01T08:33:45.450214+00:00",
   "method": "A44 day-ahead; country arithmetic mean across available bidding zones",
   "days": {
     "2027-01-01": {
@@ -83,24 +83,10 @@
           "zone_count": 1
         },
         {
-          "country": "France",
-          "iso3": "FRA",
-          "price_eur_mwh": 42.84,
-          "zones": "FR",
-          "zone_count": 1
-        },
-        {
           "country": "Greece",
           "iso3": "GRC",
           "price_eur_mwh": 72.21,
           "zones": "GR",
-          "zone_count": 1
-        },
-        {
-          "country": "Hungary",
-          "iso3": "HUN",
-          "price_eur_mwh": 58.11,
-          "zones": "HU",
           "zone_count": 1
         },
         {
@@ -172,5 +158,8 @@
       "countries": []
     }
   },
-  "errors": []
+  "errors": [
+    "FR: ReadTimeout: HTTPSConnectionPool(host='web-api.tp.entsoe.eu', port=443): Read timed out. (read timeout=25)",
+    "HU: RuntimeError: HTTP 599: {\"uuAppErrorMap\":{\"uu-gateway-router/connectTimeout\":{\"id\":\"170fd629adc6d5762ee0c12cdb4a657a\",\"timestamp\":\"2027-01-01T08:30:26.496Z\",\"type\":\"error\",\"message\":\"Unable to access serv"
+  ]
 }
