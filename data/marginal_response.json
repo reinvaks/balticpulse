@@ -1,6 +1,6 @@
 {
   "model": "response-v5",
-  "generated_at": "2027-01-01T15:29:24.564799+00:00",
+  "generated_at": "2027-01-01T22:35:19.448005+00:00",
   "history_from": "2026-12-08",
   "history_to": "2026-12-29",
   "days": {
@@ -25,25 +25,27 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 96,
         "historic_price_periods": 0,
-        "historic_production_periods": 0
+        "historic_production_periods": 1344
       },
       "BE": {
         "periods": 96,
         "candidates": {
-          "Gaas (NL)": 1
+          "Salvestus": 30,
+          "Gaas": 8
         },
         "alternatives": {
-          "Gaas (NL) / Pumphüdro (FR) / Tuumaenergia (FR)": 2
+          "Gaas / Salvestus": 57
         },
         "evidence": {
-          "tõendeid vähe": 93,
-          "seotud tsooni kandidaat": 3
+          "lai võrdlus": 64,
+          "tõendeid vähe": 1,
+          "tootmisreaktsioon": 31
         },
-        "candidate_periods": 3,
+        "candidate_periods": 95,
         "coupled_periods": 4,
         "price_mean": 58.83,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 58,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -134,12 +136,12 @@
             }
           ],
           "feed_complete": true,
-          "capacity_types": 12
+          "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
+        "residual_forecast_periods": 96,
+        "historic_price_periods": 1344,
+        "historic_production_periods": 1344
       },
       "BG": {
         "periods": 96,
@@ -156,59 +158,67 @@
           "lai võrdlus": 13
         },
         "candidate_periods": 13,
-        "coupled_periods": 29,
+        "coupled_periods": 89,
         "price_mean": 59.2,
         "price_periods": 96,
-        "historical_events": 140,
+        "historical_events": 230,
         "umm": {
           "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
-        "historic_production_periods": 1344
+        "historic_production_periods": 2016
       },
       "HR": {
         "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
+        "candidates": {
+          "Hüdro (reguleeritav)": 17
         },
-        "candidate_periods": 0,
+        "alternatives": {
+          "Hüdro (reguleeritav) / Pumphüdro": 13,
+          "Hüdro (reguleeritav) / Pumphüdro / Salvestus": 5,
+          "Hüdro (reguleeritav) / Salvestus": 3
+        },
+        "evidence": {
+          "tõendeid vähe": 58,
+          "lai võrdlus": 37,
+          "tootmisreaktsioon": 1
+        },
+        "candidate_periods": 38,
         "coupled_periods": 8,
         "price_mean": 58.56,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 163,
         "umm": {
           "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
-        "historic_production_periods": 672
+        "historic_production_periods": 2016
       },
       "DE-LU": {
         "periods": 96,
-        "candidates": {
-          "Gaas (NL)": 1
-        },
+        "candidates": {},
         "alternatives": {
-          "Gaas (NL) / Pruunsüsi (PL) / Pumphüdro (FR) / Tuumaenergia (FR)": 2
+          "Gaas (NL) / Salvestus (BE)": 2,
+          "Gaas (BE) / Gaas (NL) / Salvestus (BE)": 1,
+          "Gaas (BE) / Salvestus (BE)": 1
         },
         "evidence": {
-          "tõendeid vähe": 93,
-          "seotud tsooni kandidaat": 3
+          "tõendeid vähe": 92,
+          "seotud tsooni kandidaat": 4
         },
-        "candidate_periods": 3,
+        "candidate_periods": 4,
         "coupled_periods": 6,
         "price_mean": 44.78,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 6,
         "umm": {
           "units": [],
           "feed_complete": true,
@@ -217,7 +227,7 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 96,
-        "historic_production_periods": 0
+        "historic_production_periods": 2016
       },
       "DK1": {
         "periods": 96,
@@ -258,7 +268,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 1017,
+        "historic_price_periods": 1598,
         "historic_production_periods": 0
       },
       "DK2": {
@@ -328,22 +338,67 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
         "historic_production_periods": 672
       },
-      "FI": {
+      "ES": {
         "periods": 96,
         "candidates": {},
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "andmelünk": 92,
+          "mittepositiivne hind": 4
         },
         "candidate_periods": 0,
+        "coupled_periods": 0,
+        "price_mean": 0.0,
+        "price_periods": 4,
+        "historical_events": 0,
+        "umm": {
+          "affected_periods": 96,
+          "unresolved_periods": 96,
+          "units": [
+            {
+              "name": "ENGIE CARTAGENA 2",
+              "code": "B04",
+              "max_unavailable_mw": 401.0,
+              "full_outage_periods": 96,
+              "url": "https://umm.nordpoolgroup.com/#/messages/80584928-c0b4-4451-b325-8089829581c1/8"
+            },
+            {
+              "name": "ENGIE CARTAGENA 3",
+              "code": "B04",
+              "max_unavailable_mw": 395.0,
+              "full_outage_periods": 96,
+              "url": "https://umm.nordpoolgroup.com/#/messages/fe26576c-0bf6-47dd-a971-581177b45b1a/7"
+            }
+          ],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 23,
+        "historic_production_periods": 672
+      },
+      "FI": {
+        "periods": 96,
+        "candidates": {
+          "Salvestus": 6
+        },
+        "alternatives": {
+          "Biomass / Salvestus": 90
+        },
+        "evidence": {
+          "lai võrdlus": 95,
+          "tootmisreaktsioon": 1
+        },
+        "candidate_periods": 96,
         "coupled_periods": 14,
         "price_mean": 61.36,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 55,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -364,14 +419,14 @@
             },
             {
               "name": "Kellosaari",
-              "code": "B06",
+              "code": null,
               "max_unavailable_mw": 120.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/5a91dab9-ebf4-4b75-b327-6f61d22bdeee/2"
             },
             {
               "name": "Salmisaari",
-              "code": "B05",
+              "code": null,
               "max_unavailable_mw": 155.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/418a99a9-cd9c-450d-b360-7b4690148b41/2"
@@ -381,45 +436,39 @@
           "capacity_types": 13
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
+        "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 0
+        "historic_production_periods": 1344
       },
       "FR": {
         "periods": 96,
         "candidates": {
-          "Tuumaenergia": 75,
-          "Pumphüdro": 2
+          "Salvestus (BE)": 2
         },
-        "alternatives": {
-          "Pumphüdro / Tuumaenergia": 12,
-          "Hüdro (reguleeritav) / Pumphüdro / Tuumaenergia": 6,
-          "Hüdro (reguleeritav) / Pumphüdro": 1
-        },
+        "alternatives": {},
         "evidence": {
-          "tootmisreaktsioon": 28,
-          "prognoos + reaktsioon": 8,
-          "lai võrdlus": 60
+          "tõendeid vähe": 94,
+          "seotud tsooni kandidaat": 2
         },
-        "candidate_periods": 96,
+        "candidate_periods": 2,
         "coupled_periods": 2,
         "price_mean": 43.07,
         "price_periods": 96,
-        "historical_events": 144,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "CYCOFOS",
-              "code": "B04",
+              "code": null,
               "max_unavailable_mw": 437.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/a5c0a29f-1c7e-4021-b9b9-bfb3ecd08809/2"
             },
             {
               "name": "SPEM",
-              "code": "B04",
+              "code": null,
               "max_unavailable_mw": 429.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/a66a4323-19c9-4cfd-ba04-d54eaf477d6b/8"
@@ -431,6 +480,34 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 96,
         "historic_price_periods": 1344,
+        "historic_production_periods": 0
+      },
+      "GR": {
+        "periods": 96,
+        "candidates": {
+          "Gaas": 5
+        },
+        "alternatives": {
+          "Gaas / Hüdro (reguleeritav)": 2
+        },
+        "evidence": {
+          "tõendeid vähe": 89,
+          "tootmisreaktsioon": 1,
+          "lai võrdlus": 6
+        },
+        "candidate_periods": 7,
+        "coupled_periods": 83,
+        "price_mean": 72.55,
+        "price_periods": 96,
+        "historical_events": 150,
+        "umm": {
+          "units": [],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 2016,
         "historic_production_periods": 1344
       },
       "HU": {
@@ -448,7 +525,7 @@
         "coupled_periods": 10,
         "price_mean": 58.11,
         "price_periods": 96,
-        "historical_events": 66,
+        "historical_events": 145,
         "umm": {
           "units": [],
           "feed_complete": true,
@@ -456,7 +533,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 96,
-        "historic_price_periods": 1344,
+        "historic_price_periods": 2016,
         "historic_production_periods": 1344
       },
       "LV": {
@@ -524,16 +601,19 @@
       },
       "LT": {
         "periods": 96,
-        "candidates": {},
+        "candidates": {
+          "Salvestus": 3
+        },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "tõendeid vähe": 93,
+          "lai võrdlus": 3
         },
-        "candidate_periods": 0,
+        "candidate_periods": 3,
         "coupled_periods": 75,
         "price_mean": 67.13,
         "price_periods": 96,
-        "historical_events": 101,
+        "historical_events": 57,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -571,32 +651,32 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
-        "historic_production_periods": 1344
+        "historic_production_periods": 1343
       },
       "NL": {
         "periods": 96,
         "candidates": {
-          "Gaas": 53
+          "Gaas": 63
         },
         "alternatives": {
-          "Gaas / Kivisüsi": 21
+          "Gaas / Kivisüsi": 11
         },
         "evidence": {
           "lai võrdlus": 44,
           "tõendeid vähe": 22,
-          "tootmisreaktsioon": 29,
-          "prognoos + reaktsioon": 1
+          "tootmisreaktsioon": 30
         },
         "candidate_periods": 74,
         "coupled_periods": 4,
         "price_mean": 72.37,
         "price_periods": 96,
-        "historical_events": 191,
+        "historical_events": 117,
         "umm": {
           "affected_periods": 96,
-          "unresolved_periods": 96,
+          "applied_periods": 96,
+          "capacity_ceiling_periods": 96,
           "units": [
             {
               "name": "EEMS 5",
@@ -621,95 +701,35 @@
             }
           ],
           "feed_complete": true,
-          "capacity_types": 0
+          "capacity_types": 20
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
+        "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 2016
+        "historic_production_periods": 1344
       },
       "PL": {
         "periods": 96,
         "candidates": {
-          "Pruunsüsi": 15,
-          "Kivisüsi": 1,
-          "Gaas": 1
+          "Pruunsüsi": 2,
+          "Hüdro (reguleeritav) (SK)": 1
         },
         "alternatives": {
-          "Kivisüsi / Pruunsüsi": 34,
-          "Gaas / Kivisüsi / Pruunsüsi": 7,
-          "Kivisüsi / Pruunsüsi / Pumphüdro": 1
+          "Kivisüsi / Pruunsüsi": 9,
+          "Gaas / Kivisüsi / Pruunsüsi": 6,
+          "Gaas / Kivisüsi": 5
         },
         "evidence": {
-          "lai võrdlus": 41,
-          "tootmisreaktsioon": 18,
-          "tõendeid vähe": 29,
-          "mittepositiivne hind": 8
+          "lai võrdlus": 22,
+          "tõendeid vähe": 65,
+          "mittepositiivne hind": 8,
+          "seotud tsooni kandidaat": 1
         },
-        "candidate_periods": 59,
+        "candidate_periods": 23,
         "coupled_periods": 7,
         "price_mean": 58.37,
         "price_periods": 96,
-        "historical_events": 214,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "PT": {
-        "periods": 96,
-        "candidates": {
-          "Pumphüdro": 61
-        },
-        "alternatives": {
-          "Hüdro (reguleeritav) / Pumphüdro": 2,
-          "Gaas / Hüdro (reguleeritav) / Pumphüdro": 1,
-          "Gaas / Pumphüdro": 1
-        },
-        "evidence": {
-          "lai võrdlus": 58,
-          "tõendeid vähe": 7,
-          "mittepositiivne hind": 24,
-          "tootmisreaktsioon": 7
-        },
-        "candidate_periods": 65,
-        "coupled_periods": 0,
-        "price_mean": 30.19,
-        "price_periods": 96,
-        "historical_events": 239,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "RO": {
-        "periods": 96,
-        "candidates": {
-          "Hüdro (reguleeritav)": 10,
-          "Salvestus": 4
-        },
-        "alternatives": {
-          "Hüdro (reguleeritav) / Salvestus": 9
-        },
-        "evidence": {
-          "tõendeid vähe": 73,
-          "lai võrdlus": 23
-        },
-        "candidate_periods": 23,
-        "coupled_periods": 30,
-        "price_mean": 58.14,
-        "price_periods": 96,
-        "historical_events": 231,
+        "historical_events": 163,
         "umm": {
           "units": [],
           "feed_complete": true,
@@ -717,24 +737,19 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
+        "historic_price_periods": 1344,
+        "historic_production_periods": 1344
       },
-      "SK": {
+      "RO": {
         "periods": 96,
-        "candidates": {
-          "Pruunsüsi (PL)": 3
-        },
-        "alternatives": {
-          "Kivisüsi (PL) / Pruunsüsi (PL)": 1
-        },
+        "candidates": {},
+        "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 92,
-          "seotud tsooni kandidaat": 4
+          "tõendeid vähe": 96
         },
-        "candidate_periods": 4,
-        "coupled_periods": 7,
-        "price_mean": 57.99,
+        "candidate_periods": 0,
+        "coupled_periods": 30,
+        "price_mean": 58.14,
         "price_periods": 96,
         "historical_events": 0,
         "umm": {
@@ -747,14 +762,43 @@
         "historic_price_periods": 1344,
         "historic_production_periods": 672
       },
+      "SK": {
+        "periods": 96,
+        "candidates": {
+          "Hüdro (reguleeritav)": 59
+        },
+        "alternatives": {},
+        "evidence": {
+          "lai võrdlus": 56,
+          "tõendeid vähe": 37,
+          "tootmisreaktsioon": 3
+        },
+        "candidate_periods": 59,
+        "coupled_periods": 7,
+        "price_mean": 57.99,
+        "price_periods": 96,
+        "historical_events": 32,
+        "umm": {
+          "units": [],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 672,
+        "historic_production_periods": 1344
+      },
       "SI": {
         "periods": 96,
         "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
+        "alternatives": {
+          "Hüdro (reguleeritav) (HR) / Salvestus (HR)": 1
         },
-        "candidate_periods": 0,
+        "evidence": {
+          "tõendeid vähe": 95,
+          "seotud tsooni kandidaat": 1
+        },
+        "candidate_periods": 1,
         "coupled_periods": 12,
         "price_mean": 58.72,
         "price_periods": 96,
@@ -771,78 +815,82 @@
       },
       "SE1": {
         "periods": 96,
-        "candidates": {},
+        "candidates": {
+          "Hüdro (reguleeritav)": 23
+        },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "lai võrdlus": 23,
+          "tõendeid vähe": 73
         },
-        "candidate_periods": 0,
+        "candidate_periods": 23,
         "coupled_periods": 0,
         "price_mean": 56.71,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 26,
         "umm": {
           "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
-        "historic_price_periods": 1344,
-        "historic_production_periods": 672
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 672,
+        "historic_production_periods": 1344
       },
       "SE2": {
         "periods": 96,
-        "candidates": {},
+        "candidates": {
+          "Hüdro (reguleeritav)": 96
+        },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "lai võrdlus": 96
         },
-        "candidate_periods": 0,
+        "candidate_periods": 96,
         "coupled_periods": 1,
         "price_mean": 63.63,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 50,
         "umm": {
           "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
-        "historic_price_periods": 672,
-        "historic_production_periods": 672
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 2016,
+        "historic_production_periods": 1344
       },
       "SE3": {
         "periods": 96,
         "candidates": {
-          "Hüdro (reguleeritav)": 80
+          "Hüdro (reguleeritav)": 26
         },
         "alternatives": {},
         "evidence": {
-          "lai võrdlus": 76,
-          "tõendeid vähe": 16,
-          "tootmisreaktsioon": 4
+          "lai võrdlus": 26,
+          "tõendeid vähe": 70
         },
-        "candidate_periods": 80,
+        "candidate_periods": 26,
         "coupled_periods": 4,
         "price_mean": 68.82,
         "price_periods": 96,
-        "historical_events": 110,
+        "historical_events": 90,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "Ringhals block 3",
-              "code": null,
+              "code": "B14",
               "max_unavailable_mw": 1081.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/b6cc4473-3c10-4421-88f8-3545a0f94b64/17"
             },
             {
               "name": "Hojum",
-              "code": null,
+              "code": "B12",
               "max_unavailable_mw": 123.0,
               "full_outage_periods": 0,
               "url": "https://umm.nordpoolgroup.com/#/messages/1efced16-81e4-4c3b-a5c6-78071939d04a/9"
@@ -853,7 +901,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
+        "historic_price_periods": 1344,
         "historic_production_periods": 2016
       },
       "SE4": {
@@ -867,14 +915,14 @@
         "coupled_periods": 4,
         "price_mean": 73.51,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 34,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "Öresundsverket, Malmö",
-              "code": "B04",
+              "code": null,
               "max_unavailable_mw": 448.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/4cf1eb73-f4e2-4579-8524-48c97588ce37/3"
@@ -884,9 +932,9 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
+        "residual_forecast_periods": 0,
         "historic_price_periods": 672,
-        "historic_production_periods": 672
+        "historic_production_periods": 1344
       },
       "NO4": {
         "periods": 96,
@@ -899,7 +947,7 @@
         "coupled_periods": 0,
         "price_mean": 29.35,
         "price_periods": 96,
-        "historical_events": 2,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -930,23 +978,23 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
+        "residual_forecast_periods": 0,
         "historic_price_periods": 672,
-        "historic_production_periods": 1344
+        "historic_production_periods": 672
       }
     },
     "2027-01-02": {
       "AT": {
         "periods": 96,
         "candidates": {
-          "Gaas (HU)": 13
+          "Gaas (HU)": 14
         },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 83,
-          "seotud tsooni kandidaat": 13
+          "tõendeid vähe": 82,
+          "seotud tsooni kandidaat": 14
         },
-        "candidate_periods": 13,
+        "candidate_periods": 14,
         "coupled_periods": 53,
         "price_mean": 117.57,
         "price_periods": 96,
@@ -959,33 +1007,24 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 96,
         "historic_price_periods": 0,
-        "historic_production_periods": 0
+        "historic_production_periods": 1344
       },
       "BE": {
         "periods": 96,
         "candidates": {
-          "Tuumaenergia (FR)": 7,
-          "Gaas (NL)": 4
+          "Salvestus": 44
         },
         "alternatives": {
-          "Gaas (NL) / Pumphüdro (FR)": 7,
-          "Gaas (NL) / Hüdro (reguleeritav) (FR) / Pumphüdro (FR) / Tuumaenergia (FR)": 2,
-          "Gaas (FR) / Gaas (NL)": 2,
-          "Gaas (NL) / Hüdro (reguleeritav) (FR) / Kivisüsi (NL) / Tuumaenergia (FR)": 1,
-          "Gaas (NL) / Hüdro (reguleeritav) (FR) / Pumphüdro (FR)": 1,
-          "Gaas (NL) / Pumphüdro (FR) / Tuumaenergia (FR)": 1,
-          "Gaas (FR) / Gaas (NL) / Hüdro (reguleeritav) (FR) / Pumphüdro (FR)": 1,
-          "Gaas (FR) / Gaas (NL) / Hüdro (reguleeritav) (FR)": 1
+          "Gaas / Salvestus": 52
         },
         "evidence": {
-          "seotud tsooni kandidaat": 27,
-          "tõendeid vähe": 69
+          "lai võrdlus": 96
         },
-        "candidate_periods": 27,
+        "candidate_periods": 96,
         "coupled_periods": 49,
         "price_mean": 122.21,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 58,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1076,126 +1115,95 @@
             }
           ],
           "feed_complete": true,
-          "capacity_types": 12
+          "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 0
+        "residual_forecast_periods": 96,
+        "historic_price_periods": 1344,
+        "historic_production_periods": 1344
       },
       "BG": {
         "periods": 96,
         "candidates": {
-          "Salvestus": 13,
           "Pruunsüsi": 10,
-          "Hüdro (reguleeritav)": 3
+          "Salvestus": 4,
+          "Hüdro (reguleeritav)": 4
         },
         "alternatives": {
-          "Hüdro (reguleeritav) / Salvestus": 32,
+          "Hüdro (reguleeritav) / Salvestus": 40,
           "Hüdro (reguleeritav) / Pruunsüsi / Salvestus": 3,
           "Hüdro (reguleeritav) / Pruunsüsi": 2
         },
         "evidence": {
           "tõendeid vähe": 33,
           "lai võrdlus": 48,
-          "tootmisreaktsioon": 15
+          "prognoos + reaktsioon": 8,
+          "tootmisreaktsioon": 7
         },
         "candidate_periods": 63,
-        "coupled_periods": 68,
+        "coupled_periods": 83,
         "price_mean": 116.96,
         "price_periods": 96,
-        "historical_events": 140,
+        "historical_events": 230,
         "umm": {
           "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 92,
         "historic_price_periods": 2016,
-        "historic_production_periods": 1344
+        "historic_production_periods": 2016
       },
       "HR": {
         "periods": 96,
         "candidates": {
-          "Gaas (HU)": 12
+          "Hüdro (reguleeritav)": 24
         },
-        "alternatives": {},
+        "alternatives": {
+          "Hüdro (reguleeritav) / Salvestus": 43,
+          "Hüdro (reguleeritav) / Pumphüdro / Salvestus": 20,
+          "Hüdro (reguleeritav) / Pumphüdro": 9
+        },
         "evidence": {
-          "tõendeid vähe": 84,
-          "seotud tsooni kandidaat": 12
+          "lai võrdlus": 68,
+          "tootmisreaktsioon": 28
         },
-        "candidate_periods": 12,
+        "candidate_periods": 96,
         "coupled_periods": 50,
         "price_mean": 116.98,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 163,
         "umm": {
           "units": [],
           "feed_complete": true,
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
-        "historic_production_periods": 672
-      },
-      "CZ": {
-        "periods": 96,
-        "candidates": {},
-        "alternatives": {
-          "Kivisüsi (PL) / Pruunsüsi (PL)": 1
-        },
-        "evidence": {
-          "andmelünk": 87,
-          "tõendeid vähe": 8,
-          "seotud tsooni kandidaat": 1
-        },
-        "candidate_periods": 1,
-        "coupled_periods": 8,
-        "price_mean": 102.83,
-        "price_periods": 9,
-        "historical_events": 0,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 0,
-        "historic_production_periods": 672
+        "historic_production_periods": 2016
       },
       "DE-LU": {
         "periods": 96,
         "candidates": {
-          "Tuumaenergia (FR)": 7,
-          "Pruunsüsi (PL)": 1,
-          "Gaas (NL)": 1
+          "Gaas (NL)": 7
         },
         "alternatives": {
-          "Gaas (NL) / Gaas (PL) / Kivisüsi (PL) / Pruunsüsi (PL) / Pumphüdro (FR)": 3,
-          "Gaas (NL) / Hüdro (reguleeritav) (FR) / Pumphüdro (FR) / Tuumaenergia (FR)": 2,
-          "Gaas (NL) / Pumphüdro (FR)": 2,
-          "Gaas (NL) / Hüdro (reguleeritav) (FR) / Kivisüsi (NL) / Pruunsüsi (PL) / Tuumaenergia (FR)": 1,
-          "Gaas (NL) / Hüdro (reguleeritav) (FR) / Pumphüdro (FR)": 1,
-          "Gaas (NL) / Pumphüdro (FR) / Tuumaenergia (FR)": 1,
-          "Gaas (NL) / Gaas (PL) / Kivisüsi (PL) / Pumphüdro (FR)": 1,
-          "Gaas (NL) / Gaas (PL) / Pruunsüsi (PL) / Pumphüdro (FR)": 1,
-          "Gaas (FR) / Gaas (NL) / Hüdro (reguleeritav) (FR) / Kivisüsi (PL) / Pruunsüsi (PL) / Pumphüdro (FR)": 1,
-          "Gaas (FR) / Gaas (NL) / Gaas (PL) / Hüdro (reguleeritav) (FR) / Kivisüsi (PL) / Pruunsüsi (PL)": 1,
-          "Gaas (FR) / Gaas (NL) / Gaas (PL) / Kivisüsi (PL) / Pruunsüsi (PL)": 1,
-          "Gaas (FR) / Gaas (NL) / Kivisüsi (PL) / Pruunsüsi (PL)": 1
+          "Gaas (NL) / Gaas (PL) / Kivisüsi (PL) / Pruunsüsi (PL)": 7,
+          "Gaas (NL) / Kivisüsi (NL)": 1,
+          "Gaas (NL) / Gaas (PL) / Kivisüsi (PL)": 1,
+          "Gaas (NL) / Kivisüsi (PL) / Pruunsüsi (PL)": 1
         },
         "evidence": {
-          "seotud tsooni kandidaat": 25,
-          "tõendeid vähe": 71
+          "tõendeid vähe": 79,
+          "seotud tsooni kandidaat": 17
         },
-        "candidate_periods": 25,
+        "candidate_periods": 17,
         "coupled_periods": 46,
         "price_mean": 120.38,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 6,
         "umm": {
           "units": [],
           "feed_complete": true,
@@ -1204,7 +1212,7 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 96,
-        "historic_production_periods": 0
+        "historic_production_periods": 2016
       },
       "DK1": {
         "periods": 96,
@@ -1247,7 +1255,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 1017,
+        "historic_price_periods": 1598,
         "historic_production_periods": 0
       },
       "DK2": {
@@ -1317,29 +1325,38 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 92,
         "historic_price_periods": 2016,
         "historic_production_periods": 672
       },
       "FI": {
         "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
+        "candidates": {
+          "Salvestus": 10
         },
-        "candidate_periods": 0,
+        "alternatives": {
+          "Biomass / Salvestus": 77,
+          "Biomass / Muud juhitavad / Salvestus": 4,
+          "Biomass / Gaas / Salvestus": 2,
+          "Gaas / Muud juhitavad / Salvestus": 2,
+          "Biomass / Gaas / Muud juhitavad / Salvestus": 1
+        },
+        "evidence": {
+          "lai võrdlus": 57,
+          "tootmisreaktsioon": 39
+        },
+        "candidate_periods": 96,
         "coupled_periods": 0,
         "price_mean": 85.26,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 55,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "Lestijärven tuulipuisto",
-              "code": "B19",
+              "code": null,
               "max_unavailable_mw": 150.0,
               "full_outage_periods": 0,
               "url": "https://umm.nordpoolgroup.com/#/messages/4c9713d7-322d-47bd-a989-15fded7a1ffb/2"
@@ -1360,14 +1377,14 @@
             },
             {
               "name": "Kellosaari",
-              "code": "B06",
+              "code": null,
               "max_unavailable_mw": 120.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/5a91dab9-ebf4-4b75-b327-6f61d22bdeee/2"
             },
             {
               "name": "Salmisaari",
-              "code": "B05",
+              "code": null,
               "max_unavailable_mw": 155.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/418a99a9-cd9c-450d-b360-7b4690148b41/2"
@@ -1379,49 +1396,34 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 0
+        "historic_production_periods": 1344
       },
       "FR": {
         "periods": 96,
-        "candidates": {
-          "Tuumaenergia": 33,
-          "Pumphüdro": 21,
-          "Gaas": 3
-        },
-        "alternatives": {
-          "Hüdro (reguleeritav) / Pumphüdro / Tuumaenergia": 8,
-          "Gaas / Hüdro (reguleeritav) / Pumphüdro / Tuumaenergia": 8,
-          "Gaas / Hüdro (reguleeritav) / Pumphüdro": 7,
-          "Gaas / Hüdro (reguleeritav)": 5,
-          "Hüdro (reguleeritav) / Tuumaenergia": 3,
-          "Gaas / Hüdro (reguleeritav) / Tuumaenergia": 3,
-          "Hüdro (reguleeritav) / Pumphüdro": 3,
-          "Pumphüdro / Tuumaenergia": 1,
-          "Gaas / Pumphüdro": 1
-        },
+        "candidates": {},
+        "alternatives": {},
         "evidence": {
-          "tootmisreaktsioon": 62,
-          "lai võrdlus": 34
+          "tõendeid vähe": 96
         },
-        "candidate_periods": 96,
+        "candidate_periods": 0,
         "coupled_periods": 46,
         "price_mean": 121.19,
         "price_periods": 96,
-        "historical_events": 144,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "CYCOFOS",
-              "code": "B04",
+              "code": null,
               "max_unavailable_mw": 437.0,
               "full_outage_periods": 81,
               "url": "https://umm.nordpoolgroup.com/#/messages/a5c0a29f-1c7e-4021-b9b9-bfb3ecd08809/2"
             },
             {
               "name": "SPEM",
-              "code": "B04",
+              "code": null,
               "max_unavailable_mw": 429.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/a66a4323-19c9-4cfd-ba04-d54eaf477d6b/8"
@@ -1431,8 +1433,39 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 1344,
+        "historic_production_periods": 0
+      },
+      "GR": {
+        "periods": 96,
+        "candidates": {
+          "Gaas": 30,
+          "Pruunsüsi (BG)": 2
+        },
+        "alternatives": {
+          "Gaas / Hüdro (reguleeritav)": 1
+        },
+        "evidence": {
+          "tõendeid vähe": 51,
+          "tootmisreaktsioon": 1,
+          "lai võrdlus": 30,
+          "mittepositiivne hind": 12,
+          "seotud tsooni kandidaat": 2
+        },
+        "candidate_periods": 33,
+        "coupled_periods": 73,
+        "price_mean": 94.81,
+        "price_periods": 96,
+        "historical_events": 150,
+        "umm": {
+          "units": [],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 2016,
         "historic_production_periods": 1344
       },
       "HU": {
@@ -1442,15 +1475,15 @@
         },
         "alternatives": {},
         "evidence": {
-          "lai võrdlus": 57,
+          "lai võrdlus": 54,
           "tootmisreaktsioon": 7,
-          "prognoos + reaktsioon": 32
+          "prognoos + reaktsioon": 35
         },
         "candidate_periods": 96,
         "coupled_periods": 55,
         "price_mean": 116.24,
         "price_periods": 96,
-        "historical_events": 66,
+        "historical_events": 145,
         "umm": {
           "units": [],
           "feed_complete": true,
@@ -1458,7 +1491,7 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 96,
-        "historic_price_periods": 1344,
+        "historic_price_periods": 2016,
         "historic_production_periods": 1344
       },
       "LV": {
@@ -1523,22 +1556,27 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
         "historic_production_periods": 2015
       },
       "LT": {
         "periods": 96,
-        "candidates": {},
-        "alternatives": {},
-        "evidence": {
-          "tõendeid vähe": 96
+        "candidates": {
+          "Salvestus": 25
         },
-        "candidate_periods": 0,
+        "alternatives": {
+          "Pumphüdro / Salvestus": 7
+        },
+        "evidence": {
+          "tõendeid vähe": 64,
+          "lai võrdlus": 32
+        },
+        "candidate_periods": 32,
         "coupled_periods": 96,
         "price_mean": 85.69,
         "price_periods": 96,
-        "historical_events": 101,
+        "historical_events": 57,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1576,31 +1614,32 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
+        "residual_forecast_periods": 96,
         "historic_price_periods": 2016,
-        "historic_production_periods": 1344
+        "historic_production_periods": 1343
       },
       "NL": {
         "periods": 96,
         "candidates": {
-          "Gaas": 63
+          "Gaas": 68,
+          "Kivisüsi": 1
         },
         "alternatives": {
-          "Gaas / Kivisüsi": 33
+          "Gaas / Kivisüsi": 27
         },
         "evidence": {
           "lai võrdlus": 31,
-          "tootmisreaktsioon": 20,
-          "prognoos + reaktsioon": 45
+          "tootmisreaktsioon": 65
         },
         "candidate_periods": 96,
         "coupled_periods": 50,
         "price_mean": 122.78,
         "price_periods": 96,
-        "historical_events": 191,
+        "historical_events": 117,
         "umm": {
           "affected_periods": 96,
-          "unresolved_periods": 96,
+          "applied_periods": 96,
+          "capacity_ceiling_periods": 96,
           "units": [
             {
               "name": "EEMS 5",
@@ -1625,126 +1664,34 @@
             }
           ],
           "feed_complete": true,
-          "capacity_types": 0
+          "capacity_types": 20
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
+        "residual_forecast_periods": 0,
         "historic_price_periods": 2016,
-        "historic_production_periods": 2016
+        "historic_production_periods": 1344
       },
       "PL": {
         "periods": 96,
         "candidates": {
-          "Pruunsüsi": 9
+          "Kivisüsi": 10,
+          "Pruunsüsi": 2
         },
         "alternatives": {
-          "Kivisüsi / Pruunsüsi": 70,
-          "Gaas / Kivisüsi / Pruunsüsi": 12,
-          "Gaas / Kivisüsi": 3,
-          "Gaas / Pruunsüsi": 2
+          "Kivisüsi / Pruunsüsi": 30,
+          "Gaas / Kivisüsi / Pruunsüsi": 22,
+          "Gaas / Kivisüsi": 3
         },
         "evidence": {
-          "lai võrdlus": 47,
-          "tootmisreaktsioon": 49
+          "tõendeid vähe": 29,
+          "lai võrdlus": 46,
+          "tootmisreaktsioon": 21
         },
-        "candidate_periods": 96,
+        "candidate_periods": 67,
         "coupled_periods": 47,
         "price_mean": 109.6,
         "price_periods": 96,
-        "historical_events": 214,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "PT": {
-        "periods": 96,
-        "candidates": {
-          "Pumphüdro": 54
-        },
-        "alternatives": {
-          "Gaas / Pumphüdro": 1
-        },
-        "evidence": {
-          "tõendeid vähe": 33,
-          "mittepositiivne hind": 8,
-          "lai võrdlus": 40,
-          "tootmisreaktsioon": 15
-        },
-        "candidate_periods": 55,
-        "coupled_periods": 0,
-        "price_mean": 24.22,
-        "price_periods": 96,
-        "historical_events": 239,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "RO": {
-        "periods": 96,
-        "candidates": {
-          "Hüdro (reguleeritav)": 30,
-          "Gaas (HU)": 1,
-          "Salvestus": 1
-        },
-        "alternatives": {
-          "Hüdro (reguleeritav) / Salvestus": 26
-        },
-        "evidence": {
-          "tõendeid vähe": 38,
-          "seotud tsooni kandidaat": 1,
-          "lai võrdlus": 46,
-          "tootmisreaktsioon": 11
-        },
-        "candidate_periods": 58,
-        "coupled_periods": 70,
-        "price_mean": 116.32,
-        "price_periods": 96,
-        "historical_events": 231,
-        "umm": {
-          "units": [],
-          "feed_complete": true,
-          "capacity_types": 0
-        },
-        "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
-        "historic_production_periods": 2016
-      },
-      "SK": {
-        "periods": 96,
-        "candidates": {
-          "Gaas (HU)": 4,
-          "Pruunsüsi (PL)": 1
-        },
-        "alternatives": {
-          "Gaas (HU) / Gaas (PL) / Kivisüsi (PL) / Pruunsüsi (PL)": 4,
-          "Gaas (HU) / Kivisüsi (PL) / Pruunsüsi (PL)": 2,
-          "Gaas (HU) / Pruunsüsi (PL)": 1,
-          "Gaas (HU) / Gaas (PL) / Kivisüsi (PL)": 1,
-          "Gaas (HU) / Gaas (PL) / Pruunsüsi (PL)": 1,
-          "Gaas (PL) / Kivisüsi (PL) / Pruunsüsi (PL)": 1
-        },
-        "evidence": {
-          "tõendeid vähe": 81,
-          "seotud tsooni kandidaat": 15
-        },
-        "candidate_periods": 15,
-        "coupled_periods": 49,
-        "price_mean": 115.82,
-        "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 163,
         "umm": {
           "units": [],
           "feed_complete": true,
@@ -1753,19 +1700,85 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 1344,
+        "historic_production_periods": 1344
+      },
+      "RO": {
+        "periods": 96,
+        "candidates": {
+          "Gaas (HU)": 13,
+          "Hüdro (reguleeritav) (BG)": 3,
+          "Pruunsüsi (BG)": 2
+        },
+        "alternatives": {
+          "Gaas (HU) / Pruunsüsi (BG)": 2,
+          "Gaas (HU) / Hüdro (reguleeritav) (BG)": 1,
+          "Hüdro (reguleeritav) (BG) / Pruunsüsi (BG)": 1,
+          "Gaas (HU) / Hüdro (reguleeritav) (BG) / Pruunsüsi (BG)": 1
+        },
+        "evidence": {
+          "tõendeid vähe": 73,
+          "seotud tsooni kandidaat": 23
+        },
+        "candidate_periods": 23,
+        "coupled_periods": 70,
+        "price_mean": 116.32,
+        "price_periods": 96,
+        "historical_events": 0,
+        "umm": {
+          "units": [],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 92,
+        "historic_price_periods": 1344,
         "historic_production_periods": 672
+      },
+      "SK": {
+        "periods": 96,
+        "candidates": {
+          "Hüdro (reguleeritav)": 67,
+          "Gaas (HU)": 1
+        },
+        "alternatives": {
+          "Gaas (HU) / Gaas (PL) / Kivisüsi (PL) / Pruunsüsi (PL)": 6,
+          "Gaas (HU) / Gaas (PL) / Kivisüsi (PL)": 1
+        },
+        "evidence": {
+          "lai võrdlus": 67,
+          "seotud tsooni kandidaat": 8,
+          "tõendeid vähe": 21
+        },
+        "candidate_periods": 75,
+        "coupled_periods": 49,
+        "price_mean": 115.82,
+        "price_periods": 96,
+        "historical_events": 32,
+        "umm": {
+          "units": [],
+          "feed_complete": true,
+          "capacity_types": 0
+        },
+        "production_source": "ENTSO-E A75",
+        "residual_forecast_periods": 0,
+        "historic_price_periods": 672,
+        "historic_production_periods": 1344
       },
       "SI": {
         "periods": 96,
         "candidates": {
-          "Gaas (HU)": 11
+          "Gaas (HU)": 8
         },
-        "alternatives": {},
+        "alternatives": {
+          "Gaas (HU) / Hüdro (reguleeritav) (HR) / Salvestus (HR)": 3,
+          "Hüdro (reguleeritav) (HR) / Salvestus (HR)": 1,
+          "Gaas (HU) / Hüdro (reguleeritav) (HR)": 1
+        },
         "evidence": {
-          "tõendeid vähe": 85,
-          "seotud tsooni kandidaat": 11
+          "tõendeid vähe": 83,
+          "seotud tsooni kandidaat": 13
         },
-        "candidate_periods": 11,
+        "candidate_periods": 13,
         "coupled_periods": 52,
         "price_mean": 117.21,
         "price_periods": 96,
@@ -1782,16 +1795,19 @@
       },
       "SE1": {
         "periods": 96,
-        "candidates": {},
+        "candidates": {
+          "Hüdro (reguleeritav)": 72
+        },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "lai võrdlus": 72,
+          "tõendeid vähe": 24
         },
-        "candidate_periods": 0,
+        "candidate_periods": 72,
         "coupled_periods": 0,
         "price_mean": 81.61,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 26,
         "umm": {
           "affected_periods": 32,
           "unresolved_periods": 32,
@@ -1830,21 +1846,23 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 1344,
-        "historic_production_periods": 672
+        "historic_price_periods": 672,
+        "historic_production_periods": 1344
       },
       "SE2": {
         "periods": 96,
-        "candidates": {},
+        "candidates": {
+          "Hüdro (reguleeritav)": 96
+        },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "lai võrdlus": 96
         },
-        "candidate_periods": 0,
+        "candidate_periods": 96,
         "coupled_periods": 0,
         "price_mean": 93.37,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 50,
         "umm": {
           "affected_periods": 48,
           "unresolved_periods": 48,
@@ -1862,39 +1880,39 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 672,
-        "historic_production_periods": 672
+        "historic_price_periods": 2016,
+        "historic_production_periods": 1344
       },
       "SE3": {
         "periods": 96,
         "candidates": {
-          "Hüdro (reguleeritav)": 95
+          "Hüdro (reguleeritav)": 75
         },
         "alternatives": {},
         "evidence": {
-          "lai võrdlus": 55,
-          "tõendeid vähe": 1,
-          "tootmisreaktsioon": 40
+          "lai võrdlus": 40,
+          "tõendeid vähe": 21,
+          "tootmisreaktsioon": 35
         },
-        "candidate_periods": 95,
+        "candidate_periods": 75,
         "coupled_periods": 0,
         "price_mean": 107.96,
         "price_periods": 96,
-        "historical_events": 110,
+        "historical_events": 90,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "Ringhals block 3",
-              "code": null,
+              "code": "B14",
               "max_unavailable_mw": 1081.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/b6cc4473-3c10-4421-88f8-3545a0f94b64/17"
             },
             {
               "name": "Hojum",
-              "code": null,
+              "code": "B12",
               "max_unavailable_mw": 123.0,
               "full_outage_periods": 0,
               "url": "https://umm.nordpoolgroup.com/#/messages/1efced16-81e4-4c3b-a5c6-78071939d04a/9"
@@ -1905,28 +1923,32 @@
         },
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
-        "historic_price_periods": 2016,
+        "historic_price_periods": 1344,
         "historic_production_periods": 2016
       },
       "SE4": {
         "periods": 96,
-        "candidates": {},
+        "candidates": {
+          "Hüdro (reguleeritav)": 43
+        },
         "alternatives": {},
         "evidence": {
-          "tõendeid vähe": 96
+          "tõendeid vähe": 53,
+          "lai võrdlus": 37,
+          "tootmisreaktsioon": 6
         },
-        "candidate_periods": 0,
+        "candidate_periods": 43,
         "coupled_periods": 1,
         "price_mean": 119.0,
         "price_periods": 96,
-        "historical_events": 0,
+        "historical_events": 34,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
           "units": [
             {
               "name": "Öresundsverket, Malmö",
-              "code": "B04",
+              "code": null,
               "max_unavailable_mw": 448.0,
               "full_outage_periods": 96,
               "url": "https://umm.nordpoolgroup.com/#/messages/4cf1eb73-f4e2-4579-8524-48c97588ce37/3"
@@ -1938,7 +1960,7 @@
         "production_source": "ENTSO-E A75",
         "residual_forecast_periods": 0,
         "historic_price_periods": 672,
-        "historic_production_periods": 672
+        "historic_production_periods": 1344
       },
       "NO4": {
         "periods": 96,
@@ -1951,7 +1973,7 @@
         "coupled_periods": 0,
         "price_mean": 32.46,
         "price_periods": 96,
-        "historical_events": 2,
+        "historical_events": 0,
         "umm": {
           "affected_periods": 96,
           "unresolved_periods": 96,
@@ -1982,19 +2004,19 @@
           "capacity_types": 0
         },
         "production_source": "ENTSO-E A75",
-        "residual_forecast_periods": 96,
+        "residual_forecast_periods": 0,
         "historic_price_periods": 672,
-        "historic_production_periods": 1344
+        "historic_production_periods": 672
       }
     }
   },
   "validation": {
     "EE": {
       "price_periods": 672,
-      "candidate_periods": 0,
+      "candidate_periods": 179,
       "actual_known": 0,
       "at_least_one_operating": 0,
-      "baseline_candidate_periods": 0,
+      "baseline_candidate_periods": 179,
       "baseline_actual_known": 0,
       "baseline_operating": 0,
       "forecast_conditioned": 0,
@@ -2015,24 +2037,24 @@
     },
     "LT": {
       "price_periods": 672,
-      "candidate_periods": 184,
-      "actual_known": 0,
-      "at_least_one_operating": 0,
-      "baseline_candidate_periods": 184,
-      "baseline_actual_known": 0,
-      "baseline_operating": 0,
+      "candidate_periods": 178,
+      "actual_known": 178,
+      "at_least_one_operating": 155,
+      "baseline_candidate_periods": 178,
+      "baseline_actual_known": 178,
+      "baseline_operating": 155,
       "forecast_conditioned": 0,
       "forecast_actual_known": 0,
       "forecast_operating": 0
     },
     "FI": {
       "price_periods": 672,
-      "candidate_periods": 0,
-      "actual_known": 0,
-      "at_least_one_operating": 0,
-      "baseline_candidate_periods": 0,
-      "baseline_actual_known": 0,
-      "baseline_operating": 0,
+      "candidate_periods": 128,
+      "actual_known": 128,
+      "at_least_one_operating": 128,
+      "baseline_candidate_periods": 128,
+      "baseline_actual_known": 128,
+      "baseline_operating": 128,
       "forecast_conditioned": 0,
       "forecast_actual_known": 0,
       "forecast_operating": 0
@@ -2040,46 +2062,48 @@
   },
   "umm": {
     "2027-01-01": {
-      "messages": 2494,
+      "messages": 2524,
       "asof_messages": 880,
-      "after_cutoff": 35,
+      "after_cutoff": 65,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2026-12-31T11:00:00+00:00",
       "production_segments": 65,
-      "mapped_segments": 30,
+      "mapped_segments": 27,
       "unmapped_fuels": {
         "7": 1,
-        "4": 4,
+        "4": 7,
         "1": 2,
         "10": 5,
-        "14": 11,
-        "12": 4,
+        "14": 10,
         "11": 6,
-        "5": 2
+        "5": 3,
+        "12": 3,
+        "6": 1
       },
       "unit_history_available": 0,
       "unit_history_query_limit": 32
     },
     "2027-01-02": {
-      "messages": 2471,
+      "messages": 2501,
       "asof_messages": 882,
-      "after_cutoff": 10,
+      "after_cutoff": 40,
       "missing_publication_or_id": 0,
       "complete": true,
       "cutoff": "2027-01-01T11:00:00+00:00",
       "production_segments": 79,
-      "mapped_segments": 43,
+      "mapped_segments": 31,
       "unmapped_fuels": {
-        "4": 4,
-        "19": 1,
+        "4": 15,
+        "19": 2,
         "7": 1,
         "1": 2,
         "10": 5,
-        "14": 11,
-        "12": 4,
+        "14": 10,
         "11": 6,
-        "5": 2
+        "5": 3,
+        "12": 3,
+        "6": 1
       },
       "unit_history_available": 0,
       "unit_history_query_limit": 32
